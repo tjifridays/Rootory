@@ -1,4 +1,5 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
+import { CREDITS_URL } from './config.js';
 import {
   CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint,
   currentEra, eraCards, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
@@ -329,6 +330,12 @@ function options({ question, order, step, choice, result }, choose) {
   return list;
 }
 
+function openInNewTab(link, address) {
+  link.href = address;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+}
+
 // S3
 function answerPanel({ question, result, game: before }, game, onNext) {
   const panel = element('section', 'answer');
@@ -342,9 +349,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
   if (isAllowedLink(result.source_url)) {
     const source = element('p', '');
     const link = element('a', '', 'Read the source (opens in a new tab)');
-    link.href = result.source_url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    openInNewTab(link, result.source_url);
     source.append(link);
     panel.append(source);
   }
@@ -369,11 +374,14 @@ export function drawSettings({ game, isUnreachable, resetStep }, actions) {
     element('strong', '', 'Reset progress'),
     element('span', '', canReset ? 'Delete your tree and guardians' : noReset),
   );
+  const credits = element('a', 'row');
+  credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'));
+  openInNewTab(credits, CREDITS_URL);
   const height = game?.save?.height ?? 0;
   const scene = treeScene(height);
   scene.append(picture('./design/art/landmarks.svg', 'landmarks'));
   const nodes = [
-    back, heading, reset, scene,
+    back, heading, credits, reset, scene,
     element('p', 'note', 'Your progress is saved online with an anonymous ID.'),
   ];
   if (!resetStep) return { nodes, focus: heading, reset };

@@ -204,8 +204,8 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
+| Credits and sources | Always, above Reset progress | Opens the README's credits in a new tab | Stays on S6 |
 | Reset progress | Always. Disabled with no saved game ("There is no saved game to delete"), or if the backend cannot be reached (the S1 message appears instead) | Asks for confirmation | S7 |
-| Credits and sources | Always | Opens the README's credits in a new tab | Stays on S6 |
 | Back | Always | Closes settings | The screen it was opened from |
 | Sound on / off (P1) | Always | Same setting as Mute on S2 | Stays on S6 |
 | Rules: Demo / Classic (P2) | Always | Switches to that mode's own save. Neither save is lost | S2, or S1 if that mode has no save |

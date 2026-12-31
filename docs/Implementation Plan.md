@@ -192,8 +192,8 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** check that no game content is hardcoded, and that the live database gives players only the five functions.
 - [x] **Claude:** search the whole repository for passwords, secret keys and personal email addresses. It is public, so there must be none.
 - [x] **Claude:** reread all 57 questions for jokes or wording that disrespect a religion, a culture or victims of history.
-- [ ] **Claude:** finish the README: what the game is, how to play, every source and licence, the AI tools used, and the privacy note.
-- [ ] **Claude:** link **Credits and sources** on S6 to the README.
+- [x] **Claude:** finish the README: what the game is, how to play, every source and licence, the AI tools used, and the privacy note.
+- [x] **Claude:** link **Credits and sources** on S6 to the README.
 - [ ] **You (10 minutes, recommended):** open the source links of the 16 special cards and check that each agrees with its card. No person has checked them yet, and judges are likely to notice these cards most.
 
 ### Tests

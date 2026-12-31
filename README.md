@@ -1,8 +1,10 @@
 # Rootory
 
-**Grow a World Tree by learning the history of Asia, the West and the world between them.**
+**Grow a World Tree by exploring the history of Asia, the West and the world between them.**
 
-> **In progress:** the plan, the database and the questions are ready. The game's screens are being built. **Public link:** https://rootory-topaz.vercel.app/
+**Play it here:** https://rootory-topaz.vercel.app/
+
+It is free, works on phones and laptops, and needs no login.
 
 Rootory is a history quiz that runs in the browser. You start with a World Tree and one random Chinese zodiac animal. Correct answers grow the tree, bring new guardians and open new eras. Every answer comes with a short explanation and a link to its source.
 
@@ -17,6 +19,14 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | Get 5 right in a row | A new guardian |
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Reach 10 m with 3 guardians | Era 2, Classical Empires |
+
+**The quickest way to see the main features:** get 10 right in a row. That brings two new guardians and opens Era 2.
+
+- Press an answer, or use keys **1** to **4**. The first press counts.
+- About one question in four is a special card: **Same time?** asks whether two people or things existed at the same time, and **Rumour or real?** asks whether a famous story is true.
+- A wrong answer never shrinks the tree.
+- **Collection** shows your guardians, and **Eras** lets you return to an earlier era.
+- Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 
 ## How it is built
 
@@ -33,16 +43,32 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | `docs/` | [Requirements](docs/PRD.md), [screens](docs/App%20Flow.md), [technical design](docs/TRD.md), [backend](docs/Backend%20Schema.md) and [build plan](docs/Implementation%20Plan.md) |
 | `prompts/` | The [prompts](prompts/README.md) used to build it with AI |
 
-To set up your own copy of the backend, follow [Backend Schema, section 2](docs/Backend%20Schema.md#2-setting-it-up-once).
+### Run it on your computer
+
+You need [Node.js](https://nodejs.org/) 22 or newer. There is nothing else to install and no build step.
+
+| Task | Command, in the project folder |
+|---|---|
+| Play | `npx --yes serve .`, then open the address it prints |
+| Test the website | `npm test` |
+
+Opening `index.html` by double-clicking does not work, because browsers block JavaScript modules opened that way. The copy on your computer uses the same online database as the public game, so it needs the internet.
+
+To test the backend, run [`supabase/tests.sql`](supabase/tests.sql) in the Supabase SQL Editor. To set up your own copy of the backend, follow [Backend Schema, section 2](docs/Backend%20Schema.md#2-setting-it-up-once).
 
 ## Privacy
 
-The game asks for no name, email, age or location, and has no ads or tracking. The database stores an anonymous ID and your progress. Vercel, which hosts the website, collects visitors' IP addresses, and Supabase, which runs the database, may keep the IP address and browser type with each sign-in. **Reset progress** deletes your progress.
+The game asks for no name, email, age or location, and has no ads or tracking.
+
+- **What is stored:** when you press **Start**, the database creates an anonymous ID and keeps your progress under it. Your browser remembers that ID, so clearing your browser data means losing your game.
+- **Technical records:** Vercel, which hosts the website, [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy). Supabase, which runs the database, may keep the IP address and browser type with each sign-in.
+- **Deleting it:** **Reset progress**, in Settings, deletes your progress. The anonymous ID stays until old ones are cleaned up.
 
 ## Credits and sources
 
-- **Questions:** the facts come from Wikipedia and the wording is original. Every question's source page is listed in [`supabase/seed.sql`](supabase/seed.sql).
-- **Library:** [supabase-js](https://github.com/supabase/supabase-js), MIT licence, in `vendor/`.
+- **Questions:** the facts come from [Wikipedia](https://en.wikipedia.org/) and the wording is original. The game links to a source page after every answer, and [`supabase/seed.sql`](supabase/seed.sql) lists them all.
+- **Library:** [supabase-js](https://github.com/supabase/supabase-js), version 2.121.0, unchanged, under the [MIT licence](vendor/SUPABASE-LICENSE.txt).
 - **Art:** Claude drew the screens, the tree, the landmarks and ten guardians, in the style of 剪纸 (Chinese paper-cut). tan made the Dragon and the Dog with ChatGPT by OpenAI, based on Claude's first drawings, and Claude traced them to match.
-- **AI:** Claude by Anthropic wrote the documents, the code and the questions, and compared each question with its source. No person has checked them all.
-- **Licence:** none yet for the code, so you may read it but not reuse it.
+- **AI tools:** Claude by Anthropic wrote the documents, the code and the questions, and drew the art above. ChatGPT by OpenAI made the two pictures above.
+- **Accuracy:** Claude compared each question with its source. No person has checked them all.
+- **Licence:** Rootory's own code, questions and art have no licence yet, so you may read them but not reuse them.

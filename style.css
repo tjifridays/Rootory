@@ -658,7 +658,9 @@ h2 + .progress {
   white-space: nowrap;
 }
 
+/* A button, or a link that looks the same */
 .row {
+  display: block;
   width: 100%;
   margin: 1rem 0;
   padding: 0.9rem 1.4rem;
@@ -667,6 +669,7 @@ h2 + .progress {
   background: var(--ink);
   color: var(--gold-light);
   text-align: left;
+  text-decoration: none;
 }
 
 .row strong,

@@ -97,7 +97,7 @@ drafts/               F12 output, listed in .gitignore
 |---|---|
 | `SUPABASE_URL` | The database's address |
 | `SUPABASE_PUBLISHABLE_KEY` | Identifies this project to Supabase |
-| `CREDITS_URL` | Where "Credits and sources" goes. Added in prompt 5C |
+| `CREDITS_URL` | Where **Credits and sources** on S6 goes: the credits in this repository's README |
 
 Supabase says the [publishable key is safe in web pages](https://supabase.com/docs/guides/getting-started/api-keys). The access rules protect the data, not this key. **Never put these in the repository or the website:** the Supabase secret key, the older `service_role` key, or the database password. The game needs none of them.
 

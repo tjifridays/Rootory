@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
+import { CREDITS_URL } from '../js/config.js';
 import { resetText, wideTreeDrawing } from '../js/view.js';
 import { fakeBackend, makeGame, makeSave } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
@@ -189,4 +190,23 @@ test('S6 and S7 have a tree drawing for every height', () => {
   for (const height of [...Array(21).keys(), 21, 500]) {
     assert.ok(existsSync(new URL(`../${wideTreeDrawing(height)}`, import.meta.url)), `${height} m`);
   }
+});
+
+test('Credits and sources opens the README in a new tab, with and without a saved game', async () => {
+  for (const load of [() => null, saved(), new Error('offline')]) {
+    const { page } = await open({ load: [load] });
+    page.press('Settings');
+    const [link] = page.screen.all('a');
+    assert.ok(link.textContent.startsWith('Credits and sources'));
+    assert.deepEqual([link.href, link.target, link.rel], [CREDITS_URL, '_blank', 'noopener noreferrer']);
+  }
+});
+
+test('CREDITS_URL leads to a heading that README.md has', () => {
+  const { protocol, host, pathname, hash } = new URL(CREDITS_URL);
+  assert.deepEqual([protocol, host], ['https:', 'github.com']);
+  assert.ok(pathname.endsWith('/README.md'));
+  const headings = [...readFileSync(new URL('../README.md', import.meta.url), 'utf8').matchAll(/^#+ (.+?)\r?$/gm)]
+    .map(([, heading]) => `#${heading.toLowerCase().replaceAll(' ', '-')}`);
+  assert.ok(headings.includes(hash), hash);
 });
