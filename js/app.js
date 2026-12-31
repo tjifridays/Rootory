@@ -1,13 +1,14 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
-import { drawCollection, drawGame, drawWelcome } from './screens.js';
+import { drawCollection, drawGame, drawSettings, drawWelcome } from './screens.js';
 import { announcements, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
   let backend;
   let game = null;
   let turn = null; // The question on screen: its option order, the player's choice and the result.
-  let inCollection = false;
+  let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
+  let isAway = false; // True on S4 and S6, where the answer keys must do nothing.
 
   function show(nodes, isWelcome, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
@@ -19,25 +20,61 @@ export function run({ main, pitch, screen }, connectBackend) {
     else if (moveFocus) main.focus({ preventScroll: true });
   }
 
-  const welcome = (step, error) =>
-    show(drawWelcome({ step, game, error }, { load, start, play }), true);
+  function welcome(step, error, focusOn) {
+    lastWelcome = { step, error };
+    const parts = drawWelcome({ step, game, error }, { load, start, play, openSettings });
+    show(parts.nodes, true, parts[focusOn]);
+  }
 
-  // `focusOn` is the part to move the keyboard to: 'focus', 'collection' or nothing.
+  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'settings' or nothing.
   function drawTurn(focusOn) {
-    const parts = drawGame({ game, turn }, { choose, retry: send, next, openCollection });
+    const parts = drawGame({ game, turn }, { choose, retry: send, next, openCollection, openSettings });
     show(parts.nodes, false, parts[focusOn]);
   }
 
   function openCollection() {
-    inCollection = true;
+    isAway = true;
     const { nodes, focus } = drawCollection(game, closeCollection);
     show(nodes, false, focus);
   }
 
   // Draws the same turn again, so the question, its option order and the answer stay as they were.
   function closeCollection() {
-    inCollection = false;
+    isAway = false;
     drawTurn('collection');
+  }
+
+  // `resetStep` is asking, working or failed while S7 is open.
+  function settings(resetStep, focusOn = 'focus') {
+    const isUnreachable = !turn && lastWelcome.step === 'unreachable';
+    const parts = drawSettings({ game, isUnreachable, resetStep }, {
+      closeSettings, reset, askReset: () => settings('asking'), cancelReset: () => settings(undefined, 'reset'),
+    });
+    show(parts.nodes, false, parts[focusOn]);
+  }
+
+  function openSettings() {
+    isAway = true;
+    settings();
+  }
+
+  function closeSettings() {
+    isAway = false;
+    if (turn) drawTurn('settings');
+    else welcome(lastWelcome.step, lastWelcome.error, 'settings');
+  }
+
+  async function reset() {
+    settings('working');
+    try {
+      game = await backend.reset();
+    } catch (error) {
+      console.error(error);
+      return settings('failed');
+    }
+    isAway = false;
+    turn = null;
+    welcome('new');
   }
 
   function ask() {
@@ -95,7 +132,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function onKey(event) {
     if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return undefined;
-    if (inCollection || turn?.step !== 'asking' || !/^[1-4]$/.test(event.key)) return undefined;
+    if (isAway || turn?.step !== 'asking' || !/^[1-4]$/.test(event.key)) return undefined;
     const position = turn.order[event.key - 1];
     return position === undefined ? undefined : choose(position);
   }

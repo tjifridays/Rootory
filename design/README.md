@@ -8,9 +8,9 @@
 
 | Path | What is inside |
 |---|---|
-| `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`), 390 by 844 pixels |
+| `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and one laptop layout 1280 by 720 |
 | `guardians/` | The 12 animals |
-| `art/` | The tree, globe, lantern, hills and landmarks |
+| `art/` | The tree, fruits, globe, lantern, hills, clouds and landmarks |
 | `tokens.css` | Colours and sizes |
 
 ## Rules for building it
@@ -34,7 +34,7 @@ The file name is the animal's `id` in `supabase/seed.sql`. All 12 use the same 2
 
 ## The tree
 
-The file name is the height in metres, from `0.svg` (a seedling) to `20.svg`.
+The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in `tree-tall`, and to `20.svg` in `tree-wide`. `tree-tall` also has `30.svg`, `50.svg` and `100.svg`, for a tree too tall to show whole.
 
 | Folder | Use it | Box | Foot of the tree |
 |---|---|---|---|
@@ -42,11 +42,14 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg`.
 | `art/tree-wide/` | S1, S6 and S7, as the main picture | 440 by 570 | Middle, 30 above the bottom |
 
 - On S2 the ruler shows 0 to 10 m, at 56 pixels a metre.
-- **Proposed, not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre, so the tree still fits. Above 20 m, keep the 20 m drawing and let the number grow.
+- **Proposed, not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
+- **From 30 m** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
+- **The fruits** (F19, built later) are already in the drawings: `50.svg` has the peach, and `100.svg` has the peach and the golden apple. Until F19 is built, use `30.svg` at every height from 30 m. The heights 50 and 100 must come from the database.
+- `tree-wide` stays at `20.svg` above 20 m.
 
 ## Other drawings
 
-`art/globe.svg`, `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda` for the era cards. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
+`art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda` for the era cards. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
 
 ## Screens
 
@@ -222,9 +225,82 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg`.
 - The message appears inside the same pop-up, and both buttons still work.
 - The game never says progress was deleted until the backend confirms it.
 
+### 5. A very tall tree
+
+#### S2 Question: 30 m
+
+[Picture](screens/S2Tall30.png) · [Page](screens/S2Tall30.html)
+
+- From 0 to 29 m the whole tree and the ground are visible.
+- From 30 m the view climbs with the top of the tree. The ground is gone and clouds take its place.
+- The ruler moves too, so the number still sits beside the treetop.
+
+#### S2 Question: 50 m, first fruit
+
+[Picture](screens/S2Fruit50.png) · [Page](screens/S2Fruit50.html)
+
+- The first fruit hangs on a branch and stays there from now on.
+- It is gold like the tree, with a dark paper-cut edge so it stands out.
+- It is a peach, because the peach of immortality is a Chinese legend.
+- The trunk is thicker and the first stars appear.
+
+#### S2 Question: 100 m, second fruit
+
+[Picture](screens/S2Fruit100.png) · [Page](screens/S2Fruit100.html)
+
+- A second fruit joins the first: a golden apple, from Greek and Norse legends. One fruit for Asia, one for the West.
+- The tree is now high among the stars.
+- "All 12 guardians found" replaces the count once a player owns them all.
+
+#### S8 New fruit
+
+[Picture](screens/S8Fruit.png) · [Page](screens/S8Fruit.html)
+
+- The same pop-up as a new guardian, shown once at 50 m and once at 100 m.
+- The tree's height already comes from the database. The two fruit heights, 50 and 100, are new rules and need adding there before this pop-up can be built.
+
+### 6. Laptop
+
+#### S2 Question: laptop
+
+[Picture](screens/S2Laptop.png) · [Page](screens/S2Laptop.html)
+
+- Two parts: the tree and its ruler on the left, the question and answers on the right. Nothing scrolls.
+- The answers sit two by two. The numbers show which key to press, 1 to 4.
+- Collection, Eras and Settings move to the top right, as on most websites.
+- The colours, drawings and wording are the same as on the phone.
+- How the other screens follow it: the left part stays, and the right part changes.
+- S1: title, text and button on the right.
+- S3: the result takes the place of the answers. The question stays.
+- S4: six guardians in a row, two rows.
+- S5: the era cards side by side.
+- S6: the two rows on the right.
+- S7 and S8: the same pop-up as on the phone, in the middle.
+
+### 7. Share my tree (optional)
+
+#### S4 Collection: Share my tree
+
+[Picture](screens/S4Share.png) · [Page](screens/S4Share.html)
+
+- The button sits below the 12 guardians, where a player has just seen what they collected.
+- It works at any time and needs no login.
+- With only the first guardian, the hint about the next guardian stays above the button.
+- On a laptop, the button sits below the two rows of guardians.
+
+#### S4 Collection: message copied
+
+[Picture](screens/S4Shared.png) · [Page](screens/S4Shared.html)
+
+- The button shows a tick and "Copied" for a few seconds, then goes back.
+- The box shows the message. The game's link is copied after it.
+- The height and guardian count come from the database.
+- If copying fails, the box says "Copying did not work. Select this text and copy it." and includes the link.
+
 ## Not drawn yet
 
-- **Other screen sizes.** Only a phone 390 pixels wide is drawn. On a small phone, keep the order and let the page scroll down, never sideways. On a laptop, keep one centred column. Prompt 6A checks both.
+- **Other screen sizes.** On a small phone, keep the order and let the page scroll down, never sideways. Use the laptop layout when the window is at least 1000 pixels wide (proposed), and the phone layout in one centred column below that. Prompt 6A checks both.
+- **The other laptop screens.** Only S2 is drawn. "6. Laptop" says how the rest follow it.
 - **Answer numbers.** App Flow gives each answer a number, which is also its key. Put it where the round dot is.
 - **P1 and P2 screens:** story puzzle, sound, Classic rules, second device and animal legends.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.

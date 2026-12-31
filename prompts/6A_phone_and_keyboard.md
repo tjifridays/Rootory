@@ -10,12 +10,12 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. `docs/Implementation Plan.md`: "Phase 6: Polish" ("Tasks: do these first" and "Tests")
 3. `docs/App Flow.md`: "Keyboard and browser controls"; "Empty states"
 4. `docs/PRD.md`: "8. Quality requirements"
-5. `design/README.md`: "Rules for building it"; "Not drawn yet"
+5. `design/README.md`: "Rules for building it"; "6. Laptop"; "Not drawn yet"
 
 ## Build
 
 1. Check the plan first. "You check: approved" for Phase 5 must be ticked. If not, tell tan and ask before you build anything.
-2. Make every screen fit from 320 pixels wide up to a laptop, with no sideways scrolling, even with the longest question in `supabase/seed.sql`. Make buttons at least 44 pixels high.
+2. Use the laptop layout in `design/screens/S2Laptop.png` for wide windows, and make the other screens follow it. Make every screen fit from 320 pixels wide up to a laptop, with no sideways scrolling, even with the longest question in `supabase/seed.sql`. Make buttons at least 44 pixels high.
 3. Show a clear outline on the selected button. Move focus to the result when S3 opens, so that the source link and then **Next** follow it.
 4. Keep focus inside S7 and S8 while they are open, and put it back in a sensible place when they close.
 5. Make **Escape** act as Back or Cancel on S4 to S7. On S8 it does nothing.
@@ -49,4 +49,4 @@ Do only this prompt, for the browser game Rootory in this folder.
 
    Leave tan's tasks, tan's tests and every "You check: approved" line alone.
 4. **Give tan the push commands.** Run `git status --short` and name every changed file from this phase, including the ones that earlier prompts changed. Do not run `git add`, `git commit` or `git push` yourself. If a file in `supabase/` changed, tell tan to run it in the SQL Editor first, then `supabase/tests.sql`.
-5. **STOP.** tan pushes, does the Phase 6 tests and ticks the approval. If it is before 9:00 AM, tan can choose an optional prompt: 6B, 6C or one of 4B. Otherwise, next is `prompts/7A_final_check.md`. Wait for tan.
+5. **STOP.** tan pushes, does the Phase 6 tests and ticks the approval. If it is before 9:00 AM, tan can choose an optional prompt: 6B, then 6D, 6C or one of 4B. Otherwise, next is `prompts/7A_final_check.md`. Wait for tan.

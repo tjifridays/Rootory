@@ -39,17 +39,18 @@ export function openFakePage() {
   };
   const [main, pitch, screen] = ['main', 'p', 'div'].map((name) => new FakeElement(name));
   main.append(pitch, screen);
+  const nameOf = (button) => button.textContent.trim(); // An icon adds only blank space.
   const buttons = () => screen.all('button');
   return {
     main, pitch, screen,
     text: () => screen.textContent,
-    buttons: () => buttons().map((button) => button.textContent),
-    button: (text) => buttons().find((button) => button.textContent === text),
+    buttons: () => buttons().map(nameOf),
+    button: (text) => buttons().find((button) => nameOf(button) === text),
     // Presses a key anywhere on the page.
     key: (key, details) => listeners.keydown({ key, ...details }),
     // Presses a button as a player would. A disabled button does nothing.
     press(text) {
-      const button = buttons().find((candidate) => candidate.textContent === text);
+      const button = buttons().find((candidate) => nameOf(candidate) === text);
       if (!button) throw new Error(`There is no button called "${text}"`);
       if (button.disabled) return undefined;
       button.focus();

@@ -141,7 +141,7 @@ If a player refreshes on S3 or S8, they see the next question. Only the announce
 | "Your 3 correct answers still count. This guardian now needs 10." | Shown when `animal_target` rises after an answer |
 | "The Tiger guards your tree." | The `animals` entry for `save.animals[0]` |
 
-**Drawings:** a guardian's file is `design/guardians/` + the animal's `id` + `.svg`, with `-dark` or `-locked` before `.svg` for the other two versions. The tree's file is named after its height, from 0 to 20. If a guardian has no file, show its `emoji`. The code holds no list of animals.
+**Drawings:** a guardian's file is `design/guardians/` + the animal's `id` + `.svg`, with `-dark` or `-locked` before `.svg` for the other two versions. The tree's file is named after its height. `design/README.md` says which file to use when the tree is very tall. If a guardian has no file, show its `emoji`. The code holds no list of animals.
 
 Shuffle options only when `question.shuffle_options` is true, and keep the same order while the question is on screen.
 
@@ -219,8 +219,10 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
 | F18 | P2 | Backend | All 12 animals have a story and an `https` source |
+| F19 | P1 | Backend | Fruits unlock at 50 and 100 m, once each, and there is never a third |
+| F20 | P1 | Frontend, Hand | The copied message has the backend's height and guardian count, and the page's own address. If copying fails, the text is shown |
 
-The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F14, F16 and F18 tests are added with their features.
+The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F14, F16, F18 and F19 tests are added with their features.
 
 ### Extra checks before submitting
 

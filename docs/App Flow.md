@@ -17,11 +17,11 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | S1 | Welcome | Full screen | Start or continue, and reveal the first guardian | F01, F10 | P0 |
 | S2 | Game | Full screen | Tree, question, guardian progress, next era's needs | F02, F04–F08 | P0 |
 | S3 | Answer | Panel on S2 | Right or wrong, explanation, source | F03 | P0 |
-| S4 | Collection | Full screen | 12 guardian slots, plus the story puzzle (P1) | F05, F14 | P0 |
+| S4 | Collection | Full screen | 12 guardian slots, plus the story puzzle and Share my tree (P1) | F05, F14, F20 | P0 |
 | S5 | Eras | Full screen | Open and locked eras, with requirements | F08, F13 | P0, but first to cut after visual polish |
 | S6 | Settings | Full screen | Reset, credits, and later sound, mode and second device | F10, F15–F17 | P0 |
 | S7 | Confirm reset | Pop-up on S6 | Prevents deleting progress by accident | F10 | P0 |
-| S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1) or era | F05, F08, F14, F15 | P0, animation and sound P1 |
+| S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1), era or fruit (P1) | F05, F08, F14, F15, F19 | P0, animation and sound P1 |
 | S9 | Guardian legend | Pop-up on S4 | One guardian's short story | F18 | P2 |
 | S10 | Move to another device | Pop-up on S6 | Shows the one-time code | F16 | P2 |
 | S11 | Enter code | Pop-up on S6 or S1 | Brings progress to this device | F16 | P2 |
@@ -127,7 +127,7 @@ Cancelling S11 returns to the screen it was opened from.
 
 1. A story piece unlocks at 5, 10, 15 and 20 m. The fourth completes "The Silk Road", which S4 shows in full.
 2. Era 3 opens at 20 m and 5 guardians. Twenty right answers in a row reach both together.
-3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned.
+3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. From 30 m the ground is out of sight, and fruits grow at 50 m and 100 m (F19).
 
 ### J9. Continue on a second device (P2)
 
@@ -148,7 +148,7 @@ Buttons without a label here (P1, P2) are P0.
 | Start | No saved game | Signs in anonymously, then creates and saves a new game | Guardian reveal on S1 |
 | Answer your first question | After the reveal | Opens the first question | S2 |
 | Continue | A saved game exists | Loads the save | S2 |
-| Settings (gear) | Always | Opens settings | S6 |
+| Settings (gear) | As soon as the backend replies or cannot be reached. Cannot be pressed during "Starting…" | Opens settings | S6 |
 | I have a code (P2) | No saved game | Asks for the code | S11 |
 
 ### S2 Game
@@ -162,7 +162,7 @@ Buttons without a label here (P1, P2) are P0.
 | Rumour / Real (Rumour or real?), under the card's label | Locks in the answer | S3 |
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list | S5 |
-| Settings (gear) | Opens settings | S6 |
+| Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
 | Mute (P1) | Turns sound on or off and remembers it | Stays on S2 |
 
 ### S3 Answer
@@ -181,6 +181,7 @@ Buttons without a label here (P1, P2) are P0.
 | Button | What it does | Goes to |
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
+| Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message | Stays on S4 |
 | Unlocked story piece (P1) | Shows that piece's text below the picture | Stays on S4 |
 | Owned guardian (P2) | Opens its legend | S9 |
 
@@ -203,7 +204,7 @@ Switching eras gives a new question from that era. If S3 or an unlock was waitin
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
-| Reset progress | Always; disabled with no saved game | Asks for confirmation | S7 |
+| Reset progress | Always. Disabled with no saved game ("There is no saved game to delete"), or if the backend cannot be reached (the S1 message appears instead) | Asks for confirmation | S7 |
 | Credits and sources | Always | Opens the README's credits in a new tab | Stays on S6 |
 | Back | Always | Closes settings | The screen it was opened from |
 | Sound on / off (P1) | Always | Same setting as Mute on S2 | Stays on S6 |
@@ -217,16 +218,16 @@ Switching eras gives a new question from that era. If S3 or an unlock was waitin
 
 | Button | What it does | Goes to |
 |---|---|---|
-| Cancel (selected first) | Changes nothing | S6 |
+| Cancel (selected first) | Changes nothing. Cannot be pressed during "Working…" | S6 |
 | Delete my progress | Deletes the current mode's progress from the database. Keeps the sound setting | S1, as a new player |
 
 ### S8 Unlock
 
-**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era. A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." An era comes with "Era 2 is open", its name and its regions in Asia and the West.
+**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era, fruit (P1). A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." An era comes with "Era 2 is open", its name and its regions in Asia and the West. A fruit (F19) comes with "Your tree is 50 m tall", "A fruit has grown!" and "The next one grows at 100 m."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
-| Continue | Guardian or story piece | Shows the next unlock, if any | S8 again, or S2 |
+| Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
 | Enter [era name] | New era | Makes it the current era | S2 with a question from that era |
 
 Progress is saved before S8 appears, so refreshing here loses only the announcement.
@@ -259,6 +260,7 @@ The website and the database are separate, so each answer takes one short trip o
 |---|---|---|
 | S1 | No saved game | The new-player version, with Start |
 | S2 | Tree at 0 m | A seedling, "0 m" and "0 of 5" |
+| S2 | Tree at 30 m or more | The view climbs with the treetop. Clouds take the place of the ground |
 | S2 | Every question for this era has been seen | No message. That era's questions are shuffled and used again, and never the same one twice in a row |
 | S2 | All 12 guardians owned | "All 12 guardians found" replaces the progress count |
 | S2 | No more eras to open | "All eras open. Keep growing your tree." |
@@ -292,6 +294,7 @@ After 10 seconds without a reply, the matching error message below appears.
 | S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. Nothing is counted twice |
 | S2 | The game was reset in another tab | S1, as a new player |
 | S2 | A question was withdrawn | Nothing. The backend chooses another |
+| S4 | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link |
 | S3 | The source website is down | The new tab shows that site's error. The game is unaffected |
 | S10 | Code could not be created (P2) | "No code was created. Check your connection." with **Try again** |
 | S10 | Code expired (P2) | "This code has expired." with **Get a new code** |

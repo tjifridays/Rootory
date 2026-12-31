@@ -43,6 +43,8 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D22 | When one thing changes, every related document, prompt and test is updated without tan asking | tan's standing rule, in `CLAUDE.md` | tan |
 | D23 | Every platform and tool the game uses must be free of charge. Use free plans only, and add no payment card | tan's rule. GitHub, Vercel Hobby and Supabase Free already meet it | tan |
 | D24 | The look is 剪纸 (Chinese paper-cut): gold shapes on an ocean blue-green world map, with a drawing for each of the 12 guardians. The wireframes in `design/` are the source of truth for the frontend | tan approved the wireframes, and chose **Delete my progress** above **Cancel** on S7 | tan |
+| D25 | From 30 m the view climbs with the treetop and the ground is out of sight. A gold fruit grows at 50 m and another at 100 m (F19), built after the must-haves. S2 also gets a laptop layout | tan's choice | tan |
+| D26 | Add a **Share my tree** button (F20) only if there is enough time, after prompts 6A and 6B. It copies a short message and the game's link | tan's choice. It lets players talk about the game with friends, which fits the hackathon's "Communication" tag | tan |
 
 ## 3. Problem and target users
 
@@ -85,6 +87,7 @@ All three types count equally towards progress. About one question in four is a 
 | Story puzzle piece | every 5 m | every 10 m |
 | Era 2 opens at | 10 m and 3 animals | 50 m and 9 animals |
 | Era 3 opens at | 20 m and 5 animals | 100 m and 9 animals |
+| Tree fruits grow at (F19) | 50 m and 100 m | 50 m and 100 m (proposed) |
 
 **Animals, in both modes:**
 
@@ -118,6 +121,8 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
 | F18 | Animal legends | P2 | Each animal has a short story |
+| F19 | Tree fruits | P1 | A gold fruit grows on the tree at 50 m and another at 100 m, each with a pop-up |
+| F20 | Share my tree | P1 | One button copies a message with the tree's height, the guardian count and the game's link |
 
 ### Eras
 
@@ -154,6 +159,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 - The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
+- **Share my tree** (F20) copies only the tree's height, the guardian count and the public link. The player decides where to paste it.
 - Vercel and Supabase may keep technical records, such as IP addresses and browser types.
 - Players can delete their progress with the Reset button. Progress unused for 12 months is deleted (proposed).
 - A player who clears their browser data cannot get their progress back.
@@ -222,7 +228,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### Open questions
 
-1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means.
+1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means. Share my tree (F20) is planned for "Communication", if there is time.
 2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. The video must be shorter than 3 minutes, and each screenshot at most 5 MB.
 3. **Is tan eligible?** Entrants must be above the legal age of majority where they live.
 4. **What is the final name?** Answered: Rootory (D14). The GitHub repository takes the same name.

@@ -128,21 +128,21 @@ The rules already run in the backend. This phase draws what it sends.
 
 To start fresh, close any private windows and open the link in a new one.
 
-- [ ] Answer a question correctly. You see "Correct", an explanation and a source link, and the tree grows from 0 m to 1 m.
-- [ ] Answer one wrongly. You see "Not quite" and the right answer. The tree stays the same height.
-- [ ] After answering, press a different answer. Nothing changes.
-- [ ] Press the source link. It opens in a new tab, and the page is about the same topic.
-- [ ] Answer one question using only the keys 1–4.
-- [ ] Start fresh and play 8 questions. The 4th and 8th are special cards, with Yes/No or Rumour/Real buttons.
-- [ ] Start fresh. Get 5 right in a row. A new guardian is announced, and the Collection shows "2 of 12 guardians".
-- [ ] Start fresh. Get 3 right, then 1 wrong. Progress shows **3 of 10**, not 0. Get 7 more right, and a guardian unlocks. You are at 10 m with only 2 guardians, so Era 2 stays closed, and the screen says what is missing.
-- [ ] Get 5 more right in a row. Era 2 opens.
-- [ ] Start fresh and get 10 right in a row. "Classical Empires" is announced. Press **Enter Classical Empires**. The next standard question is about that era, such as Greece, Rome, Persia, Maurya India, or Qin and Han China.
-- [ ] Refresh halfway through. Your height, guardians and progress are unchanged.
-- [ ] **No hardcoding:** ask Claude for the steps to change one guardian's name for a moment. The game shows the new name after a refresh, without a push. Then change it back.
-- [ ] Play 5 questions on your phone. Everything fits without scrolling sideways.
+- [X] Answer a question correctly. You see "Correct", an explanation and a source link, and the tree grows from 0 m to 1 m.
+- [X] Answer one wrongly. You see "Not quite" and the right answer. The tree stays the same height.
+- [X] After answering, press a different answer. Nothing changes.
+- [X] Press the source link. It opens in a new tab, and the page is about the same topic.
+- [X] Answer one question using only the keys 1–4.
+- [X] Start fresh and play 8 questions. The 4th and 8th are special cards, with Yes/No or Rumour/Real buttons.
+- [X] Start fresh. Get 5 right in a row. A new guardian is announced, and the Collection shows "2 of 12 guardians".
+- [X] Start fresh. Get 3 right, then 1 wrong. Progress shows **3 of 10**, not 0. Get 7 more right, and a guardian unlocks. You are at 10 m with only 2 guardians, so Era 2 stays closed, and the screen says what is missing.
+- [X] Get 5 more right in a row. Era 2 opens.
+- [X] Start fresh and get 10 right in a row. "Classical Empires" is announced. Press **Enter Classical Empires**. The next standard question is about that era, such as Greece, Rome, Persia, Maurya India, or Qin and Han China.
+- [X] Refresh halfway through. Your height, guardians and progress are unchanged.
+- [X] **No hardcoding:** ask Claude for the steps to change one guardian's name for a moment. The game shows the new name after a refresh, without a push. Then change it back.
+- [X] Play 5 questions on your phone. Everything fits without scrolling sideways.
 
-- [ ] **You check: approved**
+- [X] **You check: approved**
 
 > **Stop here until this is approved.** You now have a game that you could submit. Everything after this adds to it, and nothing after this may break it.
 
@@ -154,7 +154,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### 4A. Must-have tasks
 
-- [ ] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
+- [x] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
 - [ ] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
 
 ### 4A tests
@@ -172,7 +172,8 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [ ] **Claude:** story puzzle, "The Silk Road" (F14). *Test: with 5 right answers, piece 1 appears. At 20 m the picture is complete.*
 - [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
-- [ ] **Claude:** question collector script (F12). Do this last, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
+- [ ] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
+- [ ] **Claude:** tree fruits (F19). Do this only after everything above it, because it takes 50 right answers to see one. *Test: `supabase/tests.sql` shows a fruit unlocking at 50 m and at 100 m.*
 
 - [ ] **You check: approved (4B, only if built)**
 
@@ -224,6 +225,7 @@ To start fresh, close any private windows and open the link in a new one.
 ### Tasks: only if there is time
 
 - [ ] **Claude:** make every screen match the approved design in `design/`: colours, layout, tree and guardian drawings.
+- [ ] **Claude:** add the **Share my tree** button to the Collection (F20, P1). Do this first of the extras, after 6B, because it fits the hackathon's "Communication" tag.
 - [ ] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 
 ### Tests
@@ -232,6 +234,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] On your phone, visit every screen. Nothing is cut off, and nothing scrolls sideways.
 - [ ] Put the mouse away and play from the start until Era 2 opens. You can always see which button is selected.
 - [ ] Open Collection and press the browser's Back button. You return to the game.
+- [ ] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
 - [ ] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 
 - [ ] **You check: approved**
@@ -314,3 +317,4 @@ Do not build these before submitting.
 | F07 "Rumour or real?" cards | 3 | F16 Second device | After the hackathon |
 | F08 Two eras | 3, Eras screen in 4A | F17 Classic mode | After the hackathon |
 | F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | After the hackathon |
+| F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |

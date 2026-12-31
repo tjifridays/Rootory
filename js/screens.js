@@ -1,8 +1,8 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import {
-  SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint, currentEra, firstGuardian,
-  guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
-  heightText, isAllowedLink, nextEraText, treeShape,
+  CHANGE_ERROR_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint, currentEra,
+  firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
+  guardianTotalText, hasSave, heightText, isAllowedLink, nextEraText, resetText, treeShape, wideTreeDrawing,
 } from './view.js';
 
 function element(name, className, text) {
@@ -73,7 +73,22 @@ function guardian(game) {
   return [picture, element('p', '', guardianText(animal))];
 }
 
+// The button that opens S6. Its name is hidden, but screen readers read it.
+function gear(onPress) {
+  const node = button('', onPress);
+  node.className = 'gear';
+  const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  icon.append(
+    svg('circle', { cx: 12, cy: 12, r: 3.2 }),
+    svg('path', { d: 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1'
+      + 'M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1' }),
+  );
+  node.append(icon, element('span', 'hidden-label', 'Settings'));
+  return node;
+}
+
 // S1. `step` is opening, unreachable, new, starting, revealed or returning.
+// `settings` is the button that opens S6.
 export function drawWelcome({ step, game, error }, actions) {
   const parts = {
     opening: () => [],
@@ -93,7 +108,11 @@ export function drawWelcome({ step, game, error }, actions) {
   };
   // Before a player has a tree, a grown one shows what the game is about.
   const heights = { new: 20, starting: 20, revealed: game?.save?.height, returning: game?.save?.height };
-  return [tree(heights[step]), ...parts[step]()];
+  const nodes = [tree(heights[step]), ...parts[step]()];
+  if (step === 'opening') return { nodes };
+  // Not while starting: the reply would close Settings again.
+  const settings = gear(step !== 'starting' && actions.openSettings);
+  return { nodes: [settings, ...nodes], settings };
 }
 
 const privacyNote = () =>
@@ -101,7 +120,7 @@ const privacyNote = () =>
 
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
-// `focus` is where the keyboard goes next, and `collection` is the button that opens S4.
+// `focus` is where the keyboard goes next. `collection` and `settings` are the buttons that open S4 and S6.
 export function drawGame({ game, turn }, actions) {
   const status = element('div', 'status');
   const facts = element('div', 'facts');
@@ -122,34 +141,46 @@ export function drawGame({ game, turn }, actions) {
     prompt,
     options(turn, actions.choose),
   );
-  const nodes = [element('h2', '', currentEra(turn.game).name), status, card];
+  // Not while checking: the reply would close Settings or the Collection again.
+  const isChecking = turn.step === 'checking';
+  const settings = gear(!isChecking && actions.openSettings);
+  const nodes = [settings, element('h2', '', currentEra(turn.game).name), status, card];
 
   if (turn.step === 'failed') {
     nodes.push(errorMessage(SEND_ERROR_TEXT), button('Try again', actions.retry));
   }
-  // Not while checking: the reply would close the Collection again.
-  const collection = button('Collection', turn.step !== 'checking' && actions.openCollection);
+  const collection = button('Collection', !isChecking && actions.openCollection);
   collection.className = 'nav';
-  if (turn.step !== 'answered') return { nodes: [...nodes, collection], focus: prompt, collection };
+  if (turn.step !== 'answered') return { nodes: [...nodes, collection], focus: prompt, collection, settings };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   nodes.push(panel, collection);
-  if (!turn.unlock) return { nodes, focus: heading, collection };
-
-  const behind = element('div', 'behind');
-  behind.inert = true; // Nothing under the pop-up can be pressed or reached by keyboard.
-  behind.append(...nodes);
+  if (!turn.unlock) return { nodes, focus: heading, collection, settings };
   const unlock = drawUnlock(turn.unlock, game, actions.next);
-  return { nodes: [behind, unlock.popup], focus: unlock.heading };
+  return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading };
+}
+
+// The screen under a pop-up. Nothing in it can be pressed or reached by keyboard.
+function covered(nodes) {
+  const behind = element('div', 'behind');
+  behind.inert = true;
+  behind.append(...nodes);
+  return behind;
+}
+
+function dialog(name, className) {
+  const popup = element('div', 'popup');
+  const box = element('section', `dialog ${className}`.trim());
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', name);
+  popup.append(box);
+  return { popup, box };
 }
 
 // S8, for one guardian or one era.
 function drawUnlock({ animal, era }, game, onContinue) {
   const name = (animal ?? era).name;
-  const popup = element('div', 'popup');
-  const box = element('section', animal ? 'unlock' : 'unlock new-era');
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', name);
+  const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'scene');
   scene.append(
     picture('./design/art/globe.svg', 'globe'),
@@ -166,7 +197,6 @@ function drawUnlock({ animal, era }, game, onContinue) {
     ...details,
     button(animal ? 'Continue' : `Enter ${name}`, onContinue),
   );
-  popup.append(box);
   return { popup, heading };
 }
 
@@ -176,12 +206,18 @@ function regions(side, names) {
   return line;
 }
 
-// S4
-export function drawCollection(game, onBack) {
+// The top of S4 and S6
+function backAndHeading(title, onBack) {
   const back = button('Back', onBack);
   back.className = 'back';
-  const heading = element('h2', '', 'Collection');
+  const heading = element('h2', '', title);
   heading.tabIndex = -1;
+  return [back, heading];
+}
+
+// S4
+export function drawCollection(game, onBack) {
+  const [back, heading] = backAndHeading('Collection', onBack);
   const slots = element('ul', 'slots');
   slots.append(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
@@ -246,4 +282,57 @@ function answerPanel({ question, result, game: before }, game, onNext) {
     button('Next', onNext),
   );
   return { panel, heading };
+}
+
+// S6, with S7 on top while `resetStep` is asking, working or failed.
+// `focus` is where the keyboard goes next, and `reset` is the button that opens S7.
+export function drawSettings({ game, isUnreachable, resetStep }, actions) {
+  const [back, heading] = backAndHeading('Settings', actions.closeSettings);
+  const canReset = hasSave(game);
+  const reset = button('', canReset && actions.askReset);
+  reset.className = 'row';
+  // Without a connection, a returning player must not read that their game is gone.
+  const noReset = isUnreachable ? UNREACHABLE_TEXT : 'There is no saved game to delete';
+  reset.append(
+    element('strong', '', 'Reset progress'),
+    element('span', '', canReset ? 'Delete your tree and guardians' : noReset),
+  );
+  const height = game?.save?.height ?? 0;
+  const scene = treeScene(height);
+  scene.append(picture('./design/art/landmarks.svg', 'landmarks'));
+  const nodes = [
+    back, heading, reset, scene,
+    element('p', 'note', 'Your progress is saved online with an anonymous ID.'),
+  ];
+  if (!resetStep) return { nodes, focus: heading, reset };
+  const confirm = drawConfirmReset(game.save, resetStep, actions);
+  return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus };
+}
+
+function treeScene(height) {
+  const scene = element('div', 'scene tree-scene');
+  scene.append(picture('./design/art/globe.svg', 'globe'), picture(wideTreeDrawing(height), 'wide-tree'));
+  return scene;
+}
+
+// S7
+function drawConfirmReset(save, step, actions) {
+  const { popup, box } = dialog('Confirm reset', 'confirm');
+  const heading = element('h2', '', 'Reset progress?');
+  heading.tabIndex = -1;
+  const message = element('p', '');
+  message.append(element('span', '', `${resetText(save)} `), element('strong', '', 'This cannot be undone.'));
+  const isWorking = step === 'working';
+  const remove = button(isWorking ? 'Working…' : 'Delete my progress', !isWorking && actions.reset);
+  remove.className = 'delete';
+  const cancel = button('Cancel', !isWorking && actions.cancelReset);
+  box.append(
+    treeScene(save.height),
+    heading,
+    message,
+    ...(step === 'failed' ? [errorMessage(CHANGE_ERROR_TEXT)] : []),
+    remove,
+    cancel,
+  );
+  return { popup, focus: isWorking ? heading : cancel };
 }

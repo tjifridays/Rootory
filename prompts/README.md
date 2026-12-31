@@ -1,6 +1,6 @@
 # Build prompts for Rootory
 
-One file per piece of work, in the order below. The numbers follow the phases in [Implementation Plan.md](../docs/Implementation%20Plan.md): `3A` and `3B` are Phase 3. `4A1` and `4A2` are the plan's 4A must-haves, and `4B1` to `4B3` are its 4B extras.
+One file per piece of work, in the order below. The numbers follow the phases in [Implementation Plan.md](../docs/Implementation%20Plan.md): `3A` and `3B` are Phase 3. `4A1` and `4A2` are the plan's 4A must-haves, and `4B1` to `4B4` are its 4B extras.
 
 ## How to use one
 
@@ -54,15 +54,17 @@ The database and its rules are already online, so there is no prompt for them.
 
 ### Optional: only before 9:00 AM, with a working version online
 
-`6B` and `6C` can follow `6A`. The `4B` prompts also need Phases 5 and 6 approved, and their order comes from the plan. Do one at a time, and push and test each before the next.
+`6B` can follow `6A`. Then `6D` comes first, because it fits the hackathon's "Communication" tag, and `6C` after it. The `4B` prompts also need Phases 5 and 6 approved, and their order comes from the plan. Do one at a time, and push and test each before the next.
 
 | Prompt | What you get |
 |---|---|
 | [6B_visual_polish.md](6B_visual_polish.md) | Every screen matches the approved design in `design/` |
 | [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
+| [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20) |
 | [4B1_story_puzzle.md](4B1_story_puzzle.md) | The Silk Road picture (F14) |
 | [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
 | [4B3_question_collector.md](4B3_question_collector.md) | A script that gathers draft questions (F12) |
+| [4B4_tree_fruits.md](4B4_tree_fruits.md) | A gold fruit on the tree at 50 m and at 100 m (F19) |
 
 ### After you have submitted
 

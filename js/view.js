@@ -82,6 +82,16 @@ export const collectionHint = ({ mode, save }) => (save.animals.length === 1
 export const guardianDrawing = (animal, isLocked) =>
   `./design/guardians/${encodeURIComponent(animal.id)}${isLocked ? '-locked' : ''}.svg`;
 
+// S6 and S7
+
+export const resetText = (save) =>
+  `Your ${heightText(save)} tree and ${guardianCountText(save)} will be deleted.`;
+
+export const CHANGE_ERROR_TEXT = 'That did not work. Nothing was changed on this screen. Try again.';
+
+// The widest drawing is of a 20 m tree. A taller one keeps it.
+export const wideTreeDrawing = (height) => `./design/art/tree-wide/${Math.min(height, 20)}.svg`;
+
 export const SEND_ERROR_TEXT = 'Your answer could not be sent. Your progress is safe.';
 
 // The order to show the options in, as their original positions. Position 0 is the first option.

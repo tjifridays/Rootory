@@ -15,7 +15,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 1. Check the time and the plan first. Go on only if 6A's tasks are ticked, a working version is online, and it is before 9:00 AM on 1 January (GMT+8). Otherwise tell tan and ask.
 2. Compare every screen with its picture in `design/screens/`. List what is different, then fix the biggest differences first. Use the colours and sizes in `design/tokens.css`.
-3. Show the tree with the drawings in `design/art/`, from the seedling at 0 m to the World Tree at 20 m.
+3. Show the tree with the drawings in `design/art/`, from the seedling at 0 m to the World Tree. From 30 m, show the treetop with clouds in place of the ground. Leave the fruits to prompt 4B4.
 4. Show each guardian with its drawing in `design/guardians/`, found by its `id`. Locked slots use the `-locked` outline and "Locked". If a drawing is missing, show the backend's emoji.
 5. Keep each change small, so that tan can undo the look without losing anything else.
 
@@ -29,7 +29,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 1. Rerun the tree and contrast tests. Add the new text colours to the contrast test.
 2. Run `npm test` and show the full output. Every test must pass, including the older ones.
-3. Open the game and try this yourself: visit every screen at 360 and 1280 pixels wide, and compare the tree at 0, 5, 10 and 20 m. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.
+3. Open the game and try this yourself: visit every screen at 360 and 1280 pixels wide, and compare the tree at 0, 5, 10, 20 and 30 m. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.
 
 ## When you finish
 
