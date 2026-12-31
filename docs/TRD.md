@@ -64,8 +64,8 @@ js/
   config.js           settings, section 4 (already written)
   remember.js         one choice kept on this device, or in memory if storage is blocked
   picture.js          the PNG pictures that players share, drawn on their device (F20)
-  sound.js            when each sound plays, and this device's sound setting (F15, F22)
-  music.js            the background music and the button sounds, worked out in code (F22)
+  sound.js            when each sound plays, and this device's sound setting (F15, F23)
+  music.js            the background music and the button sounds, worked out in code (F23)
 design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
 supabase/
@@ -232,7 +232,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, the colour of the fruits, and that every look has its drawings |
 | F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |
 | F21 | P1 | Auto, Hand | After Start, the opening leads to the guardian reveal when it ends, when it is skipped and with Escape. A late end changes nothing. A returning player never sees it. `tests/opening.test.js` checks this. By hand: a new player who skips it answers the first question within 30 seconds |
-| F22 | P1 | Auto, Hand | The first press starts the music, each kind of button is marked with its sound, and Mute and the Sound switch silence everything. `tests/music.test.js` checks this. By hand: listen on a laptop and on a phone, and switch to another tab |
+| F23 | P1 | Auto, Hand | The first press starts the music, each kind of button is marked with its sound, and Mute and the Sound switch silence everything. `tests/music.test.js` checks this. By hand: listen on a laptop and on a phone, and switch to another tab |
 
 The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13 and F16 tests are added with their features.
 
