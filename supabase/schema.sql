@@ -20,7 +20,7 @@ create table public.modes (
   special_every               integer not null check (special_every > 1),
   fruit_section_metres        integer not null check (fruit_section_metres > 0),
   fruit_step_metres           integer not null check (fruit_step_metres > 0),
-  progress_milestones         integer[] not null  -- percents at which S5 shows an era's bar
+  progress_from               integer not null check (progress_from between 1 and 100)  -- the percent at which S5 first shows an era's bar
 );
 create unique index one_default_mode on public.modes (is_default) where is_default;
 
@@ -245,9 +245,8 @@ begin
     'eras', (select jsonb_agg(jsonb_build_object('number', e.number, 'name', e.name,
         'regions_asia', e.regions_asia, 'regions_west', e.regions_west,
         'percent_needed', coalesce(r.percent, 0),
-        -- The latest milestone reached, or null before the first one.
-        'progress', (select max(x) from unnest(m.progress_milestones) x
-                     where x <= private.era_percent(s, e.number)))
+        -- Null until there is enough to show.
+        'progress', (select x from private.era_percent(s, e.number) x where x >= m.progress_from))
         order by e.number)
       from public.eras e
       left join public.era_requirements r on r.era = e.number and r.mode = m.id

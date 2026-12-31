@@ -157,7 +157,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [x] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
 - [x] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
-- [x] **Claude:** open eras by questions completed, with a progress bar on S5 at 40, 70, 95 and 100%, and repeat no question before all are done (D43). It is online only after you run `supabase/changes/002_era_progress.sql`, `supabase/seed.sql` and `supabase/tests.sql`.
+- [x] **Claude:** open eras by questions completed, with a progress bar on S5 from 40% on, and repeat no question before all are done (D43, D44). Changes 2 and 3 in `supabase/changes/` put it online.
 
 ### 4A tests
 

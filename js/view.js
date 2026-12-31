@@ -182,7 +182,7 @@ export const wornColour = (game, chosen) =>
 
 export const lookFromFruit = ({ looks = [] }, number) => looks.find((look) => look.fruits_needed === number);
 
-// S5. `state` is current, open or locked. An open era has `progress` once it reaches a milestone,
+// S5. `state` is current, open or locked. An open era has `progress` once the backend sends it,
 // and a locked one has the `rule` that opens it.
 export function eraCards(game) {
   const { eras, save } = game;
