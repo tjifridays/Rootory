@@ -1,5 +1,7 @@
 # Implementation Plan: Rootory
 
+**Public link:** https://rootory-topaz.vercel.app/
+
 *Version 2, 31 December 2026. Builds [PRD.md](PRD.md), [App Flow.md](App%20Flow.md), [TRD.md](TRD.md) and [Backend Schema.md](Backend%20Schema.md). All times are Malaysia time (GMT+8).*
 
 **In short:** seven phases, in order. Phase 3 is the core feature: answer a question, learn from it, grow the tree and collect guardians. **No extra starts until you have approved Phase 3.** The questions, rules and progress live in an online database, which is already written and tested. The phases connect it and build the screens.
@@ -63,7 +65,7 @@ The times up to 9:00 AM are proposed. The rest come from the PRD.
   2. Choose **Add New > Project** and import **Rootory**. If it is not listed, let Vercel access that repository on GitHub.
   3. Set the framework preset to **Other**. Leave the other settings alone, with no environment variables, and press **Deploy**.
   4. Open the project and copy the short address under **Domains**. It ends in `.vercel.app`. This is your **public link** for the rest of the plan.
-- [ ] **You:** send Claude the public link. **Claude:** add it to this plan, the TRD and the README.
+- [x] **You:** send Claude the public link. **Claude:** add it to this plan, the TRD and the README.
 
 ### Tests
 

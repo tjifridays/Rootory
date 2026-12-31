@@ -2,7 +2,7 @@
 
 **Grow a World Tree by learning the history of Asia, the West and the world between them.**
 
-> **In progress:** the plan, the database and the questions are ready. The game's screens are being built. The link to play goes here when it is online.
+> **In progress:** the plan, the database and the questions are ready. The game's screens are being built. **Public link:** https://rootory-topaz.vercel.app/
 
 Rootory is a history quiz that runs in the browser. You start with a World Tree and one random Chinese zodiac animal. Correct answers grow the tree, bring new guardians and open new eras. Every answer comes with a short explanation and a link to its source.
 

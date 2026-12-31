@@ -1,5 +1,7 @@
 # TRD: Rootory
 
+**Public link:** https://rootory-topaz.vercel.app/
+
 **Database address:** https://jxjnyqpjbwawoxqvewap.supabase.co
 
 *Version 2, 31 December 2026. Implements [PRD.md](PRD.md), [App Flow.md](App%20Flow.md) and [Backend Schema.md](Backend%20Schema.md).*
