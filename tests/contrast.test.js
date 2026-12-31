@@ -23,7 +23,7 @@ const faded = (color, behind, opacity) =>
 const pairs = [
   ['text', 'sea', 'most text, on the lightest part of the sky'],
   ['gold-light', 'sea', 'titles, headings, links, gear, Back, the next era'],
-  ['text-soft', 'sea', 'guardian progress and the top of the ruler'],
+  ['text-soft', 'sea', 'guardian progress on a laptop'],
   ['text', 'hill-back', 'text on the back hill'],
   ['gold-light', 'hill-back', 'headings on the back hill'],
   ['text-soft', 'hill-back', 'small text on the back hill'],
@@ -74,7 +74,7 @@ test('"Working…" can be read on the faded buttons', (t) => {
 });
 
 test('the list above names every text colour in style.css', () => {
-  const used = [...css.matchAll(/(?:^|[\s;{])(?:color|(?<=height \{[^}]*)fill|(?<=ruler-top \{[^}]*)fill):\s*(?:var\(--([a-z-]+)\)|([^;]+));/g)].map(([, name, other]) => name ?? other);
+  const used = [...css.matchAll(/(?:^|[\s;{])color:\s*(?:var\(--([a-z-]+)\)|([^;]+));/g)].map(([, name, other]) => name ?? other);
   const known = new Set(pairs.map(([front]) => front));
   assert.ok(used.length > 10);
   assert.deepEqual([...new Set(used)].filter((name) => !known.has(name)), []);

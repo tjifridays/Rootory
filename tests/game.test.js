@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { run } from '../js/app.js';
 import {
-  changeTexts, guardianProgressText, isAllowedLink, nextEraText, optionOrder, rulerMarks, tallTree, wideTreeDrawing,
+  changeTexts, guardianProgressText, isAllowedLink, nextEraText, optionOrder, wideTreeDrawing,
 } from '../js/view.js';
 import { fakeBackend, makeGame, makeSave } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
@@ -53,33 +53,17 @@ test('a card that must not be shuffled keeps its order', () => {
   assert.deepEqual(optionOrder(NEXT_QUESTION, () => 0), [0, 1]);
 });
 
-test('every height has a drawing of the tree, on S1 and on S2', () => {
+test('every height has a drawing of the tree, on every screen', () => {
   for (const height of [...Array(35).keys(), 50, 100, 500]) {
-    for (const file of [tallTree(height).drawing, wideTreeDrawing(height)]) {
-      assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${height} m: ${file}`);
-    }
+    const file = wideTreeDrawing(height);
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${height} m: ${file}`);
   }
 });
 
-test('the drawing changes at every metre from 0 to 30, and then stays above the clouds', () => {
-  const drawings = Array.from({ length: 31 }, (_, height) => tallTree(height).drawing);
-  assert.equal(new Set(drawings).size, 31);
-  assert.equal(tallTree(500).drawing, drawings[30]);
-  assert.ok(tallTree(29).box.height > tallTree(30).box.height);
-});
-
-test('the ruler shows 10, 20 or 30 m, and the height is written higher as the tree grows', () => {
-  assert.deepEqual([0, 8, 11, 17, 21, 25].map((height) => tallTree(height).rulerTop), [10, 10, 20, 20, 30, 30]);
-  assert.deepEqual([10, 20, 29, 30, 500].map((height) => tallTree(height).rulerTop), Array(5).fill(undefined));
-  for (const [low, high] of [[0, 10], [11, 20], [21, 29]]) {
-    for (let height = low; height < high; height += 1) {
-      assert.ok(tallTree(height + 1).labelY <= tallTree(height).labelY, `${height + 1} m`);
-    }
-  }
-  for (let height = 0; height <= 500; height += 1) {
-    const { labelY } = tallTree(height);
-    assert.ok(labelY > 30 && labelY < rulerMarks[0].y, `${height} m stays inside the drawing`);
-  }
+test('the drawing changes at every metre from 0 to 20, and then stays', () => {
+  const drawings = Array.from({ length: 21 }, (_, height) => wideTreeDrawing(height));
+  assert.equal(new Set(drawings).size, 21);
+  assert.equal(wideTreeDrawing(500), drawings[20]);
 });
 
 test('only https links are allowed', () => {

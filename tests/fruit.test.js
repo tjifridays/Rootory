@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
-import { announcements, guardianDrawing, lookChoices, nextFruitText, tallTree, treeFruits, WIDE_BOX, wideTreeFruits, wornColour } from '../js/view.js';
+import { announcements, guardianDrawing, lookChoices, nextFruitText, WIDE_BOX, wideTreeFruits, wornColour } from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
@@ -47,7 +47,7 @@ test('a look is worn only if the player chose it and has enough fruits', () => {
 test('a backend without fruits or looks still works', async () => {
   assert.equal(wornColour(makeGame(), 'spotty'), '');
   assert.equal(wornColour(null, 'spotty'), '');
-  assert.deepEqual(treeFruits({ height: 12 }), []);
+  assert.deepEqual(wideTreeFruits({ height: 12 }), []);
   const { page, cards } = await open(makeGame());
   page.press('Continue');
   page.press('Collection');
@@ -75,7 +75,7 @@ test('S8 announces a fruit, the look that it unlocks, and where the next one gro
   assert.ok(!(await answerWith(3, 23)).text().includes('New look'));
 });
 
-test('both trees show their fruits on their branches, and say how many', async () => {
+test('the tree shows its fruits on its branches, and say how many', async () => {
   const { page } = await open(withLooks({ fruits: 3 }));
   const trees = () => page.screen.all('svg').filter((node) => node.attributes.role === 'img');
   const check = (names) => {
@@ -89,16 +89,11 @@ test('both trees show their fruits on their branches, and say how many', async (
   };
   check(['wide-tree']);
   page.press('Continue');
-  check(['wide-tree', 'tall-tree']); // style.css shows the first on a laptop, and the second on a phone.
+  check(['wide-tree']);
   for (let height = 0; height < 300; height += 1) {
-    const { box } = tallTree(height);
-    for (const { box: fruit } of wideTreeFruits({ height, fruits: 99 })) {
-      assert.ok(fruit.x >= 0 && fruit.x + fruit.width <= WIDE_BOX.width && fruit.y + fruit.height < 540, `${height} m`);
-    }
-    for (const { drawing, box: fruit } of treeFruits({ height, fruits: 99 })) {
+    for (const { drawing, box: fruit } of wideTreeFruits({ height, fruits: 99 })) {
       assert.ok(existsSync(new URL(`../${drawing}`, import.meta.url)));
-      assert.ok(fruit.x >= 24 && fruit.x + fruit.width <= 154, `${height} m`);
-      assert.ok(fruit.y > box.y && fruit.y + fruit.height < 660, `${height} m`);
+      assert.ok(fruit.x >= 0 && fruit.x + fruit.width <= WIDE_BOX.width && fruit.y + fruit.height < 540, `${height} m`);
     }
   }
 });
@@ -142,9 +137,9 @@ test('every look in seed.sql has its drawings for every guardian', () => {
   const seed = readFileSync(new URL('../supabase/seed.sql', import.meta.url), 'utf8');
   const rows = (table, pattern) => [...seed.match(new RegExp(`insert into public\\.${table} [\\s\\S]*?on conflict`))[0].matchAll(pattern)];
   const animals = rows('animals', /\('(\w+)', \d+/g).map(([, id]) => id);
-  const looks = rows('guardian_looks', /\('(\w+)', \d+, '\w+', (\d+)\)/g).filter(([, , needed]) => needed !== '0');
+  const looks = rows('guardian_looks', /\('(\w+)', \d+, '[^']+', (\d+)\)/g).filter(([, , needed]) => needed !== '0');
   assert.equal(animals.length, 12);
-  assert.equal(looks.length, 3);
+  assert.equal(looks.length, 5);
   for (const id of animals) {
     for (const [, colour] of looks) {
       for (const kind of ['', 'dark']) {

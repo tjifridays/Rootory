@@ -1,11 +1,11 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import { CREDITS_URL } from './config.js';
 import {
-  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
+  CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
   changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, foundText, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText, openingLines,
-  resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
+  resetText, shareText, storyDrawing, storyProgress, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
 
@@ -73,9 +73,8 @@ function svg(name, attributes) {
   return node;
 }
 
-// The bottom of every screen: the two hills of design/art/hills.svg. On a phone, clouds hide them around a tall tree.
-// They are drawn here because a picture would not stretch to the width of the window.
-function ground(isCloudy) {
+// The bottom of every screen: the two hills of design/art/hills.svg. They are drawn here because a picture would not stretch to the width of the window.
+function ground() {
   const hill = (className, line) => {
     const node = svg('svg',
       { class: `hill ${className}`, viewBox: '0 0 390 260', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
@@ -83,7 +82,6 @@ function ground(isCloudy) {
     return node;
   };
   return [
-    ...(isCloudy ? [element('div', 'clouds')] : []),
     hill('back-hill', 'M-5 10C70.2 36 132.6 10 202.8 24S327.6 36 395 10'),
     hill('front-hill', 'M-5 102C70.2 76 132.6 102 202.8 90S327.6 76 395 102'),
   ];
@@ -97,7 +95,7 @@ const treeName = ({ height, fruits }) => `World Tree: ${height} m${fruits ? `, $
 
 const fruitImages = (fruits) => fruits.map(({ drawing, box }) => svg('image', { class: 'fruit', href: drawing, ...box }));
 
-// The whole tree with its fruits: the main picture of S1, S6 and S7, and of every laptop screen.
+// The whole tree with its fruits.
 function wideTree({ height, fruits }) {
   const { width, height: tall } = WIDE_BOX;
   const scene = svg('svg', { class: 'wide-tree', viewBox: `0 0 ${width} ${tall}`, preserveAspectRatio: 'xMidYMax',
@@ -107,28 +105,8 @@ function wideTree({ height, fruits }) {
   return scene;
 }
 
-// The tree of S2 on a phone, beside its ruler, with its fruits, and the height at its top.
-function tallTreeScene({ height, fruits }) {
-  const { drawing, box, labelY, rulerTop } = tallTree(height);
-  const scene = svg('svg',
-    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': treeName({ height, fruits }) });
-  const text = (className, y, metres) => {
-    const node = svg('text', { class: className, x: className === 'height' ? 36 : 50, y });
-    node.textContent = `${metres} m`;
-    return node;
-  };
-  scene.append(
-    ...rulerMarks.map(({ y, isLong }) => svg('path', { class: 'ruler-mark', d: `M30 ${y}h${isLong ? 15 : 8}` })),
-    ...(rulerTop ? [text('ruler-top', rulerMarks.at(-1).y + 5, rulerTop)] : []),
-    svg('image', { class: 'plant', href: drawing, ...box }),
-    ...fruitImages(treeFruits({ height, fruits })),
-    text('height', labelY, height),
-  );
-  return scene;
-}
-
-// The button that opens S6. Its name is hidden, but screen readers read it.
-function gear(onPress) {
+// The button that opens S6, or the menu on a phone. Its name is hidden, but screen readers read it.
+function gear(onPress, name = 'Settings') {
   const node = button('', onPress);
   node.className = 'gear';
   const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
@@ -137,7 +115,7 @@ function gear(onPress) {
     svg('path', { d: 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1'
       + 'M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1' }),
   );
-  node.append(icon, element('span', 'hidden-label', 'Settings'));
+  node.append(icon, element('span', 'hidden-label', name));
   return node;
 }
 
@@ -273,21 +251,18 @@ export function drawWelcome({ step, game, error, look }, actions) {
   return { nodes: [settings, ...nodes], settings };
 }
 
-// The left part of S2 to S5 on a laptop, and of S2 and S3 on a phone.
+// The left part of S2 to S5 on a laptop, and the top of S2 and S3 on a phone.
 function overview(game, era = currentEra(game)) {
   const side = element('div', 'side');
   side.append(
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
-    element('p', 'tree-height', heightText(game.save)), // On a laptop. A phone has it on the ruler.
+    element('p', 'tree-height', heightText(game.save)),
     ...skyline(),
     wideTree(game.save),
-    tallTreeScene(game.save),
   );
   return side;
 }
-
-const groundOf = (game) => ground(game.save.height >= CLOUD_HEIGHT);
 
 // Progress towards the next guardian, also as one spot for each right answer that it needs.
 function guardianProgress(game) {
@@ -316,12 +291,15 @@ function lantern(question, game, colour) {
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn, isSoundOn, look }, actions) {
+// On a phone, `isPhone`, the gear opens a menu instead of S6.
+export function drawGame({ game, turn, isSoundOn, look, isPhone }, actions) {
   const colour = wornColour(game, look);
   const { card, prompt } = lantern(turn.question, turn.game, colour);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
-  const settings = gear(!isChecking && actions.openSettings);
+  const settings = isPhone
+    ? gear(!isChecking && actions.openMenu, 'Menu') : gear(!isChecking && actions.openSettings);
+  if (isPhone) settings.setAttribute('aria-expanded', 'false');
   const play = element('div', 'play');
   const answers = element('div', 'answers');
   answers.append(options(turn, actions.choose));
@@ -341,13 +319,40 @@ export function drawGame({ game, turn, isSoundOn, look }, actions) {
   const nav = element('div', 'nav');
   nav.append(collection, eras);
   const mute = muteButton(isSoundOn, !isChecking && actions.toggleSound);
-  const nodes = [...groundOf(game), settings, mute, columns, nav];
+  const nodes = [...ground(), settings, mute, columns, nav];
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
   if (!turn.unlock) return { nodes, focus: heading, ...buttons };
   const unlock = drawUnlock(turn.unlock, game, colour, actions);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
+}
+
+// The icons of the menu, in its order
+const MENU = [
+  ['Collection', 'openCollection', 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'],
+  ['Eras', 'openEras', 'M6 3.5h12M6 20.5h12M7.5 3.5c0 5 9 6 9 8.5s-9 3.5-9 8.5M16.5 3.5c0 5-9 6-9 8.5s9 3.5 9 8.5'],
+  ['Settings', 'openSettings', 'M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3'
+    + 'M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'],
+];
+
+// The menu under the gear on a phone, over S2 or S3. `below` holds what it covers.
+export function drawMenu(below, actions) {
+  const toggle = gear(actions.close, 'Menu');
+  toggle.className = 'gear open';
+  toggle.setAttribute('aria-expanded', 'true');
+  const outside = element('div', 'menu-cover');
+  outside.addEventListener('click', actions.close);
+  const menu = element('div', 'menu');
+  const rows = MENU.map(([name, action, drawing]) => {
+    const row = button('', actions[action]);
+    const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    icon.append(svg('path', { d: drawing }));
+    row.append(icon, element('span', '', name));
+    return row;
+  });
+  menu.append(...rows);
+  return { nodes: [covered(below), outside, toggle, menu], focus: rows[0], popup: [toggle, ...rows] };
 }
 
 // The screen under a pop-up. Nothing in it can be pressed or reached by keyboard.
@@ -454,7 +459,7 @@ function besideOverview(game, nodes) {
   const play = element('div', 'play');
   play.append(...nodes);
   columns.append(overview(game), play);
-  return [...groundOf(game), columns];
+  return [...ground(), columns];
 }
 
 const COPIED_SECONDS = 3;

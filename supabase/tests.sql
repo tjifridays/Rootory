@@ -159,9 +159,9 @@ begin
   perform pg_temp.ok('F19 a new game has no fruit, and the first grows at 10 m',
     (select (f.grown, f.next_at) = (0, 10) from public.modes m, private.fruits(0, m) f where m.is_default));
   perform pg_temp.ok('F19 the first look needs no fruit, and the others need more and more',
-    (select array_agg(l.fruits_needed order by l.position) from public.guardian_looks l) = array[0, 3, 5, 7]);
-  perform pg_temp.ok('F19 the looks come with the game', jsonb_array_length(g -> 'looks') = 4
-    and g #> '{looks,1}' = '{"id": "jade", "name": "Jade", "fruits_needed": 3}');
+    (select array_agg(l.fruits_needed order by l.position) from public.guardian_looks l) = array[0, 3, 4, 5, 6, 7]);
+  perform pg_temp.ok('F19 the looks come with the game', jsonb_array_length(g -> 'looks') = 6
+    and g #> '{looks,1}' = '{"id": "lotus", "name": "Lotus pink", "fruits_needed": 3}');
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000005');
   perform public.start_game();
   fruit_heights := '{}';
