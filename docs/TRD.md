@@ -45,7 +45,8 @@
 flowchart LR
     A["app.js<br/>current screen, clicks"] --> V["screens.js<br/>draws S1 to S8"]
     V --> W["view.js<br/>small calculations"]
-    A --> S["sound.js<br/>unlock sound, mute"]
+    A --> S["sound.js<br/>all sound, mute"]
+    S --> M["music.js<br/>instruments, notes"]
     A <--> B["backend.js<br/>sign-in, five calls"]
     B <-->|"internet"| F["Five functions<br/>rules and questions"]
     F <--> D[("Supabase database")]
@@ -63,7 +64,8 @@ js/
   config.js           settings, section 4 (already written)
   remember.js         one choice kept on this device, or in memory if storage is blocked
   picture.js          the PNG pictures that players share, drawn on their device (F20)
-  sound.js            the unlock sound, and this device's sound setting (F15)
+  sound.js            when each sound plays, and this device's sound setting (F15, F23)
+  music.js            the background music and the button sounds, worked out in code (F23)
 design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
 supabase/
@@ -231,6 +233,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |
 | F21 | P1 | Auto, Hand | After Start, the opening leads to the guardian reveal when it ends, when it is skipped and with Escape. A late end changes nothing. A returning player never sees it. `tests/opening.test.js` checks this. By hand: a new player who skips it answers the first question within 30 seconds |
 | F22 | P1 | Auto, Hand | The newest two guardians are on display until the player chooses. S1, S2 and S4 show the same pair on the same sides, also after a refresh. A new guardian changes only the right one. A damaged choice gives the newest two, and Reset clears it. `tests/pair.test.js` checks this |
+| F23 | P1 | Auto, Hand | The first press starts the music, each kind of button is marked with its sound, and Mute and the Sound switch silence everything. `tests/music.test.js` checks this. By hand: listen on a laptop and on a phone, and switch to another tab |
 
 The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13 and F16 tests are added with their features.
 
@@ -251,4 +254,4 @@ The backend tests also cover owning all 12 guardians, running out of questions, 
 | No rule for how special cards are mixed in | Every fourth question, set by `special_every` in the database |
 | "Same time?" has only Yes and No, but one starting fact is "may" | That fact is not used as a card |
 | Era 3 has no questions yet | `is_released` keeps it hidden |
-| Sound needs licensed files | Make short tones in code with the browser's Web Audio (`js/sound.js`) |
+| Sound needs licensed files | Make every sound in code with the browser's Web Audio (`js/sound.js`, `js/music.js`). The security rule then needs no exception for sound files |

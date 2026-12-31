@@ -231,6 +231,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** put the title and button of the Welcome screen in the middle, with the tree behind (F01). The prompt is `prompts/6F_welcome_screen.md`.
 - [x] **Claude:** let the player choose the two guardians on display (F22, P1). The prompt is `prompts/6G_choose_guardians.md`.
 - [x] **Claude:** give phones a roomier question screen and a menu under the gear (D37), change the guardian looks (D38), make the game's name the home button (D39), share pictures instead of a link (D40), and give the tree a black edge and fruits in the guardians' colour (D41). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
+- [x] **Claude:** add background music and a sound for every button (F23, D42).
 
 ### Tests
 
@@ -249,6 +250,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] If D41 was built: open Collection and choose another look. The guardians and the fruits change colour together. The tree stays gold, with a black edge.
 - [ ] If D39 was built: answer a question, then press **Rootory** at the top left. The start page opens with your height and guardians. Press **Continue**, and the same answer is still there.
 - [ ] If D38 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
+- [ ] If F23 was built: press **Continue** and the music starts. Continue, an answer and Settings each have their own sound. Press the loudspeaker and everything is silent. Try it on your phone too, with its silent switch off.
 
 - [X] **You check: approved**
 
@@ -332,3 +334,4 @@ Do not build these before submitting.
 | F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | Built early, on 1 January 2027 |
 | F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |
 | F21 Opening animation | 6, optional | F22 Choose two guardians | 6, optional |
+| F23 Music and button sounds | 6, optional | | |

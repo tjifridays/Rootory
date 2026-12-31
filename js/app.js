@@ -5,7 +5,7 @@ import { remembered } from './remember.js';
 import {
   drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
 } from './screens.js';
-import { isSoundOn, playUnlock, toggleSound } from './sound.js';
+import { isSoundOn, pauseSound, playPress, playUnlock, toggleSound } from './sound.js';
 import {
   announcements, displayedGuardians, hasSave, optionOrder, placeGuardian, startErrorText, wornColour,
 } from './view.js';
@@ -322,7 +322,15 @@ export function run({ main, pitch, screen }, connectBackend) {
     if (event.key === 'Escape') return onEscape();
     if (away || turn?.step !== 'asking' || !/^[1-4]$/.test(event.key)) return undefined;
     const position = turn.order[event.key - 1];
-    return position === undefined ? undefined : choose(position);
+    if (position === undefined) return undefined;
+    playPress('answer');
+    return choose(position);
+  }
+
+  // Every button makes a sound, also when it is pressed with the keyboard. screens.js marks the important ones.
+  function onPress({ target }) {
+    const pressed = target.closest('button');
+    if (pressed) playPress(pressed.getAttribute('data-sound') ?? 'other');
   }
 
   async function load() {
@@ -367,6 +375,8 @@ export function run({ main, pitch, screen }, connectBackend) {
     if (lastWelcome.step === 'intro') welcome('revealed');
   }
 
+  main.addEventListener('click', onPress, true); // Before the button's own action, which may take it off the page.
+  document.addEventListener('visibilitychange', () => pauseSound(document.hidden));
   document.addEventListener('keydown', onKey);
   globalThis.addEventListener('popstate', onHistory);
   // A window that crosses the limit gets the buttons of its new layout.
