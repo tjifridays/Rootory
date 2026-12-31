@@ -494,15 +494,16 @@ function icon(shape) {
   return drawing;
 }
 
-// What the player has after the press, and what they can do with it.
-function shareText({ way, isCopied, isSaved }) {
-  const places = [isCopied && 'copied', isSaved && 'in your downloads'].filter(Boolean).join(' and ');
-  const kept = places ? `Your picture is ${places}.` : 'This is your picture.';
-  if (way === 'saved') return `${kept} Send it to a friend!`;
-  if (isSaved) return `${kept} If it did not arrive, add it to the chat as a photo.`;
-  return `${kept} ${way === 'shared' ? 'If it did not arrive, press' : 'Press'} Save picture or take a screenshot of it.`;
+// What the player has after the press, and what they can do with it. On a phone, holding the picture opens the browser's
+// own menu for pictures, which works where the share menu does not.
+function shareText({ way, isCopied }) {
+  if (way === 'saved') return `Your picture is ${isCopied ? 'copied and ' : ''}in your downloads. Send it to a friend!`;
+  const kept = isCopied ? 'Your picture is copied. Paste it into a chat.' : 'This is your picture.';
+  let start = isCopied ? 'Or press' : 'Press';
+  if (way === 'shared') start = 'If it did not arrive, press';
+  return `${kept} ${start} and hold it here to share or save it.`;
 }
-const PHONE_SAVED_TEXT = 'Look for the picture in your downloads. If it is not there, take a screenshot of it here.';
+const PHONE_SAVED_TEXT = 'Look for the picture in your downloads. If it is not there, press and hold it here, or take a screenshot.';
 
 // A button that shares a picture, for S4 and S8. `draw` gives the picture, `share` hands it over and `save` keeps it as
 // a file. The picture is made before the press, because a phone opens its share menu only right after one. After the
@@ -531,6 +532,7 @@ function shareButton(name, hint, draw, { share, save }) {
   }
 
   let shown;
+  let image; // A real picture and not a canvas, so that a phone offers to share or save it when it is held.
   const keep = button('Save picture', () => {
     save(shown);
     status.children[0].textContent = PHONE_SAVED_TEXT;
@@ -544,12 +546,13 @@ function shareButton(name, hint, draw, { share, save }) {
     try {
       const drawn = await drawing;
       const result = await share(drawn);
-      drawn.canvas.className = 'shared-picture';
-      drawn.canvas.setAttribute('role', 'img');
-      drawn.canvas.setAttribute('aria-label', 'The picture to share');
-      shown = drawn;
+      if (shown !== drawn) {
+        if (image) URL.revokeObjectURL(image.src);
+        image = picture(URL.createObjectURL(drawn.blob), 'shared-picture', 'The picture to share');
+        shown = drawn;
+      }
       keep.disabled = result.way === 'saved';
-      tell(shareText(result), drawn.canvas, ...(keep.disabled ? [] : [keep]));
+      tell(shareText(result), image, ...(keep.disabled ? [] : [keep]));
       if (result.way === 'saved') {
         clearTimeout(timer);
         label('Saved', TICK);
