@@ -53,9 +53,9 @@ The times up to 9:00 AM are proposed. The rest come from the PRD.
 
 - [ ] **You:** get the latest files from GitHub, using [HOW-TO-PUSH.md](HOW-TO-PUSH.md).
 - [x] **Claude:** create the Supabase project, load the tables, rules and questions, and run the backend tests there.
-- [ ] **You:** open [Sign In / Providers](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/providers) in Supabase, turn on **Allow anonymous sign-ins** and save.
-- [ ] **You:** open [Rate Limits](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/rate-limits), change the limit for anonymous sign-ins from 30 to **300** and save.
-- [ ] **You:** sign in to [Devpost](https://evensonarisnord.devpost.com/), join the hackathon, and read the rules. The submission form needs a video, the live game link, and screenshots with captions. Write down any limit on the video's length, where to upload it, and any limit on the number or size of screenshots. Check that you meet the age rule: above the legal age of majority where you live.
+- [x] **You:** open [Sign In / Providers](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/providers) in Supabase, turn on **Allow anonymous sign-ins** and save.
+- [x] **You:** open [Rate Limits](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/rate-limits), change the limit for anonymous sign-ins from 30 to **300** and save.
+- [x] **You:** sign in to [Devpost](https://evensonarisnord.devpost.com/), join the hackathon, and read the rules. The submission form needs a video, the live game link, and screenshots with captions. Write down any limit on the video's length, where to upload it, and any limit on the number or size of screenshots. Check that you meet the age rule: above the legal age of majority where you live.
 - [x] **Claude:** create `index.html`, `style.css`, `.gitignore`, `package.json` and `js/app.js`, as listed in TRD section 3.
 - [x] **Claude:** add the security rule from TRD section 7 to `index.html` now, so that everything later is built to work with it.
 - [x] **Claude:** show the title "Rootory" and a one-line pitch on a dark background.
@@ -97,14 +97,14 @@ Players must not need to log in (F11). When they press **Start**, the backend gi
 
 Use a normal window, not a private one, because private windows forget everything when closed.
 
-- [ ] Open the link and press **Start**. One guardian is revealed, with a line such as "The Tiger guards your tree."
-- [ ] In Supabase, open **Table Editor > game_saves**. There is a new row with your guardian. The website and the database are linked.
-- [ ] Refresh the page. You see **Continue**, 0 m, 1 guardian and the same animal as before.
-- [ ] Close the browser, open it again and return to the link. Your game is still there.
-- [ ] Open the link in a private window. You see **Start**, because that window is a new player.
-- [ ] At no point are you asked for a name, email or password.
+- [x] Open the link and press **Start**. One guardian is revealed, with a line such as "The Tiger guards your tree."
+- [x] In Supabase, open **Table Editor > game_saves**. There is a new row with your guardian. The website and the database are linked.
+- [x] Refresh the page. You see **Continue**, 0 m, 1 guardian and the same animal as before.
+- [x] Close the browser, open it again and return to the link. Your game is still there.
+- [x] Open the link in a private window. You see **Start**, because that window is a new player.
+- [x] At no point are you asked for a name, email or password.
 
-- [ ] **You check: approved**
+- [x] **You check: approved**
 
 ---
 
@@ -249,7 +249,7 @@ To start fresh, close any private windows and open the link in a new one.
 | Live game link: the `.vercel.app` address under **Domains** | Online since Phase 1 | 10:00 AM |
 | Screenshots of the game, 15 at most | Claude | 10:00 AM |
 | A caption for each screenshot | Claude | 10:00 AM |
-| Video | You, with Claude's script | 11:00 AM |
+| Video, shorter than 3 minutes | You, with Claude's script | 11:00 AM |
 
 ### Tasks
 
@@ -260,7 +260,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] **You:** push the final version, and wait for it to appear at the public link.
 - [ ] **You:** do the tests below on the public link, not on your laptop's copy.
 - [ ] **Claude:** fix any bug you find, then run the automatic tests again.
-- [ ] **Claude:** write the Devpost description and a video script that fits the length limit. A suggested order is the problem, one "Same time?" card, a wrong answer that still teaches, then Era 2 opening.
+- [ ] **Claude:** write the Devpost description and a video script that fits the length limit (shorter than 3 minutes). A suggested order is the problem, one "Same time?" card, a wrong answer that still teaches, then Era 2 opening.
 - [ ] **Claude:** once the bugs are fixed, take four screenshots of the final game and write a one-sentence caption for each: a question with the tree, a "Same time?" answer with its explanation, the Collection with several guardians, and Era 2 opening.
 - [ ] **You:** check that each screenshot looks like the game online and that its caption is true.
 
@@ -282,7 +282,7 @@ If bugs remain at 10:00 AM, record the last approved version anyway.
 - [ ] Do the same on a real phone.
 - [ ] Refresh once in the middle. Your progress is kept.
 - [ ] Open the GitHub repository in a private window. It is public, and the README shows the credits.
-- [ ] Open your video link in a private window. It plays to the end without signing in, you can hear it, and it is within the length limit.
+- [ ] Open your video link in a private window. It plays to the end without signing in, you can hear it, and it is shorter than 3 minutes.
 - [ ] Open your Devpost page. It says the project is submitted. The game link opens Rootory, the video plays, and every screenshot shows with the right caption.
 
 - [ ] **You check: approved**

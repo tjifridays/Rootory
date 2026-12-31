@@ -222,6 +222,6 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 ### Open questions
 
 1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means.
-2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. Still to check: any limit on the video's length or a screenshot's file size.
+2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. The video must be shorter than 3 minutes. Still to check: any limit on a screenshot's file size.
 3. **Is tan eligible?** Entrants must be above the legal age of majority where they live.
 4. **What is the final name?** Answered: Rootory (D14). The GitHub repository takes the same name.

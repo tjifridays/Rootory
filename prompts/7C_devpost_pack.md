@@ -5,7 +5,7 @@
 **tan: add this when you paste.**
 
 ```text
-Video length limit:
+Video length limit: shorter than 3 minutes
 Screenshot limits (number and size): 15 at most, size not known yet
 ```
 
@@ -20,7 +20,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 ## Build
 
-1. If tan did not give the video's length limit or the screenshot limits, ask for them once. Meanwhile, plan for a video under 2 minutes.
+1. If tan did not give the screenshot file size limit, ask for it once. The video must be shorter than 3 minutes, so plan for about 2 minutes 30 seconds at most.
 2. Write the Devpost description in `submission/devpost.md`: the problem, what Rootory does, how it was built, the AI tools used, and what comes next. Keep it honest and in plain words.
 3. Write the video script in `submission/video-script.md`, with what to show and what to say side by side. Use the plan's order: the problem, one "Same time?" card, a wrong answer that still teaches, then Era 2 opening. Give the length in seconds at a normal speaking pace.
 4. Take four screenshots of the final game, at laptop size: a question with the tree, a "Same time?" answer with its explanation, the Collection with several guardians, and Era 2 opening. Save them in `submission/`.
