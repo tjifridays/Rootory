@@ -1,0 +1,236 @@
+# Rootory design
+
+**This folder is the source of truth for how the game looks.** tan approved it on 31 December 2026. The style is 剪纸 (Chinese paper-cut): gold paper shapes over a deep blue-green sea, like an old world map at night.
+
+- **Look and layout:** this folder decides.
+- **Buttons, messages and what happens next:** [App Flow](../docs/App%20Flow.md) decides.
+- **Names, numbers, questions and answers:** the database decides. Everything you can read on the wireframes is an example.
+
+| Path | What is inside |
+|---|---|
+| `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`), 390 by 844 pixels |
+| `guardians/` | The 12 animals |
+| `art/` | The tree, globe, lantern, hills and landmarks |
+| `tokens.css` | Colours and sizes |
+
+## Rules for building it
+
+1. **Do not copy a wireframe's code into the game.** The wireframes use inline styles and fixed positions, and the game's security rule blocks inline styles. Read the sizes and positions, then write classes in `style.css`.
+2. **Show drawings with `<img>`,** such as `design/guardians/tiger.svg`. The security rule already allows images from the game's own files.
+3. **Find a guardian's drawing by the `id` that the backend sends:** `design/guardians/` + `id` + `.svg`. Never write a list of animals in the code. If a drawing is missing, show the backend's `emoji` instead.
+4. **Keep real text as text.** Questions, names and numbers are never part of a picture. Give drawings beside a name an empty `alt`.
+5. **Set the gold glow in `style.css`** with `filter: var(--glow)`. The drawings do not include it.
+6. **Cut in 剪纸 style.** Gold shapes, dark cut-out curves, rounded ends. No sharp corners, no red New Year colours.
+
+## Guardians
+
+The file name is the animal's `id` in `supabase/seed.sql`. All 12 use the same 240 by 200 box and stand on the same line, facing right. Mirror one with `transform: scaleX(-1)`.
+
+| File | Use it |
+|---|---|
+| `tiger.svg` | Gold. Welcome, first guardian, Unlock and owned places in Collection |
+| `tiger-dark.svg` | Dark, for the lantern on S2 |
+| `tiger-locked.svg` | Outline, for locked places in Collection. Still write "Locked" below it |
+
+## The tree
+
+The file name is the height in metres, from `0.svg` (a seedling) to `20.svg`.
+
+| Folder | Use it | Box | Foot of the tree |
+|---|---|---|---|
+| `art/tree-tall/` | S2 and S3, beside the height ruler | 180 by 680 | Middle, 24 above the bottom |
+| `art/tree-wide/` | S1, S6 and S7, as the main picture | 440 by 570 | Middle, 30 above the bottom |
+
+- On S2 the ruler shows 0 to 10 m, at 56 pixels a metre.
+- **Proposed, not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre, so the tree still fits. Above 20 m, keep the 20 m drawing and let the number grow.
+
+## Other drawings
+
+`art/globe.svg`, `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda` for the era cards. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
+
+## Screens
+
+### 1. Start and come back
+
+#### S1 Welcome: new player
+
+[Picture](screens/S1New.png) · [Page](screens/S1New.html)
+
+- Theme: an old world map at sea. The globe says "global", and the skyline joins the West and Asia: pyramids, the Colosseum, a ziggurat and a pagoda.
+- A gold seedling stands in front of the shadow of the big tree it can become.
+- One big button sits near the thumb, with the privacy message right above it.
+- After pressing: the button says "Starting…" and can't be pressed twice.
+
+#### S1 First guardian
+
+[Picture](screens/S1Reveal.png) · [Page](screens/S1Reveal.html)
+
+- One random guardian crosses the globe. It is the biggest thing on screen, so the reward is clear.
+- The name and animal come from the database. Tiger is an example.
+- One button leads straight to the first question.
+
+#### S1 Welcome: returning player
+
+[Picture](screens/S1Back.png) · [Page](screens/S1Back.html)
+
+- The player's own tree fills the screen, with their guardians beside it.
+- Height and guardian count come from the saved game.
+- "Continue" sits exactly where "Start" was.
+- With more than two guardians, show the newest two here.
+
+#### S1 No connection
+
+[Picture](screens/S1Error.png) · [Page](screens/S1Error.html)
+
+- The globe fades and the tree is hidden, so the problem is clear at once.
+- "Start" is never shown here, because a returning player might think their game is gone.
+- The other S1 error messages in App Flow use this same layout.
+
+### 2. Answer questions
+
+#### S2 Question
+
+[Picture](screens/S2Question.png) · [Page](screens/S2Question.html)
+
+- Question at the top right, answers below it, and the tree as a height ruler on the left.
+- What the next era still needs is at the top left, above its mark on the ruler.
+- Questions over 90 letters use 17 px text so they stay above the guardians.
+- The newest two guardians are shown. All of them are in Collection.
+
+#### S2 Card: Same time?
+
+[Picture](screens/S2SameTime.png) · [Page](screens/S2SameTime.html)
+
+- One question in four is a special card. The label on the lantern tells the player what kind it is.
+- There are only two answers, so the buttons are taller and easier to hit.
+
+#### S2 Card: Rumour or real?
+
+[Picture](screens/S2Rumour.png) · [Page](screens/S2Rumour.html)
+
+- The same layout as "Same time?", so there is nothing new to learn.
+- The label and both answers come from the database.
+
+#### S2 Checking
+
+[Picture](screens/S2Checking.png) · [Page](screens/S2Checking.html)
+
+- The chosen answer turns gold and says "Checking…". The other answers fade and can't be pressed.
+
+#### S2 Answer not sent
+
+[Picture](screens/S2NotSent.png) · [Page](screens/S2NotSent.html)
+
+- The message covers the answers but keeps the question. The choice is kept.
+- "Try again" sends the same answer, and it counts only once.
+
+#### S3 Correct
+
+[Picture](screens/S3Correct.png) · [Page](screens/S3Correct.html)
+
+- The question stays on the lantern, and the answer slides up over the buttons.
+- Reading order: result, right answer, why, source, what changed, Next.
+- A tick and a word show the result, so colour is never the only sign.
+- Collection and Eras still work here.
+
+#### S3 Not quite
+
+[Picture](screens/S3NotQuite.png) · [Page](screens/S3NotQuite.html)
+
+- The same layout with a cross and a softer colour, so a mistake feels gentle.
+- The tree stays at 7 m. The progress row grows from 5 to 10 places and the 2 correct answers stay lit.
+
+#### S8 New guardian
+
+[Picture](screens/S8Guardian.png) · [Page](screens/S8Guardian.html)
+
+- A pop-up over the game. The guardian is the star, with its name in large text.
+- The Dragon is an example. The real animal comes from the database.
+- Pop-ups come one at a time: guardian first, then era.
+
+#### S8 New era
+
+[Picture](screens/S8Era.png) · [Page](screens/S8Era.html)
+
+- The same pop-up, with landmarks from both sides of the new era.
+- The era name and regions come from the database.
+- The only button moves the player into the new era.
+
+### 3. Collection and eras
+
+#### S4 Collection: 3 guardians
+
+[Picture](screens/S4Collection.png) · [Page](screens/S4Collection.html)
+
+- All 12 places fit on one screen, in zodiac order, so nothing is hidden by scrolling.
+- Owned guardians are solid gold with their name. The rest are a thin outline and the word "Locked".
+- The places are not buttons yet. Animal legends (F18) come later.
+- "Back" returns to the same question or answer.
+
+#### S4 Collection: first guardian only
+
+[Picture](screens/S4First.png) · [Page](screens/S4First.html)
+
+- Only the first guardian is gold.
+- The line at the bottom says how to get the next one. The number 5 comes from the database.
+
+#### S5 Eras: Era 2 locked
+
+[Picture](screens/S5Locked.png) · [Page](screens/S5Locked.html)
+
+- Each era is one card with landmarks from its regions.
+- A locked era shows both needs as bars, so the player sees what is missing.
+- Era 3 stays hidden until it is released in the database.
+
+#### S5 Eras: both open
+
+[Picture](screens/S5Open.png) · [Page](screens/S5Open.html)
+
+- "Playing now" marks the current era. "Play this era" on that card just closes the list.
+- Pressing it shows "Working…". If switching fails, the card shows: "That did not work. Nothing was changed on this screen. Try again."
+
+### 4. Settings and starting again
+
+#### S6 Settings
+
+[Picture](screens/S6Settings.png) · [Page](screens/S6Settings.html)
+
+- Only two choices, as large rows, so nothing is hard to find.
+- Reset is last, away from Back, and never deletes anything by itself: it opens a confirmation first.
+- "Back" returns to the screen it was opened from.
+- Sound, Classic rules and second device are added here later.
+
+#### S6 Settings: no saved game
+
+[Picture](screens/S6NoGame.png) · [Page](screens/S6NoGame.html)
+
+- This appears when Settings is opened from Welcome before pressing Start.
+- Reset is greyed out and says why.
+
+#### S7 Confirm reset
+
+[Picture](screens/S7Confirm.png) · [Page](screens/S7Confirm.html)
+
+- The message names exactly what will be lost, using the player's own height and guardian count.
+- Delete is on top, as tan chose, but only as an outline. Cancel is the solid gold button below it, nearest the thumb, and it is selected first (the light ring).
+- After pressing Delete it says "Working…". Then the player goes to Welcome as a new player.
+
+#### S7 Reset failed
+
+[Picture](screens/S7Failed.png) · [Page](screens/S7Failed.html)
+
+- The message appears inside the same pop-up, and both buttons still work.
+- The game never says progress was deleted until the backend confirms it.
+
+## Not drawn yet
+
+- **Other screen sizes.** Only a phone 390 pixels wide is drawn. On a small phone, keep the order and let the page scroll down, never sideways. On a laptop, keep one centred column. Prompt 6A checks both.
+- **Answer numbers.** App Flow gives each answer a number, which is also its key. Put it where the round dot is.
+- **P1 and P2 screens:** story puzzle, sound, Classic rules, second device and animal legends.
+- **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
+
+## Credits
+
+- Claude by Anthropic drew the screens, the tree, the landmarks and ten guardians.
+- tan made the **Dragon** and the **Dog** with ChatGPT by OpenAI, based on Claude's first drawings. Claude traced them and matched the colours.
+- No downloaded art, font or photo is used.

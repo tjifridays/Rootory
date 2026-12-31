@@ -18,7 +18,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. Finish `README.md`, which already exists, in plain English: what Rootory is, the public link from the plan, how to play, and how to run the game and its tests. Remove the "In progress" note.
 3. Check the **Credits and sources** section. Read `supabase/seed.sql` and credit what it really uses: Wikipedia supplied the facts and the wording is original, with a link to every source page or to the file that lists them. Name Open Trivia Database only if a question's `credit` field does.
 4. State the licences honestly: the code has none yet, so others may read it but not reuse it. Name the licence of anything that came from somewhere else.
-5. List the AI tools used. Claude by Anthropic wrote the documents, the code and the questions. Ask tan whether to add any others. Say that Claude checked each question against its source and that no person has checked them all.
+5. List the AI tools used. Claude by Anthropic wrote the documents, the code and the questions, and drew the art. tan made the Dragon and the Dog with ChatGPT, as `design/README.md` says. Ask tan whether to add any others. Say that Claude checked each question against its source and that no person has checked them all.
 6. Check that the privacy note matches TRD section 7: the database stores an anonymous ID and progress, the game asks for no personal data, and Vercel and Supabase may keep IP addresses.
 7. Add `CREDITS_URL` to `js/config.js`: the GitHub address of this repository's README, ending in `#credits-and-sources`. Get the repository from `git remote -v`. If that still says AbandonED, use `https://github.com/tjifridays/Rootory`.
 8. Add **Credits and sources** to S6. It opens that address in a new tab.

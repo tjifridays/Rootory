@@ -42,6 +42,7 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D21 | The game needs the internet, and shows a clear message if the backend cannot be reached | A built-in copy of the questions would be hardcoding | Proposed |
 | D22 | When one thing changes, every related document, prompt and test is updated without tan asking | tan's standing rule, in `CLAUDE.md` | tan |
 | D23 | Every platform and tool the game uses must be free of charge. Use free plans only, and add no payment card | tan's rule. GitHub, Vercel Hobby and Supabase Free already meet it | tan |
+| D24 | The look is 剪纸 (Chinese paper-cut): gold shapes on an ocean blue-green world map, with a drawing for each of the 12 guardians. The wireframes in `design/` are the source of truth for the frontend | tan approved the wireframes, and chose **Delete my progress** above **Cancel** on S7 | tan |
 
 ## 3. Problem and target users
 
@@ -144,7 +145,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 4. **Collection:** 12 animal slots, plus the story puzzle if F14 is built.
 5. **Eras:** each era shown as locked or open, with its requirements.
 
-**Look:** dark background with glowing gold lines, and animals shown as mythic guardians. Start with simple shapes or emoji, and improve them only if time allows.
+**Look:** dark background with glowing gold lines, and animals shown as mythic guardians in 剪纸 (Chinese paper-cut) style. [`design/`](../design/README.md) holds the approved wireframes, drawings and colours (D24).
 
 ## 7. Data and privacy
 
@@ -222,6 +223,6 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 ### Open questions
 
 1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means.
-2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. The video must be shorter than 3 minutes. Still to check: any limit on a screenshot's file size.
+2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. The video must be shorter than 3 minutes, and each screenshot at most 5 MB.
 3. **Is tan eligible?** Entrants must be above the legal age of majority where they live.
 4. **What is the final name?** Answered: Rootory (D14). The GitHub repository takes the same name.

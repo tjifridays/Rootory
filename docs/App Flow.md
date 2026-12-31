@@ -6,6 +6,8 @@
 
 **Every number, name and emoji in the messages below is an example.** The real ones come from the backend with each reply, so changing the database changes the screen.
 
+**How each screen looks** is in [`design/README.md`](../design/README.md). This document decides the buttons, the messages and what happens next.
+
 ## 1. Screens
 
 S1 to S5 match the five screens in PRD section 6. The others are needed by features that the PRD lists without giving them a screen.
@@ -98,7 +100,7 @@ Cancelling S11 returns to the screen it was opened from.
 ### J4. Recover from a mistake (P0)
 
 1. The player has 3 of 5 towards a guardian and answers wrongly.
-2. S3 says: "Your 3 correct answers still count. This guardian now needs 10."
+2. S3 says: "Your 3 correct answers still count. This guardian now needs 10." With nothing to keep yet, it says only: "This guardian now needs 10."
 3. S2 shows **3 of 10**. More mistakes leave this unchanged.
 4. After 7 more right answers, the guardian unlocks and the next target is 5 again.
 5. If the tree reaches 10 m first, S2 shows what is still missing: "Era 2: 10 of 10 m, 2 of 3 guardians." The era opens with the third guardian.
@@ -139,7 +141,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S1 Welcome
 
-**Shows:** title, one-line pitch and World Tree. Returning players also see their height and guardian count. New players see, near Start: "No login. Your progress is saved online with an anonymous ID."
+**Shows:** title, one-line pitch and World Tree. New players see a seedling in front of the shadow of a grown tree, and returning players see their own. Returning players also see their height and guardian count. New players see, near Start: "No login. Your progress is saved online with an anonymous ID."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -151,14 +153,14 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S2 Game
 
-**Shows:** current era, tree and height, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians".
+**Shows:** current era, tree and height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
 
 | Button | What it does | Goes to |
 |---|---|---|
 | Four answer buttons (Standard) | Locks in the answer | S3 |
 | Yes / No (Same time?), under the card's label | Locks in the answer | S3 |
 | Rumour / Real (Rumour or real?), under the card's label | Locks in the answer | S3 |
-| Collection | Opens the collection | S4 |
+| Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list | S5 |
 | Settings (gear) | Opens settings | S6 |
 | Mute (P1) | Turns sound on or off and remembers it | Stays on S2 |
@@ -211,6 +213,8 @@ Switching eras gives a new question from that era. If S3 or an unlock was waitin
 
 ### S7 Confirm reset
 
+**Delete my progress** is above **Cancel**, as an outline. **Cancel** is the solid button and is selected first.
+
 | Button | What it does | Goes to |
 |---|---|---|
 | Cancel (selected first) | Changes nothing | S6 |
@@ -218,7 +222,7 @@ Switching eras gives a new question from that era. If S3 or an unlock was waitin
 
 ### S8 Unlock
 
-**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era.
+**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era. A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." An era comes with "Era 2 is open", its name and its regions in Asia and the West.
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|

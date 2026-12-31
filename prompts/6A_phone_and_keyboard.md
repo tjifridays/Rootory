@@ -10,6 +10,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. `docs/Implementation Plan.md`: "Phase 6: Polish" ("Tasks: do these first" and "Tests")
 3. `docs/App Flow.md`: "Keyboard and browser controls"; "Empty states"
 4. `docs/PRD.md`: "8. Quality requirements"
+5. `design/README.md`: "Rules for building it"; "Not drawn yet"
 
 ## Build
 

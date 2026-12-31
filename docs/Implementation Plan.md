@@ -116,13 +116,13 @@ The rules already run in the backend. This phase draws what it sends.
 
 ### Tasks
 
-- [ ] **Claude:** build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what the next era needs (F02, F08).
-- [ ] **Claude:** show the "Same time?" and "Rumour or real?" cards with their label and two buttons (F06, F07).
-- [ ] **Claude:** build S3 Answer: "Correct" or "Not quite", the right answer, the explanation, the source link and **Next** (F03).
-- [ ] **Claude:** send each answer to the backend, ignore a second press, and offer **Try again** if the connection fails.
-- [ ] **Claude:** draw the tree so that it visibly grows with each correct answer (F04).
-- [ ] **Claude:** build S8 Unlock for guardians and eras, and S4 Collection with 12 slots (F05, F08).
-- [ ] **Claude:** send you a list of the right answers in the chat, so that you can test long winning runs.
+- [x] **Claude:** build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what the next era needs (F02, F08).
+- [x] **Claude:** show the "Same time?" and "Rumour or real?" cards with their label and two buttons (F06, F07).
+- [x] **Claude:** build S3 Answer: "Correct" or "Not quite", the right answer, the explanation, the source link and **Next** (F03).
+- [x] **Claude:** send each answer to the backend, ignore a second press, and offer **Try again** if the connection fails.
+- [x] **Claude:** draw the tree so that it visibly grows with each correct answer (F04).
+- [x] **Claude:** build S8 Unlock for guardians and eras, and S4 Collection with 12 slots (F05, F08).
+- [x] **Claude:** send you a list of the right answers in the chat, so that you can test long winning runs.
 
 ### Tests
 
@@ -223,7 +223,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### Tasks: only if there is time
 
-- [ ] **Claude:** improve the look with glowing gold lines, a nicer tree and mythic-looking guardians.
+- [ ] **Claude:** make every screen match the approved design in `design/`: colours, layout, tree and guardian drawings.
 - [ ] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 
 ### Tests
@@ -247,7 +247,7 @@ To start fresh, close any private windows and open the link in a new one.
 | Item | Who prepares it | Ready by |
 |---|---|---|
 | Live game link: the `.vercel.app` address under **Domains** | Online since Phase 1 | 10:00 AM |
-| Screenshots of the game, 15 at most | Claude | 10:00 AM |
+| Screenshots of the game, 15 at most, up to 5 MB each | Claude | 10:00 AM |
 | A caption for each screenshot | Claude | 10:00 AM |
 | Video, shorter than 3 minutes | You, with Claude's script | 11:00 AM |
 

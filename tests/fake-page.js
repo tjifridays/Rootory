@@ -30,8 +30,10 @@ class FakeElement {
 }
 
 export function openFakePage() {
+  const listeners = {};
   globalThis.document = {
     activeElement: null,
+    addEventListener: (type, listener) => { listeners[type] = listener; },
     createElement: (name) => new FakeElement(name),
     createElementNS: (_, name) => new FakeElement(name),
   };
@@ -43,6 +45,8 @@ export function openFakePage() {
     text: () => screen.textContent,
     buttons: () => buttons().map((button) => button.textContent),
     button: (text) => buttons().find((button) => button.textContent === text),
+    // Presses a key anywhere on the page.
+    key: (key, details) => listeners.keydown({ key, ...details }),
     // Presses a button as a player would. A disabled button does nothing.
     press(text) {
       const button = buttons().find((candidate) => candidate.textContent === text);

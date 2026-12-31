@@ -25,7 +25,8 @@ tan's standing rule: **when one thing changes, update every file it affects in t
 | A game rule or number | `supabase/seed.sql`, `supabase/tests.sql`, PRD "Rules", App Flow examples, plan tests, README |
 | A question, era or animal | `supabase/seed.sql`, and any document that gives the old count or name |
 | A table or backend function | `supabase/schema.sql`, `supabase/tests.sql`, Backend Schema, TRD, `js/backend.js` |
-| A screen, button or message | App Flow, the code and its tests, the prompt that builds it |
+| A screen, button or message | App Flow, the code and its tests, the prompt that builds it, and `design/README.md` if the layout changes |
+| The look: a colour, size, drawing or layout | `design/`, `style.css`, the prompt that builds that screen, and the README credits if the art changes |
 | A file, tool, library or service | TRD, this file, README, the prompts that name it |
 | Privacy, data stored or security | PRD section 7, TRD section 7, README, the message on S1 |
 | A prompt's name or order | `prompts/README.md`, the plan, and the prompts before and after it |
@@ -40,6 +41,7 @@ Two limits: never tick a "You check: approved" line, and never rewrite tan's own
 | What to build now, and how tan will test it | `docs/Implementation Plan.md` |
 | What a feature (F01–F18) must do, its priority, and what is out of scope | `docs/PRD.md` |
 | Screens (S1–S11), buttons, messages, and empty and error states | `docs/App Flow.md` |
+| How every screen looks: layout, colours, sizes, tree and guardian drawings | `design/README.md` |
 | Files, how the website uses the backend, security and tests | `docs/TRD.md` |
 | Tables, functions, access rules and how to change them | `docs/Backend Schema.md` |
 | The questions, rules, eras and animals themselves | `supabase/seed.sql` |
@@ -50,7 +52,7 @@ Before a task, read its phase in the plan and the parts of the other documents t
 
 ## Stack
 
-- **Frontend:** plain HTML, CSS and JavaScript modules, with no framework and no build step. SVG for the tree and emoji for the guardians.
+- **Frontend:** plain HTML, CSS and JavaScript modules, with no framework and no build step. SVG drawings from `design/` for the tree and the guardians. The backend's emoji appears only if a drawing is missing.
 - **Backend:** Supabase (Postgres) on its free plan. The game rules run inside the database, as five functions. Players get an anonymous sign-in with no login screen.
 - **Hosting:** Vercel's free Hobby plan, which serves the files as they are. **Every push to `main` updates the public game.** Never add a folder called `public`, because Vercel would serve only that folder.
 - **Tests:** Node.js 22 or newer for its built-in test runner, and `supabase/tests.sql` for the backend.
@@ -60,6 +62,7 @@ index.html, style.css     the only page
 js/                       draws the screens and sends the player's choices
 js/backend.js             the only file that talks to the backend
 js/config.js              the database address and public key
+design/                   the approved look: wireframes, drawings, colours and sizes
 vendor/supabase.js        a fixed copy of Supabase's library
 supabase/schema.sql       tables, rules engine and access rules
 supabase/seed.sql         master copy of the questions, rules, eras and animals
@@ -80,7 +83,7 @@ Opening `index.html` by double-clicking does not work. The laptop copy uses the 
 
 ## Rules that must never break
 
-1. **No hardcoding.** Questions, answers, explanations, sources, eras, animals, emoji, labels for question types, game numbers and progress come from the database. The frontend never holds a copy, a fallback copy or a rule such as "5 in a row". Messages use the numbers that the backend sends. Only layout, colours, drawings and fixed wording such as button names stay in the code.
+1. **No hardcoding.** Questions, answers, explanations, sources, eras, animals, emoji, labels for question types, game numbers and progress come from the database. The frontend never holds a copy, a fallback copy or a rule such as "5 in a row". Messages use the numbers that the backend sends. Only layout, colours, drawings and fixed wording such as button names stay in the code. Find a guardian's drawing by the `id` that the backend sends, never by a list in the code.
 2. **The backend decides.** Right or wrong, tree height, unlocks and the next question are worked out in the database. The frontend sends a choice and draws the reply.
 3. **Only `js/backend.js` talks to Supabase,** and only through the five functions. Never give players direct access to a table, and never send the right answer before the player has chosen.
 4. **No secrets.** The repository is public. Never put a password, token, secret key or personal email address in the code, documents, tests or commit messages. The Supabase address and **publishable** key are public and belong in `js/config.js`. Never ask for or use the secret key, the `service_role` key or the database password.

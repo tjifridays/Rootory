@@ -10,6 +10,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. `docs/Implementation Plan.md`: "Phase 3: Core feature"
 3. `docs/App Flow.md`: "J2. Answer a question (P0)"; "J4. Recover from a mistake (P0)"; "S2 Game"; "S3 Answer"; "Keyboard and browser controls"; the S2 rows of "Loading states" and "Error states"
 4. `docs/TRD.md`: "What happens when a player answers"; "Drawing without hardcoding"; "7. Security and privacy"
+5. `design/README.md`: "Rules for building it"; "The tree"; "2. Answer questions"
 
 ## Build
 
@@ -21,7 +22,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 6. When an answer is chosen, follow the TRD's seven steps in order: lock the buttons, show "Checking…", call `answer()`, and only then show the result. If it fails, show the message with **Try again**.
 7. Build S3 as a panel on S2: a tick and "Correct", or a cross and "Not quite", then the right answer, the explanation, the source link, what changed, and **Next**. The question stays visible, and its answer buttons no longer work.
 8. When `animal_target` goes up, show the J4 message with the real numbers.
-9. Draw the tree in SVG from its height. It is a seedling at 0 m, every metre from 0 to 20 m visibly changes it, and it must still fit on the screen above 20 m.
+9. Show the tree from its height, with the drawings in `design/art/tree-tall/`. It is a seedling at 0 m, every metre from 0 to 20 m visibly changes it, and it must still fit on the screen above 20 m.
 10. **Next** shows the new question, which came with the result. Prompt 3B adds the announcements.
 
 ## Rules you must not break

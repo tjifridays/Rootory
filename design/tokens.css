@@ -1,0 +1,50 @@
+/* Colours and sizes of the approved design. See README.md in this folder.
+   The game does not load this file: copy what a screen needs into style.css. */
+:root {
+  color-scheme: dark;
+
+  /* Background: top and bottom of the sky, and its middle */
+  --night: #0a2530;
+  --sea: #175563;
+  --globe-light: #2f8389;
+  --globe-dark: #1d626d;
+  --globe-lines: #7fc4bd;
+  --hill-back: #1b5c66;
+  --hill-front: #061a22;
+  --landmark: #123f49;
+  --ink: #0a2a34;          /* dark text on paper or gold, and dark cards */
+
+  /* Gold */
+  --gold: #f3bd4e;         /* tree and guardians */
+  --gold-light: #ffe2a0;   /* leaves, headings, important numbers */
+  --gold-button: #f3c667;
+  --gold-line: #d9b266;    /* thin outlines */
+
+  /* Text and paper */
+  --text: #fbf1da;
+  --text-soft: #e4dcc0;
+  --button-text: #10262c;
+  --paper: #f7e6bf;        /* answer buttons */
+  --lantern: radial-gradient(circle at 50% 42%, #fff3d0, #f6dca0 55%, #d9a95c);
+
+  /* Locked and off */
+  --locked-line: #3c636c;
+  --locked-art: #7fa3a6;
+  --locked-text: #b4c8c6;
+
+  /* Delete and errors */
+  --warn-line: #f2a88f;
+  --warn-text: #f7bda8;
+
+  /* Fonts on the player's device: nothing is downloaded */
+  --heading-font: Georgia, "Times New Roman", serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Sizes, on a screen 390 pixels wide */
+  --button-height: 56px;   /* main button, radius 28px, 18px bold */
+  --answer-height: 62px;   /* at least; radius 31px on the left, 22px on the right */
+  --nav-height: 46px;      /* Collection and Eras, radius 23px */
+  --touch: 44px;           /* smallest size of anything that can be pressed */
+  --card-radius: 26px;
+  --glow: drop-shadow(0 0 6px rgb(255 194 90 / 40%));
+}

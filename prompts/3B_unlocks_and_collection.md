@@ -10,14 +10,15 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. `docs/Implementation Plan.md`: "Phase 3: Core feature" (especially the tests)
 3. `docs/App Flow.md`: "J3. Open Era 2 with 10 right in a row (P0, the judge's path)"; "S8 Unlock"; "S4 Collection"; "J6. Look around, then return (P0)"; "Empty states"
 4. `docs/TRD.md`: "What happens when a player answers"
+5. `design/README.md`: "Rules for building it"; "Guardians"; the S8 screens in "2. Answer questions"; the S4 screens in "3. Collection and eras"
 
 ## Build
 
 1. Check the plan first. The Claude tasks from prompt 3A must be ticked. If not, tell tan and ask before you build anything.
-2. Build S8 as a pop-up on S2, opened by **Next** when `result.unlocks` is not empty. It shows one unlock at a time, in the order they came: a guardian with its emoji and name, or a new era with its name.
+2. Build S8 as a pop-up on S2, opened by **Next** when `result.unlocks` is not empty. It shows one unlock at a time, in the order they came: a guardian with its drawing and name, or a new era with its name.
 3. **Continue** shows the next unlock, or the new question. For an era, the button says **Enter** and the era's name.
 4. If an unlock has a type you do not know, skip it without an error.
-5. Build S4: one slot for each animal, in the order the backend sends them, and a count such as "2 of 12 guardians". Owned slots show the emoji and name. The others show an outline and "Locked". Slots are not buttons.
+5. Build S4: one slot for each animal, in the order the backend sends them, and a count such as "2 of 12 guardians". Owned slots show the drawing and name. The others show the `-locked` outline and "Locked". Slots are not buttons.
 6. With only the first guardian, also show the S4 message from "Empty states", using `mode.animal_target` for its number.
 7. Add the **Collection** button to S2. It also works while S3 is showing. **Back** returns to the same question or answer.
 8. In the chat, send tan the right answer to every question in `supabase/seed.sql`: a short form of the question, then the answer's text. Do not give option numbers, because the options are shuffled.

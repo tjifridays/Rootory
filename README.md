@@ -27,6 +27,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | Folder | What is inside |
 |---|---|
 | `js/` | The website's code |
+| `design/` | The [approved design](design/README.md): wireframes, drawings and colours |
 | `supabase/` | The database, its content and its tests |
 | `tests/` | The website's automatic tests, run with `npm test` |
 | `docs/` | [Requirements](docs/PRD.md), [screens](docs/App%20Flow.md), [technical design](docs/TRD.md), [backend](docs/Backend%20Schema.md) and [build plan](docs/Implementation%20Plan.md) |
@@ -42,5 +43,6 @@ The game asks for no name, email, age or location, and has no ads or tracking. T
 
 - **Questions:** the facts come from Wikipedia and the wording is original. Every question's source page is listed in [`supabase/seed.sql`](supabase/seed.sql).
 - **Library:** [supabase-js](https://github.com/supabase/supabase-js), MIT licence, in `vendor/`.
+- **Art:** Claude drew the screens, the tree, the landmarks and ten guardians, in the style of 剪纸 (Chinese paper-cut). tan made the Dragon and the Dog with ChatGPT by OpenAI, based on Claude's first drawings, and Claude traced them to match.
 - **AI:** Claude by Anthropic wrote the documents, the code and the questions, and compared each question with its source. No person has checked them all.
 - **Licence:** none yet for the code, so you may read it but not reuse it.

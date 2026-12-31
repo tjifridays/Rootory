@@ -27,7 +27,7 @@
 | Part | Choice | Why |
 |---|---|---|
 | Screens | HTML, CSS and plain JavaScript modules | The files you edit are the files that run, with no build step to break |
-| Tree and guardians | SVG for the tree, emoji for guardians | No art files needed |
+| Tree and guardians | SVG files in `design/`, shown as images | Approved by tan (PRD D24), small, sharp at every size, and allowed by the security rule |
 | Content, rules and progress | Postgres on [Supabase](https://supabase.com/docs), free plan | One place to change anything, with no separate server to run |
 | Backend code | Five functions inside the database | Free, tested, and players cannot see answers early or fake progress |
 | Players | Supabase anonymous sign-in | No login screen, name or email |
@@ -61,6 +61,7 @@ js/
   backend.js          the only file that talks to Supabase (already written)
   config.js           settings, section 4 (already written)
   sound.js            F15
+design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
 supabase/
   schema.sql          tables, rules, functions, access (already written)
@@ -139,6 +140,8 @@ If a player refreshes on S3 or S8, they see the next question. Only the announce
 | "All eras open" | No entry in `eras` after `save.highest_era` |
 | "Your 3 correct answers still count. This guardian now needs 10." | Shown when `animal_target` rises after an answer |
 | "The Tiger guards your tree." | The `animals` entry for `save.animals[0]` |
+
+**Drawings:** a guardian's file is `design/guardians/` + the animal's `id` + `.svg`, with `-dark` or `-locked` before `.svg` for the other two versions. The tree's file is named after its height, from 0 to 20. If a guardian has no file, show its `emoji`. The code holds no list of animals.
 
 Shuffle options only when `question.shuffle_options` is true, and keep the same order while the question is on screen.
 

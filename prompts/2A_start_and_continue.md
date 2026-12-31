@@ -11,6 +11,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 3. `docs/App Flow.md`: "J1. First question, in under 30 seconds (P0)"; "J5. Come back later (P0)"; "S1 Welcome"; "S2 Game"; the S1 rows of "Loading states" and "Error states"
 4. `docs/TRD.md`: "3. Architecture"; "5. How the website uses the backend"
 5. `docs/Backend Schema.md`: "4. The five functions"
+6. `design/README.md`: "Rules for building it"; "1. Start and come back"
 
 ## Build
 
@@ -19,7 +20,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 3. Let `js/app.js` keep the current screen and the last game from the backend, and handle the clicks. It takes over the title and pitch already in `index.html`.
 4. When the page opens, call `load()`. Show **Start** only if it returned `null` or a game without a save.
 5. Build S1 for new players: title, pitch, a simple World Tree drawn in SVG, **Start**, and the line "No login. Your progress is saved online with an anonymous ID."
-6. When **Start** is pressed, show "Starting…", call `start()`, then reveal the guardian on S1: its emoji and a line such as "The Tiger guards your tree." Show **Answer your first question**.
+6. When **Start** is pressed, show "Starting…", call `start()`, then reveal the guardian on S1: its drawing from `design/guardians/` and a line such as "The Tiger guards your tree." Show **Answer your first question**.
 7. Build S1 for returning players: tree height, guardian count and **Continue** instead of Start.
 8. Build a simple S2 that shows the current era's name, the tree height and the guardian. It needs no question yet.
 9. Show the S1 error messages: backend cannot be reached, start failed, and too many new players (Supabase error code `over_request_rate_limit` or status 429).

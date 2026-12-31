@@ -10,6 +10,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. `docs/Implementation Plan.md`: "4A. Must-have tasks"; "4A tests"
 3. `docs/App Flow.md`: "S5 Eras"; "J6. Look around, then return (P0)"; "Empty states"
 4. `docs/Backend Schema.md`: "4. The five functions"
+5. `design/README.md`: "Rules for building it"; the S5 screens in "3. Collection and eras"
 
 ## Build
 

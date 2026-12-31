@@ -9,6 +9,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 1. `CLAUDE.md`, all of it. Its rules apply to every step below.
 2. `docs/Implementation Plan.md`: "4A. Must-have tasks"; "4A tests"
 3. `docs/App Flow.md`: "J7. Start again (P0)"; "S6 Settings"; "S7 Confirm reset"; the S7 rows of "Loading states" and "Error states"
+4. `design/README.md`: "Rules for building it"; "4. Settings and starting again"
 
 ## Build
 
@@ -16,7 +17,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. Build S6 Settings with **Reset progress** and **Back**. Disable Reset when there is no saved game.
 3. Open S6 from a gear button on S1 and S2, also while S3 is showing. Give the button a text label for screen readers. **Back** returns to where the player was, with the same question or answer.
 4. Build S7 as a pop-up on S6. Its message uses the player's real numbers: "Your 12 m tree and 3 guardians will be deleted. This cannot be undone." Write "1 guardian" when there is one.
-5. Give S7 two buttons: **Cancel**, which is selected first and returns to S6, and **Delete my progress**.
+5. Give S7 two buttons: **Delete my progress** on top, and **Cancel** below it. **Cancel** is selected first and returns to S6.
 6. **Delete my progress** shows "Working…" and calls `reset()`. Once the backend confirms, show S1 as for a new player. If it fails, show the App Flow message and keep the game.
 7. Leave out **Credits and sources** for now. Prompt 5C adds it.
 
