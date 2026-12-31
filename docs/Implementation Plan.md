@@ -237,10 +237,10 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] Open Collection and press the browser's Back button. You return to the game.
 - [X] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
 - [X] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
-- [ ] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
-- [ ] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
+- [X] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
+- [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
 
-- [ ] **You check: approved**
+- [X] **You check: approved**
 
 ---
 
@@ -284,10 +284,10 @@ If bugs remain at 10:00 AM, record the last approved version anyway.
 
 ### Tests
 
-- [ ] In a private window on your laptop, go from **Start** to Era 2 without logging in and without errors.
-- [ ] Do the same on a real phone.
-- [ ] Refresh once in the middle. Your progress is kept.
-- [ ] Open the GitHub repository in a private window. It is public, and the README shows the credits.
+- [X] In a private window on your laptop, go from **Start** to Era 2 without logging in and without errors.
+- [X] Do the same on a real phone.
+- [X] Refresh once in the middle. Your progress is kept.
+- [X] Open the GitHub repository in a private window. It is public, and the README shows the credits.
 - [ ] Open your video link in a private window. It plays to the end without signing in, you can hear it, and it is shorter than 3 minutes.
 - [ ] Open your Devpost page. It says the project is submitted. The game link opens Rootory, the video plays, and every screenshot shows with the right caption.
 
