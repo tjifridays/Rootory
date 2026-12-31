@@ -79,6 +79,7 @@ test('Start shows "Starting…", then the guardian, then S2', async () => {
   page.press('Starting…');
   reply(makeGame());
   await started;
+  page.press('Skip to your guardian'); // tests/opening.test.js checks the opening itself.
   assert.equal(backend.calls.filter(([name]) => name === 'start').length, 1);
   assert.ok(page.screen.all('img').some(({ src }) => src === './design/guardians/testosaurus.svg'));
   assert.ok(page.text().includes('The Testosaurus guards your tree.'));
@@ -127,6 +128,7 @@ test('if Start fails, S1 says so and Start works again', async () => {
   assert.ok(page.text().includes('Your game could not start. Check your connection and try again.'));
   assert.deepEqual(page.buttons(), ['Settings', 'Start']);
   await page.press('Start');
+  page.press('Skip to your guardian');
   assert.deepEqual(page.buttons(), ['Settings', 'Answer your first question']);
 });
 

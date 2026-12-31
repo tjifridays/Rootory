@@ -13,6 +13,14 @@ export const firstGuardian = (game) =>
 
 export const guardianText = (animal) => `The ${animal.name} guards your tree.`;
 
+// F21: the words of the opening, from docs/Opening Animation.md. One line for each scene.
+export const openingLines = ({ animals }) => [
+  `In Chinese legends, ${animals.length} animals brought light, seeds, rain and spring.`,
+  'In Norse legend, nine worlds surround one great tree.',
+  'Here they meet, on a tree rooted in real history.',
+  'Every right answer makes it grow.',
+];
+
 export const currentEra = (game) =>
   game.eras.find((era) => era.number === game.save.current_era);
 

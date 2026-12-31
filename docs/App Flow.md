@@ -71,7 +71,7 @@ Cancelling S11 returns to the screen it was opened from.
 
 1. The player opens the link and sees **S1** with the title, pitch and **Start**.
 2. They press **Start**. The button shows "Starting…" while the backend signs them in without a name, creates a tree at 0 m, picks one random guardian and saves.
-3. The opening (P1, F21, not built yet) plays here for about 12 seconds, unless the player skips it.
+3. The opening (P1, F21) plays here for about 12 seconds, unless the player skips it.
 4. S1 reveals the guardian: "The Tiger guards your tree."
 5. They press **Answer your first question**.
 6. **S2** shows the first Era 1 question, which arrived with the guardian. No login or tutorial comes first.
@@ -146,14 +146,14 @@ Buttons without a label here (P1, P2) are P0.
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
-| Start | No saved game | Signs in anonymously, then creates and saves a new game | Guardian reveal on S1 |
+| Start | No saved game | Signs in anonymously, then creates and saves a new game | The opening (F21), then the guardian reveal on S1 |
 | Skip to your guardian (P1, F21) | During the opening | Ends the opening | Guardian reveal on S1 |
 | Answer your first question | After the reveal | Opens the first question | S2 |
 | Continue | A saved game exists | Loads the save | S2 |
 | Settings (gear) | As soon as the backend replies or cannot be reached. Cannot be pressed during "Starting…" | Opens settings | S6 |
 | I have a code (P2) | No saved game | Asks for the code | S11 |
 
-**The opening (P1, F21, not built yet)** comes between "Starting…" and the guardian reveal, for a new game only. Four short scenes with one line each link the guardian legends to the World Tree, then to history and the game. The script is in [Opening Animation.md](Opening%20Animation.md). The pitch and the gear are hidden. After about 12 seconds the reveal opens by itself. **Skip to your guardian** and **Escape** open it at once. With reduced motion, all four lines stand still until the button is pressed. A refresh shows S1 with **Continue**.
+**The opening (P1, F21)** comes between "Starting…" and the guardian reveal, for a new game only. Four short scenes with one line each link the guardian legends to the World Tree, then to history and the game. The script is in [Opening Animation.md](Opening%20Animation.md). The pitch and the gear are hidden. After about 12 seconds the reveal opens by itself. **Skip to your guardian** and **Escape** open it at once. With reduced motion, all four lines stand still until the button is pressed. A refresh shows S1 with **Continue**.
 
 ### S2 Game
 
@@ -263,7 +263,7 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 - **Tab** and **Enter** reach every button. Keys **1–4** choose an answer.
 - When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link. If an answer could not be sent, focus moves to **Try again**.
 - On S7, S8 and S9 (P2), Tab stays inside the pop-up. When a screen, S7 or S9 closes, focus returns to the button that opened it. After S8, it moves to the next question.
-- **Escape** acts as Back, Cancel, Close or Done. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
+- **Escape** acts as Back, Cancel, Close or Done. During the opening it skips to the guardian. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
 - The browser's Back button closes S4, S5 or S6 instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
 
 ## 5. Empty, loading and error states

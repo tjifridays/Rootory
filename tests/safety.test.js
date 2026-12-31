@@ -42,6 +42,7 @@ test('a game in which every call fails once can still be played to the end', asy
   await page.press('Start');
   has('Your game could not start.');
   await page.press('Start');
+  page.press('Skip to your guardian');
   page.press('Answer your first question');
   await page.press('Option C');
   has('Your answer could not be sent. Your progress is safe.');
@@ -101,6 +102,8 @@ test('a browser that cannot remember says so on S1 and S2, and the game can be p
     { canRemember: false }));
   has(FORGETFUL);
   await page.press('Start');
+  lacks(FORGETFUL); // It waits until the opening is over.
+  page.press('Skip to your guardian');
   has(FORGETFUL);
   page.press('Answer your first question');
   has(FORGETFUL);

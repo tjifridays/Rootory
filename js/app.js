@@ -36,8 +36,8 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function welcome(step, error, focusOn) {
     lastWelcome = { step, error };
-    const parts = drawWelcome({ step, game, error, look: chosenLook.get() }, { load, start, play, openSettings });
-    const isPlayable = !['opening', 'not-loaded', 'unreachable'].includes(step);
+    const parts = drawWelcome({ step, game, error, look: chosenLook.get() }, { load, start, reveal, play, openSettings });
+    const isPlayable = !['opening', 'not-loaded', 'unreachable', 'intro'].includes(step);
     show(isPlayable ? withNotice(parts) : parts, step, parts[focusOn]);
   }
 
@@ -257,9 +257,9 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   // Escape does nothing on S8, so that no unlock is missed.
   function onEscape() {
-    if (!away || isWorking) return;
-    if (closePopup) closePopup();
-    else close();
+    if (lastWelcome.step === 'intro') return reveal();
+    if (!away || isWorking) return undefined;
+    return closePopup ? closePopup() : close();
   }
 
   function onKey(event) {
@@ -301,7 +301,17 @@ export function run({ main, pitch, screen }, connectBackend) {
       console.error(error);
       return welcome('new', startErrorText(error));
     }
-    welcome('revealed');
+    try {
+      return welcome('intro');
+    } catch (error) { // The opening is only decoration. The game goes on without it.
+      console.error(error);
+      return welcome('revealed');
+    }
+  }
+
+  // Ends the opening. It can end by itself, with its button or with Escape, and only the first one counts.
+  function reveal() {
+    if (lastWelcome.step === 'intro') welcome('revealed');
   }
 
   document.addEventListener('keydown', onKey);

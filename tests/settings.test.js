@@ -108,6 +108,7 @@ test('Settings cannot be opened while Start or an answer is on its way', async (
   assert.equal(page.button('Settings').disabled, true);
   replies.start(saved());
   await started;
+  page.press('Skip to your guardian');
   page.press('Answer your first question');
   const answered = page.press('Option A');
   assert.equal(page.button('Settings').disabled, true);
@@ -157,6 +158,7 @@ test('Delete waits for the backend, then shows S1 as a new player', async () => 
 
   page.key('1'); // The old question must be gone.
   await page.press('Start');
+  page.press('Skip to your guardian');
   page.press('Answer your first question');
   page.press('Settings');
   page.press('Back');

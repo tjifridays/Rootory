@@ -182,7 +182,7 @@ test('Sound on S6 is the same setting, and Reset keeps it', async () => {
 
 test('the unlock animation runs only for players who have not asked for reduced motion', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8').replaceAll('\r', '');
-  const allowed = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\n[\s\S]*?\n\}/)[0];
+  const allowed = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\n[\s\S]*?\n\}/g).join('\n');
   assert.ok(allowed.includes('animation: unlock'));
   assert.equal(css.split('animation: unlock').length, 2);
 });

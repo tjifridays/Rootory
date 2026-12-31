@@ -227,7 +227,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** add the **Share my tree** button to the Collection (F20, P1). Do this first of the extras, after 6B, because it fits the hackathon's "Communication" tag.
 - [x] **Claude:** story puzzle, "The Silk Road" (F14). Do this second, after Share my tree. It adds rows to `supabase/seed.sql`, which you then run.
 - [x] **Claude:** add unlock animation, sound and a mute button (F15, P1).
-- [ ] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
+- [x] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
 
 ### Tests
 

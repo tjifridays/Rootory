@@ -4,7 +4,7 @@ import {
   CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
   changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, foundText, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
-  hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText,
+  hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText, openingLines,
   resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
@@ -181,13 +181,40 @@ export function drawForgetful(onClose) {
   return notice;
 }
 
+// F21: the moving parts of the opening. style.css holds every time and movement, and shows only the tree, the
+// guardians and the landmarks to players who ask for reduced motion.
+function openingScene(scene, game, colour) {
+  const sky = svg('svg', { class: 'wide-tree sky', viewBox: `0 0 ${WIDE_BOX.width} ${WIDE_BOX.height}` });
+  const place = (index, count) => { // On an arch around the tree, from its left foot to its right one.
+    const angle = Math.PI * (1.12 - (1.24 * index) / (count - 1));
+    return { cx: Math.round(220 + 205 * Math.cos(angle)), cy: Math.round(285 - 255 * Math.sin(angle)) };
+  };
+  const lights = svg('g', { class: 'worlds' });
+  lights.append(...Array.from({ length: 9 }, (_, index) => svg('circle', { ...place(index, 9), r: 8 })));
+  const rain = svg('path', { class: 'rain', d: Array.from({ length: 24 }, (_, index) => (
+    `M${20 + ((index * 97) % 400)} ${100 + ((index * 61) % 300)}v22`)).join('') });
+  sky.append(
+    svg('path', { class: 'crack', d: 'M220 90l7 70-13 60 12 70-10 60 4 60-9-62 9-58-13-70 12-60z' }),
+    svg('ellipse', { class: 'seed', cx: 220, cy: 528, rx: 8, ry: 11 }),
+    rain, lights,
+  );
+  const guardians = element('div', 'gathering');
+  guardians.append(...game.animals.map((animal) => guardianPicture(animal, '', colour)));
+  scene.setAttribute('aria-hidden', 'true');
+  scene.append(
+    element('div', 'shadow'), element('div', 'halo'), picture(wideTreeDrawing(Infinity), 'wide-tree grown'),
+    picture(wideTreeDrawing(0), 'wide-tree seedling'), sky, guardians,
+  );
+}
+
 function reloadLink() {
   const link = element('a', 'button', 'Try again');
   link.href = './';
   return link;
 }
 
-// S1. `step` is opening, not-loaded, unreachable, new, starting, revealed or returning.
+// S1. `step` is opening (while the game loads), not-loaded, unreachable, new, starting, intro (F21), revealed or
+// returning.
 // `settings` is the button that opens S6.
 // `look` is the id of the look that this device remembers.
 export function drawWelcome({ step, game, error, look }, actions) {
@@ -214,6 +241,16 @@ export function drawWelcome({ step, game, error, look }, actions) {
       newPlayer(button('Start', actions.start));
     },
     starting: () => newPlayer(button('Starting…')),
+    intro: () => {
+      openingScene(scene, game, wornColour(game, look));
+      const lines = element('div', 'lines');
+      lines.append(...openingLines(game).map((text) => element('p', '', text)));
+      lines.children[lines.children.length - 1].addEventListener('animationend', actions.reveal);
+      const dark = element('div', 'dark');
+      dark.setAttribute('aria-hidden', 'true');
+      nodes.unshift(dark, lines);
+      base.append(button('Skip to your guardian', actions.reveal));
+    },
     revealed: () => {
       const animal = firstGuardian(game);
       const reveal = element('div', 'reveal');
@@ -230,7 +267,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
   };
   draw[step]();
   nodes.unshift(...ground());
-  if (step === 'opening' || step === 'not-loaded') return { nodes };
+  if (['opening', 'not-loaded', 'intro'].includes(step)) return { nodes };
   // Not while starting: the reply would close Settings again.
   const settings = gear(step !== 'starting' && actions.openSettings);
   return { nodes: [settings, ...nodes], settings };

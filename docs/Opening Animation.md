@@ -1,10 +1,10 @@
 # Opening animation
 
-*1 January 2027. The script for the short opening (开场动画) of Rootory (F21). Not built yet.*
+*1 January 2027. The script for the short opening (开场动画) of Rootory (F21).*
 
 **The idea:** in the [guardian stories](Guardian%20Stories.md), the Rat lets in the first light, the Ox plants seeds, the Dragon brings rain and the Pig wakes the spring. Those are the four things a tree needs. So the Chinese animals can grow the Norse World Tree, and the player's right answers keep it growing.
 
-**How this file is used:** `prompts/6E_opening_animation.md` builds the opening from the four lines below, word for word. tan can change any line here before running that prompt.
+**How this file is used:** `prompts/6E_opening_animation.md` built the opening from the four lines below, word for word. They are in `js/view.js`, and every time and movement is in `style.css`. To change a line, change it in both places: `npm test` fails if they differ.
 
 ## The script
 
