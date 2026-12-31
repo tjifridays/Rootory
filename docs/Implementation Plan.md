@@ -69,13 +69,13 @@ The times up to 9:00 AM are proposed. The rest come from the PRD.
 
 ### Tests
 
-- [ ] In Supabase, open the **Rootory** project, then **Table Editor > questions**. You see 57 rows.
-- [ ] Open the public link in a **private window** on your laptop. You see "Rootory" on a dark background, not a 404 page or a Vercel login. If you see a login, you probably copied the long address of a single deployment. Use the one under **Domains**.
-- [ ] Open the same link on your phone. You see the same page.
-- [ ] Ask Claude to change one word on the page, then push. The public link shows the new word without you pressing anything on Vercel.
-- [ ] You have written down the video and screenshot limits, or that there are none.
+- [x] In Supabase, open the **Rootory** project, then **Table Editor > questions**. You see 57 rows.
+- [x] Open the public link in a **private window** on your laptop. You see "Rootory" on a dark background, not a 404 page or a Vercel login. If you see a login, you probably copied the long address of a single deployment. Use the one under **Domains**.
+- [x] Open the same link on your phone. You see the same page.
+- [x] Ask Claude to change one word on the page, then push. The public link shows the new word without you pressing anything on Vercel.
+- [x] You have written down the video and screenshot limits, or that there are none.
 
-- [ ] **You check: approved**
+- [x] **You check: approved**
 
 ---
 
