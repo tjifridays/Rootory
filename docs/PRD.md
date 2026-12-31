@@ -54,6 +54,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D33 | On a laptop, S2 to S5 show the same wide tree as the opening page, standing on the hills at every height, with the height written above it. A phone keeps the tall tree and its ruler. The wide tree shows its fruits on every screen. Decided on 1 January 2027 | tan's choice. The laptop has room for the whole tree | tan |
 | D34 | A short opening (F21) links the guardian legends to the World Tree, then to history and the game. It plays once after **Start**, lasts about 12 seconds and can be skipped. The four lines are fixed wording in the code, like the pitch, and name no animal. Decided on 1 January 2027 | The legends bring light, seeds, rain and spring, which are what a tree needs. After Start, the guardians come from the backend and nothing new is stored. The 30-second goal in section 3 is kept by skipping: a player who watches it all may take a little longer | tan asked for it; the script and the details are proposed |
 | D35 | The Welcome screen has a new look (F01). The title and the button are in the middle on every screen size, with the globe and the buildings behind them. A dark tree stands behind the words: always the same drawing, which never follows the player's height and shows no fruits. The guardians stand on the front hill, one on each side of the trunk. The slogan, under the title, is "Grow a World Tree through the stories of humanity". Decided on 1 January 2027 | tan's choice. The title is the first thing a visitor reads, and the height is still written there | tan |
+| D36 | The player chooses which two guardians are on display (F22). At first they are the two most recently unlocked, with the newest on the right. Tapping an owned guardian in the Collection shows its story and two buttons, **Left** and **Right**. The pair is the same on every screen. When a new guardian arrives, only the one on the right changes, to the new one. The choice stays on the device as `rootory.pair`, and Reset clears it. Decided on 1 January 2027 | tan's choice. Players can show their favourites and still see each new guardian. Like the look (D31), it is a choice for the device, so the database does not change | tan chose the rules; how it is saved is proposed |
 
 ## 3. Problem and target users
 
@@ -134,6 +135,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F19 | Tree fruits and guardian looks | P1 | Gold fruits grow on the tree at the heights in section 4, each with a pop-up. With enough fruits, the player chooses a new look for all guardians in the Collection |
 | F20 | Share my tree | P1 | One button copies a message with the tree's height, the guardian count and the game's link |
 | F21 | Opening animation | P1 | After Start, four short scenes link the legends, the World Tree, history and the game in about 12 seconds. It can be skipped at once, and is still for players who ask for reduced motion |
+| F22 | Choose two guardians | P1 | In the Collection, the player puts an owned guardian on the left or on the right of the tree. The same two stand on Welcome and in the lantern, also after a refresh. A new guardian takes the right place |
 
 ### Eras
 
@@ -158,7 +160,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 1. **Welcome:** title, slogan and Start button in the middle, in front of a dark World Tree, then the first animal reveal.
 2. **Game:** the tree and its height, the question, animal progress, and what the next era needs.
 3. **Answer:** right or wrong, the explanation, the source link and a Next button. This appears on the Game screen.
-4. **Collection:** 12 animal slots, each with a story on the back of its card once owned (F18), plus Share my tree (F20) and the story puzzle (F14).
+4. **Collection:** 12 animal slots, each with a story on the back of its card once owned (F18), where the player can also put it on display (F22), plus Share my tree (F20) and the story puzzle (F14).
 5. **Eras:** each era shown as locked or open, with its requirements.
 
 **Look:** dark background with glowing gold lines, and animals shown as mythic guardians in 剪纸 (Chinese paper-cut) style. [`design/`](../design/README.md) holds the approved wireframes, drawings and colours (D24).
@@ -167,7 +169,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### What is stored
 
-- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, whether sound is on, and the chosen guardian look.
+- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, whether sound is on, the chosen guardian look and the two guardians on display.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
 - **Share my tree** (F20) copies only the tree's height, the guardian count and the public link. The player decides where to paste it. **Share with friends** (F18) does the same with the new guardian's name and the guardian count.

@@ -22,7 +22,7 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | S6 | Settings | Full screen | Sound, credits, reset, and later mode and second device | F10, F15–F17 | P0 |
 | S7 | Confirm reset | Pop-up on S6 | Prevents deleting progress by accident | F10 | P0 |
 | S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1), era or fruit (P1) | F05, F08, F14, F15, F19 | P0, animation and sound P1 |
-| S9 | Guardian legend | Pop-up on S4 | One guardian's short story, on the back of its card | F18 | P2 |
+| S9 | Guardian legend | Pop-up on S4 | One guardian's short story, on the back of its card, and its place beside the tree | F18, F22 | P2 |
 | S10 | Move to another device | Pop-up on S6 | Shows the one-time code | F16 | P2 |
 | S11 | Enter code | Pop-up on S6 or S1 | Brings progress to this device | F16 | P2 |
 
@@ -142,7 +142,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S1 Welcome
 
-**Shows:** the title, the slogan "Grow a World Tree through the stories of humanity" and one button, in the middle on a phone and on a laptop. Behind them are the globe, the buildings and a dark tree. The tree is always the same drawing: it does not follow the player's height and shows no fruits. Returning players also see their height and guardian count, such as "59 m · 8 guardians", above **Continue**, and their newest two guardians on the front hill, one on each side of the trunk. New players see no guardians and, above Start: "No login. Your progress is saved online with an anonymous ID."
+**Shows:** the title, the slogan "Grow a World Tree through the stories of humanity" and one button, in the middle on a phone and on a laptop. Behind them are the globe, the buildings and a dark tree. The tree is always the same drawing: it does not follow the player's height and shows no fruits. Returning players also see their height and guardian count, such as "59 m · 8 guardians", above **Continue**, and the two guardians on display on the front hill, one on each side of the trunk (F22). These are the newest two, unless the player chose others on S9. A player with one guardian sees only that one. New players see no guardians and, above Start: "No login. Your progress is saved online with an anonymous ID."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -161,7 +161,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S2 Game
 
-**Shows:** current era, tree with its fruits, height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
+**Shows:** current era, tree with its fruits, height, the two guardians on display (the same as on S1, on the same sides), the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
 
 | Button | What it does | Goes to |
 |---|---|---|
@@ -184,9 +184,9 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S4 Collection
 
-**Shows:** 12 slots in zodiac order and "3 of 12 guardians". Owned slots show the picture and name. Locked slots show an outline and "Locked".
+**Shows:** 12 slots in zodiac order and "3 of 12 guardians". Owned slots show the picture and name. Locked slots show an outline and "Locked". The two guardians on display have a small gold label, "Left" or "Right" (P1, F22). With only one guardian there is no label.
 
-**Guardian looks (P1, F19)** are below the 12 guardians and above Share my tree. The text says "No fruits yet. The first one grows at 10 m." or "3 fruits. The next one grows at 40 m." Below it is one card for each look, shown on the newest guardian. A look still to unlock says "Needs 5 fruits" and is not a button. If the database has no looks, S4 leaves this part out.
+**Guardian looks (P1, F19)** are below the 12 guardians and above Share my tree. The text says "No fruits yet. The first one grows at 10 m." or "3 fruits. The next one grows at 40 m." Below it is one card for each look, shown on the guardian on the right of the tree. A look still to unlock says "Needs 5 fruits" and is not a button. If the database has no looks, S4 leaves this part out.
 
 **The story puzzle (P1)** is below Share my tree, under the heading "Story puzzle". It is one picture in four parts, with "2 of 4 pieces. Next piece at 15 m" above it. Pieces still to find are blank, with a lock. Below the picture it says "Press a piece to read its story." With all four, the parts join and the text says "4 of 4 pieces. The picture is complete." If the database has no story, S4 has no puzzle.
 
@@ -196,7 +196,7 @@ Buttons without a label here (P1, P2) are P0.
 | Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message. Before that, the line below the button says "Copies a short message and the game's link." | Stays on S4 |
 | Unlocked look (P1) | Changes the colour of all the player's guardians at once, here and on S1, S2 and S8. This device remembers it | Stays on S4 |
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
-| Owned guardian (P2) | Zooms in its card and turns it over to show its legend. A line below the guardians says "Tap a guardian to read its story." | S9 |
+| Owned guardian (P2) | Zooms in its card and turns it over to show its legend. Its two places beside the tree are on the card too (P1, F22). A line below the guardians says "Tap a guardian to read its story or put it on display." | S9 |
 
 Locked slots are not buttons, and neither is an owned guardian whose story the backend does not send. If none can be pressed, the line is left out.
 
@@ -250,17 +250,20 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 
 ### S9 to S11 (P2)
 
-**S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story, "See the source (opens in a new tab)" and **Close**. If a story is too tall for the screen, the card scrolls inside. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
+**S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story, "See the source (opens in a new tab)", "Select a place beside the tree" with **Left** and **Right** (P1, F22), and **Close**. If a story is too tall for the screen, the card scrolls inside. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
 
 | Screen | Button | What it does | Goes to |
 |---|---|---|---|
 | S9 Guardian legend | See the source | Opens the source in a new tab | Stays on S9 |
+| S9 Guardian legend | Left, Right (P1, F22) | Puts this guardian on that side of the tree, here and on S1, S2 and S4. This device remembers it. Each button says who is there, such as "Now: Tiger". The place that this guardian has is gold, with a tick and "On display", and pressing it changes nothing. If this guardian was on the other side, the two change places | Stays on S9 |
 | S9 Guardian legend | Close, or a press outside the card | Closes the story | S4 |
 | S10 Move to another device | Copy code | Copies the code and shows "Copied" | Stays on S10 |
 | S10 Move to another device | Get a new code | Replaces the old code, which stops working | Stays on S10 |
 | S10 Move to another device | Done | Closes the pop-up. The code works until it expires | S6 |
 | S11 Enter code | Continue here | Moves the progress to this device | S2 |
 | S11 Enter code | Cancel | Changes nothing | S6 or S1 |
+
+**The guardians on display (P1, F22):** without a choice, the newest is on the right and the second newest on the left. After a choice, a new guardian takes the right place and the left one stays. Reset clears the choice. If the saved choice is damaged, the newest two are shown. With one guardian, S9 shows a tick and "On display" in place of the two buttons. Screen readers hear "On display, left" after the guardian's name on S4, and "The Rabbit is on the left now." after a change.
 
 ### Keyboard and browser controls
 

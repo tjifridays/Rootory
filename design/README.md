@@ -103,7 +103,7 @@ Phone: [Picture](screens/S1Back.png) · [Page](screens/S1Back.html). Laptop: [Pi
 - The guardians stand on the front hill, one on each side of the trunk, facing each other, in the look that the player chose.
 - Height and guardian count come from the saved game.
 - "Continue" sits exactly where "Start" was.
-- With more than two guardians, show the newest two here.
+- With more than two guardians, show the two on display (F22): the newest two, until the player chooses.
 
 #### S1 No connection
 
@@ -122,7 +122,7 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 - Question at the top right, answers below it, and the tree as a height ruler on the left.
 - What the next era still needs is at the top left, above its mark on the ruler.
 - Questions over 90 letters use 17 px text so they stay above the guardians.
-- The newest two guardians are shown. All of them are in Collection.
+- The two guardians on display are shown, on the same sides as on S1 (F22). All of them are in Collection.
 
 #### S2 Card: Same time?
 
@@ -191,7 +191,7 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 - All 12 places fit on one screen, in zodiac order, so nothing is hidden by scrolling.
 - Owned guardians are solid gold with their name. The rest are a thin outline and the word "Locked".
-- An owned guardian is a button that opens its story card (F18, added after the picture). Below the places it says "Tap a guardian to read its story."
+- An owned guardian is a button that opens its story card (F18, added after the picture). Below the places it says "Tap a guardian to read its story or put it on display."
 - "Back" returns to the same question or answer.
 
 #### S4 Collection: first guardian only
@@ -200,6 +200,26 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 - Only the first guardian is gold.
 - The line at the bottom says how to get the next one. The number 5 comes from the database.
+
+#### S4 Collection: two guardians on display
+
+[Picture](screens/S4Pair.png) · [Page](screens/S4Pair.html)
+
+- A small gold label, "Left" or "Right", sits on the top edge of the two guardians on display (F22). With only one guardian there is no label.
+
+#### S9 Guardian legend: select a place
+
+[Picture](screens/S9Select.png) · [Page](screens/S9Select.html)
+
+- Below the source link: "Select a place beside the tree", then **Left** and **Right** side by side. Each says who is there now.
+- **Close** is an outline button below them.
+- With only one guardian, a tick and "On display" take the place of the two buttons.
+
+#### S9 Guardian legend: place selected
+
+[Picture](screens/S9Selected.png) · [Page](screens/S9Selected.html)
+
+- The place that this guardian has is solid gold, with a tick and "On display". The card stays open.
 
 #### S5 Eras: Era 2 locked
 
@@ -333,7 +353,7 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. On S8, the picture grows into place in 0.6 seconds.
-- **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
+- **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link, the two places beside the tree (F22) and an outline **Close**, as in `S9Select`. On S8, **Share with friends** is an outline button above the solid **Continue**.
 - **The opening (F21):** S1 without the title, the slogan and the gear, on higher hills. On a laptop it is in the middle, with the line above a smaller globe and the guardians in one row. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** is on the front hill. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
 - **Other P2 screens:** Classic rules and second device.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.

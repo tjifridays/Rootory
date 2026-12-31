@@ -67,6 +67,7 @@ The database and its rules are already online, so there is no prompt for them.
 | [4B4_tree_fruits.md](4B4_tree_fruits.md) | Gold fruits on the tree from 10 m on, and the guardian looks that they unlock (F19) |
 | [6E_opening_animation.md](6E_opening_animation.md) | A 12-second opening after Start, with a Skip button (F21). Do this last. *Read the script in `docs/Opening Animation.md` first, and change any line you like* |
 | [6F_welcome_screen.md](6F_welcome_screen.md) | The Welcome screen with the title and button in the middle, and a dark tree behind them (F01) |
+| [6G_choose_guardians.md](6G_choose_guardians.md) | The player chooses which two guardians stand beside the tree (F22) |
 
 ### After you have submitted
 

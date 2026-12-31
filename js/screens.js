@@ -2,9 +2,9 @@
 import { CREDITS_URL } from './config.js';
 import {
   CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
-  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, foundText, fruitCountText,
-  guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
-  hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText, openingLines,
+  changeTexts, collectionHint, colourOf, currentEra, displayedGuardians, eraCards, eraTitle, firstGuardian, foundText,
+  fruitCountText, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
+  hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, nextEraText, nextFruitText, openingLines,
   resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
@@ -61,9 +61,10 @@ function storyPicture(piece) {
   return holder;
 }
 
-function newest(game, kind, colour) {
-  const holder = element('div', 'newest');
-  holder.append(...newestGuardians(game).map((animal) => guardianPicture(animal, kind, colour, animal.name)));
+// The guardians on display: the left one, then the right one.
+function onDisplay(game, chosen, kind, colour) {
+  const holder = element('div', 'on-display');
+  holder.append(...displayedGuardians(game, chosen).map((animal) => guardianPicture(animal, kind, colour, animal.name)));
   return holder;
 }
 
@@ -216,8 +217,8 @@ function reloadLink() {
 // S1. `step` is opening (while the game loads), not-loaded, unreachable, new, starting, intro (F21), revealed or
 // returning.
 // `settings` is the button that opens S6.
-// `look` is the id of the look that this device remembers.
-export function drawWelcome({ step, game, error, look }, actions) {
+// `look` is the id of the look, and `chosen` the pair of guardians, that this device remembers.
+export function drawWelcome({ step, game, error, look, chosen }, actions) {
   const base = element('div', 'base');
   const scene = element('div', 'scene');
   // style.css draws the landmarks: together on a phone, and apart on a laptop.
@@ -264,7 +265,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
     },
     returning: () => {
       nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
-      scene.append(darkTree(), newest(game, '', wornColour(game, look)));
+      scene.append(darkTree(), onDisplay(game, chosen, '', wornColour(game, look)));
       base.append(button('Continue', actions.play));
     },
   };
@@ -305,13 +306,13 @@ function guardianProgress(game) {
   return holder;
 }
 
-// The question, on a paper lantern with the newest guardians inside.
-function lantern(question, game, colour) {
+// The question, on a paper lantern with the guardians on display inside.
+function lantern(question, game, chosen, colour) {
   const card = element('section', 'card');
   const paper = element('div', 'lantern');
   const prompt = element('h3', question.prompt.length > 90 ? 'long' : '', question.prompt);
   prompt.tabIndex = -1;
-  paper.append(...(question.label ? [element('p', 'label', question.label)] : []), prompt, newest(game, 'dark', colour));
+  paper.append(...(question.label ? [element('p', 'label', question.label)] : []), prompt, onDisplay(game, chosen, 'dark', colour));
   card.append(paper);
   return { card, prompt };
 }
@@ -319,9 +320,9 @@ function lantern(question, game, colour) {
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn, isSoundOn, look }, actions) {
+export function drawGame({ game, turn, isSoundOn, look, chosen }, actions) {
   const colour = wornColour(game, look);
-  const { card, prompt } = lantern(turn.question, turn.game, colour);
+  const { card, prompt } = lantern(turn.question, turn.game, chosen, colour);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
   const settings = gear(!isChecking && actions.openSettings);
@@ -461,6 +462,13 @@ function besideOverview(game, nodes) {
 }
 
 const COPIED_SECONDS = 3;
+const TICK = 'M5 12.5l4.5 4.5L19 7.5';
+
+function icon(shape) {
+  const drawing = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  drawing.append(svg('path', { d: shape }));
+  return drawing;
+}
 
 // A button that copies a message for a friend, for S4 and S8. `copy` is given the text, and fails if the browser
 // cannot copy.
@@ -471,11 +479,7 @@ function shareButton(name, message, link, copy) {
   status.setAttribute('role', 'status'); // Screen readers read what appears here.
   let timer;
 
-  function label(text, shape) {
-    const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
-    icon.append(svg('path', { d: shape }));
-    share.replaceChildren(icon, element('span', '', text));
-  }
+  const label = (text, shape) => share.replaceChildren(icon(shape), element('span', '', text));
   const ready = () => label(name,
     'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
       + 'A1.5 1.5 0 0 0 18.5 11H18');
@@ -499,7 +503,7 @@ function shareButton(name, message, link, copy) {
       globalThis.getSelection?.()?.selectAllChildren(text); // Then Ctrl+C is enough.
       return;
     }
-    label('Copied', 'M5 12.5l4.5 4.5L19 7.5');
+    label('Copied', TICK);
     tell('Paste it to a friend:', element('p', '', message));
     clearTimeout(timer);
     timer = setTimeout(ready, COPIED_SECONDS * 1000);
@@ -545,34 +549,74 @@ function storyPuzzle(game) {
   return area;
 }
 
-// F19: one card for each look, shown on the player's newest guardian. Only a look that the player has is a button.
-function guardianLooks(game, chosen, onChoose) {
+// F19: one card for each look, shown on `animal`. Only a look that the player has is a button.
+// `showOn` shows them on another guardian.
+function guardianLooks(game, animal, chosen, onChoose) {
   const area = element('section', 'looks');
   const list = element('ul', '');
-  const [animal] = newestGuardians(game).slice(-1);
   const buttons = [];
+  const drawings = [];
   list.append(...lookChoices(game, chosen).map(({ look, owned, worn }) => {
     const place = element('li', '');
     const card = owned ? button('', () => {
       for (const other of buttons) other.setAttribute('aria-pressed', String(other === card));
       onChoose(look);
     }) : element('div', 'locked');
-    card.append(guardianPicture(animal, owned ? '' : 'locked', owned ? colourOf(look) : ''), element('span', '', look.name));
+    const words = [element('span', '', look.name)];
     if (owned) {
       card.setAttribute('aria-pressed', String(worn));
       buttons.push(card);
     } else {
-      card.append(element('span', 'needs', `Needs ${fruitCountText(look.fruits_needed)}`));
+      words.push(element('span', 'needs', `Needs ${fruitCountText(look.fruits_needed)}`));
     }
+    drawings.push((shown) => card.replaceChildren(
+      guardianPicture(shown, owned ? '' : 'locked', owned ? colourOf(look) : ''), ...words));
     place.append(card);
     return place;
   }));
   area.append(element('h3', '', 'Guardian looks'), element('p', 'progress', nextFruitText(game.save)), list);
-  return area;
+  const showOn = (shown) => drawings.forEach((drawOn) => drawOn(shown));
+  showOn(animal);
+  return { area, showOn };
+}
+
+const SIDES = ['Left', 'Right'];
+
+// F22: the two places beside the tree, and who has them. `place` puts this guardian on a side, and gives the new pair.
+// The buttons stay the same elements, so the keyboard stays on them.
+function placeButtons(animal, firstPair, place) {
+  let pair = firstPair;
+  if (pair.length < 2) {
+    const line = element('p', 'only-one');
+    line.append(icon(TICK), element('span', '', 'On display'));
+    return { nodes: [line], buttons: [] };
+  }
+  const question = 'Select a place beside the tree';
+  const group = element('div', 'places');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', question);
+  const status = element('p', 'only-heard');
+  status.setAttribute('role', 'status'); // Screen readers read what appears here.
+  const buttons = SIDES.map((name, side) => button('', () => {
+    if (pair[side] === animal) return;
+    pair = place(side);
+    label(pair);
+    status.textContent = `The ${animal.name} is on the ${name.toLowerCase()} now.`;
+  }));
+  const label = (now) => buttons.forEach((node, side) => {
+    const isHere = now[side] === animal;
+    const title = element('strong', '');
+    title.append(...(isHere ? [icon(TICK)] : []), element('span', '', SIDES[side]));
+    node.setAttribute('aria-pressed', String(isHere));
+    node.replaceChildren(title, element('span', '', isHere ? 'On display' : `Now: ${now[side].name}`));
+  });
+  label(pair);
+  group.append(...buttons);
+  return { nodes: [element('p', 'choose-place', question), group, status], buttons };
 }
 
 // S9: over S4, whose elements are `below`. The card's front shows only while it turns over.
-export function drawLegend({ animal, colour, below }, close) {
+export function drawLegend({ animal, colour, pair, below }, { close, place }) {
   const { popup, box } = dialog(animal.name, 'legend');
   popup.addEventListener('click', ({ target }) => { if (target === popup) close(); });
   const front = element('div', 'front');
@@ -581,52 +625,74 @@ export function drawLegend({ animal, colour, below }, close) {
   const heading = element('h2', '', animal.name);
   heading.tabIndex = -1;
   const source = sourceLine(animal.legend_source_url, 'See the source (opens in a new tab)');
+  const places = placeButtons(animal, pair, place);
   const done = button('Close', close);
   const back = element('div', 'back-side');
   back.append(guardianPicture(animal, '', colour), heading, element('p', 'kind', 'A legend'),
-    element('p', 'told-story', animal.legend), ...source, done);
+    element('p', 'told-story', animal.legend), ...source, ...places.nodes, done);
   const card = element('div', 'turning');
   card.append(front, back);
   box.append(card);
   return {
-    nodes: [covered(below), popup], focus: heading, popup: [...source.map((line) => line.children[0]), done],
+    nodes: [covered(below), popup], focus: heading, popup: [...source.map((line) => line.children[0]), ...places.buttons, done],
   };
 }
 
-// S4. `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
-export function drawCollection(game, { close, copy, link, look, chooseLook, read }) {
+// S4. `pair` is the guardians on display, and `showPair` moves their labels to another pair without a new screen.
+// `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
+export function drawCollection(game, pair, { close, copy, link, look, chooseLook, read }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
+  let shown = pair;
+  let labels = []; // One for each owned guardian: writes its side on its place, or nothing.
   const canRead = ({ animal, owned }) => owned && Boolean(animal.legend);
-  const wear = (colour) => slots.replaceChildren(...guardianSlots(game).map(({ animal, owned }) => {
+  const sideOf = (animal) => (shown.length === 2 ? SIDES[shown.indexOf(animal)] : undefined);
+  const drawSlots = (colour) => slots.replaceChildren(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
     const parts = [owned ? guardianPicture(animal, '', colour) : guardianPicture(animal, 'locked'),
       element('span', '', owned ? animal.name : 'Locked')];
+    const side = element('span', 'side-label');
+    if (owned) labels.push(() => { side.textContent = sideOf(animal) ?? ''; });
     if (!canRead({ animal, owned })) {
-      slot.append(...parts);
+      slot.append(...parts, side);
       return slot;
     }
     const open = button('', () => read(animal, colour, open));
-    open.setAttribute('aria-label', `${animal.name}. Read its story`);
-    open.append(...parts);
+    labels.push(() => {
+      const place = sideOf(animal);
+      const display = place ? `On display, ${place.toLowerCase()}. ` : '';
+      open.setAttribute('aria-label', `${animal.name}. ${display}Read its story`);
+    });
+    open.append(...parts, side);
     slot.append(open);
     return slot;
   }));
+  const wear = (colour) => {
+    labels = [];
+    drawSlots(colour);
+    labels.forEach((write) => write());
+  };
   wear(wornColour(game, look));
   const choose = (chosen) => {
     chooseLook(chosen.id);
     wear(colourOf(chosen));
   };
+  const looks = game.looks?.length ? guardianLooks(game, shown.at(-1), look, choose) : undefined;
+  const showPair = (now) => {
+    shown = now;
+    labels.forEach((write) => write());
+    looks?.showOn(now.at(-1));
+  };
   const hint = collectionHint(game);
   const nodes = [
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
-    ...(guardianSlots(game).some(canRead) ? [element('p', 'hint', 'Tap a guardian to read its story.')] : []),
+    ...(guardianSlots(game).some(canRead) ? [element('p', 'hint', 'Tap a guardian to read its story or put it on display.')] : []),
     ...(hint ? [element('p', 'hint', hint)] : []),
-    ...(game.looks?.length ? [guardianLooks(game, look, choose)] : []),
+    ...(looks ? [looks.area] : []),
     shareButton('Share my tree', shareText(game.save), link, copy).area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
-  return { nodes: besideOverview(game, nodes), focus: heading };
+  return { nodes: besideOverview(game, nodes), focus: heading, showPair };
 }
 
 // S5. `change` is { era, step } while a switch is working or has failed.

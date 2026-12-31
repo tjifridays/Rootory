@@ -38,9 +38,38 @@ export function startErrorText(error) {
   return 'Your game could not start. Check your connection and try again.';
 }
 
-// The guardians shown beside the tree and in the lantern: at most two, the newest last.
-export const newestGuardians = ({ animals, save }) =>
-  save.animals.slice(-2).map((id) => animals.find((animal) => animal.id === id)).filter(Boolean);
+// F22: the guardians on display beside the tree and in the lantern, as [left, right], or only one if the player has one.
+// `chosen` is what this device remembers from placeGuardian(). Without a choice that still works, they are the newest two.
+// A guardian that arrived after the choice takes the right place, and the left one stays.
+export function displayedGuardians({ animals, save }, chosen) {
+  const owned = save.animals.map((id) => animals.find((animal) => animal.id === id)).filter(Boolean);
+  const newestTwo = owned.slice(-2);
+  const [leftId, rightId, count] = readChoice(chosen);
+  const [left, right] = [leftId, rightId].map((id) => owned.find((animal) => animal.id === id));
+  if (!left || !right || left === right || !Number.isInteger(count)) return newestTwo;
+  const pair = [left, save.animals.length > count ? newestTwo.at(-1) : right];
+  return pair[0] === pair[1] ? newestTwo : pair;
+}
+
+// The left id, the right id, and how many guardians the player had when they chose.
+function readChoice(chosen) {
+  try {
+    const parts = JSON.parse(chosen);
+    return Array.isArray(parts) ? parts : [];
+  } catch {
+    return [];
+  }
+}
+
+// The choice to remember after the player puts a guardian on the left (0) or on the right (1), or nothing if it is
+// already there. From the other side, the two change places.
+export function placeGuardian(game, chosen, animal, side) {
+  const pair = displayedGuardians(game, chosen);
+  if (pair.length < 2 || pair[side] === animal) return undefined;
+  if (pair[1 - side] === animal) pair[1 - side] = pair[side];
+  pair[side] = animal;
+  return JSON.stringify([...pair.map(({ id }) => id), game.save.animals.length]);
+}
 
 // S2 and S3
 
