@@ -59,7 +59,7 @@ The database and its rules are already online, so there is no prompt for them.
 | Prompt | What you get |
 |---|---|
 | [6B_visual_polish.md](6B_visual_polish.md) | Every screen matches the approved design in `design/` |
-| [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20). Since D39 it shares a picture instead |
+| [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20). Since D40 it shares a picture instead |
 | [4B1_story_puzzle.md](4B1_story_puzzle.md) | The Silk Road picture (F14) |
 | [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
 | [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
@@ -67,6 +67,7 @@ The database and its rules are already online, so there is no prompt for them.
 | [4B4_tree_fruits.md](4B4_tree_fruits.md) | Gold fruits on the tree from 10 m on, and the guardian looks that they unlock (F19) |
 | [6E_opening_animation.md](6E_opening_animation.md) | A 12-second opening after Start, with a Skip button (F21). Do this last. *Read the script in `docs/Opening Animation.md` first, and change any line you like* |
 | [6F_welcome_screen.md](6F_welcome_screen.md) | The Welcome screen with the title and button in the middle, and a dark tree behind them (F01) |
+| [6G_choose_guardians.md](6G_choose_guardians.md) | The player chooses which two guardians stand beside the tree (F22) |
 
 ### After you have submitted
 

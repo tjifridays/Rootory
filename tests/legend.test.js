@@ -9,7 +9,7 @@ console.error = () => {}; // The failures below are deliberate.
 
 const STORY = 'Once upon a test, a Testosaurus helped a friend.';
 const SOURCE = 'https://example.com/legend';
-const HINT = 'Tap a guardian to read its story.';
+const HINT = 'Tap a guardian to read its story or put it on display.';
 const SHARE = 'Share with friends';
 const LINK = 'https://rootory.test/play/';
 
@@ -34,7 +34,7 @@ async function openCollection(game = withStory()) {
 test('S4: only an owned guardian with a story is a button', async () => {
   const { page, guardian } = await openCollection();
   assert.deepEqual(page.screen.all('ul')[0].all('button').map((node) => node.attributes['aria-label']),
-    ['Testosaurus. Read its story']);
+    ['Testosaurus. On display, left. Read its story']);
   assert.ok(guardian().textContent.includes('Testosaurus'));
   assert.ok(page.text().includes(HINT));
 });
@@ -93,14 +93,15 @@ test('S9: Close, Escape and a press outside return to the same S4 and the same g
   assert.ok(page.text().includes('Which of these is made up?'));
 });
 
-test('S9: Tab moves only between the source and Close', async () => {
+test('S9: Tab moves only between the source, the two places and Close', async () => {
   const { page, open } = await openCollection();
   open();
-  const stops = [false, false, false, true].map((shiftKey) => {
+  const stops = [false, false, false, false, false, true].map((shiftKey) => {
     page.key('Tab', { shiftKey });
-    return document.activeElement.textContent;
+    return document.activeElement.textContent.trim().split('\n')[0];
   });
-  assert.deepEqual(stops, ['See the source (opens in a new tab)', 'Close', 'See the source (opens in a new tab)', 'Close']);
+  const source = 'See the source (opens in a new tab)';
+  assert.deepEqual(stops, [source, 'Left', 'Right', 'Close', source, 'Close']);
 });
 
 test("the browser's Back button closes S9 and S4 together", async () => {

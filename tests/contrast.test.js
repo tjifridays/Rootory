@@ -48,7 +48,7 @@ const pairs = [
   ['gold-light', 'globe-dark', 'the title of a story piece without a drawing'],
   ['text-soft', 'hill-front', '"Press a piece to read its story."'],
   ['text', 'ink', 'the text of a story piece'],
-  ['button-text', 'gold-button', 'main buttons'],
+  ['button-text', 'gold-button', 'main buttons, and Left and Right on S4 and S9'],
   ['warn-text', 'sea', 'Delete my progress'],
   ['text', 'night', 'the bottom of a pop-up'],
 ];
