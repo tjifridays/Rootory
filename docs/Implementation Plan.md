@@ -264,8 +264,8 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] **You:** push the final version, and wait for it to appear at the public link.
 - [ ] **You:** do the tests below on the public link, not on your laptop's copy.
 - [ ] **Claude:** fix any bug you find, then run the automatic tests again.
-- [ ] **Claude:** write the Devpost description and a video script that fits the length limit (shorter than 3 minutes). A suggested order is the problem, one "Same time?" card, a wrong answer that still teaches, then Era 2 opening.
-- [ ] **Claude:** once the bugs are fixed, take four screenshots of the final game and write a one-sentence caption for each: a question with the tree, a "Same time?" answer with its explanation, the Collection with several guardians, and Era 2 opening.
+- [x] **Claude:** write the Devpost description and a video script that fits the length limit (shorter than 3 minutes). A suggested order is the problem, one "Same time?" card, a wrong answer that still teaches, then Era 2 opening.
+- [x] **Claude:** once the bugs are fixed, take four screenshots of the final game and write a one-sentence caption for each: a question with the tree, a "Same time?" answer with its explanation, the Collection with several guardians, and Era 2 opening.
 - [ ] **You:** check that each screenshot looks like the game online and that its caption is true.
 
 **10:00–11:00 AM: make the video**
