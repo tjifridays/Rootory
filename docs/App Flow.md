@@ -267,7 +267,7 @@ The website and the database are separate, so each answer takes one short trip o
 | S2 | Every question for this era has been seen | No message. That era's questions are shuffled and used again, and never the same one twice in a row |
 | S2 | All 12 guardians owned | "All 12 guardians found" replaces the progress count |
 | S2 | No more eras to open | "All eras open. Keep growing your tree." |
-| S4 | Only the first guardian | 1 filled slot, 11 outlines, and "Get 5 right in a row to find your next guardian" |
+| S4 | Only the first guardian | 1 filled slot, 11 outlines, and "Get 5 right in a row to find your next guardian". After a mistake it counts what is left instead: "Get 7 more right to find your next guardian" |
 | S4 | No story pieces (P1) | Four blank pieces and "First piece at 5 m" |
 | S5 | Only Era 1 open | Era 2 locked, with progress towards both requirements |
 

@@ -95,9 +95,13 @@ export function announcements(game, unlocks = []) {
 export const guardianSlots = ({ animals, save }) =>
   animals.map((animal) => ({ animal, owned: save.animals.includes(animal.id) }));
 
-// Only for a player who still has just the first guardian.
-export const collectionHint = ({ mode, save }) => (save.animals.length === 1
-  ? `Get ${mode.animal_target} right in a row to find your next guardian` : '');
+// Only for a player who still has just the first guardian. A mistake raises the target, and then no row is needed.
+export function collectionHint({ mode, save }) {
+  if (save.animals.length !== 1) return '';
+  const need = save.animal_target > mode.animal_target
+    ? `${save.animal_target - save.animal_progress} more right` : `${mode.animal_target} right in a row`;
+  return `Get ${need} to find your next guardian`;
+}
 
 // Each piece of the story has its own part of one picture, found by its number.
 export const storyDrawing = (piece) => `./design/story/${encodeURIComponent(piece.number)}.svg`;

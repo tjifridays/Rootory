@@ -119,11 +119,20 @@ test('S4 shows one slot for each animal, and slots are not buttons', async () =>
 });
 
 test('with only the first guardian, S4 says how to find the next one', async () => {
-  const { page } = await openGame([], { animal_target: 11 });
+  const { page } = await openGame();
   page.press('Collection');
   assert.ok(page.text().includes('1 of 3 guardians'));
   assert.ok(page.text().includes('Get 7 right in a row to find your next guardian'));
   assert.equal(collectionHint(makeGame({ animals: ['testosaurus', 'fakeling'] })), '');
+});
+
+test('after a mistake, the S4 hint counts what is left of the higher target', async () => {
+  const { page } = await openGame([], { animal_target: 11, animal_progress: 3 });
+  page.press('Collection');
+  assert.ok(page.text().includes('Get 8 more right to find your next guardian'));
+  assert.ok(!page.text().includes('in a row'));
+  assert.equal(collectionHint(makeGame({ animal_target: 11, animal_progress: 10 })),
+    'Get 1 more right to find your next guardian');
 });
 
 test('Back returns to the same question in the same order, and keys work only there', async () => {
