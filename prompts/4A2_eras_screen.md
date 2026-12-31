@@ -15,7 +15,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 ## Build
 
 1. Check the plan first. The Claude tasks from prompt 4A1 must be ticked. If not, tell tan and ask before you build anything.
-2. Build S5: every era the backend sends, with its name, its regions, and whether it is open or locked. Locked eras list both requirements with the current progress.
+2. Build S5: every era the backend sends, with its name, its regions, and whether it is open or locked. A locked era says what opens it. An open era has a progress bar only when the backend sends `progress` (D43).
 3. Add the **Eras** button to S2. It also works while S3 is showing. **Back** returns to the same question or answer.
 4. Put **Play this era** on open eras. It calls `playEra()` and then shows the question that comes back.
 5. If the era is already the current one, the button only closes S5, with the same question still there.
@@ -29,7 +29,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 ## Tests
 
-1. Test the locked-era text at 10 m with 2 guardians.
+1. Test the text of a locked era, and the progress bar with and without `progress`.
 2. With the stand-in backend, test a switch, a failed switch, the current era, and a waiting unlock.
 3. Run `npm test` and show the full output. Every test must pass, including the older ones.
 4. Open the game and try this yourself: with Era 2 open, go back to Era 1 and then to Era 2. Then open Collection, Eras and Settings from a question, and press Back each time. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.

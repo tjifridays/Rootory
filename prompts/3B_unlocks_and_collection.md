@@ -35,7 +35,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 1. Test the S4 slots: they keep the backend's order, and the locked and owned slots match the save.
 2. Test the order of announcements when a guardian and an era unlock together, and that an unknown type is skipped.
-3. Test the next-era text at 10 m with 2 guardians, and with every era open.
+3. Test the next-era text with a locked era, and with every era open.
 4. Run `npm test` and show the full output. Every test must pass, including the older ones.
 5. Open the game and try this yourself: in a fresh private window, get 10 right in a row. Two guardians and then Era 2 are announced. Enter it, open the Collection from a question and from an answer, and press Back each time. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.
 

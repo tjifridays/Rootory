@@ -144,7 +144,8 @@ If a player refreshes on S3 or S8, they see the next question. Only the announce
 |---|---|
 | "3 of 5" | `save.animal_progress`, `save.animal_target` |
 | "3 of 12 guardians" | `save.animals.length`, `animals.length` |
-| "Era 2: 7 of 10 m, 2 of 3 guardians" | The entry in `eras` after `save.highest_era` |
+| "Era 2 opens at 40% of Era 1" | `percent_needed` of the entry in `eras` after `save.highest_era` |
+| The bar on S5, "Questions completed 70%" | `progress` of the era. Without one there is no bar |
 | "All eras open" | No entry in `eras` after `save.highest_era` |
 | "Your 3 correct answers still count. This guardian now needs 10." | Shown when `animal_target` rises after an answer |
 | "The Tiger guards your tree." | The `animals` entry for `save.animals[0]` |
@@ -217,17 +218,17 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F03 | P0 | Backend, Hand | Right and wrong answers both show the right answer, an explanation and a source link that opens in a new tab |
 | F04 | P0 | Backend, Hand | The tree grows from 0 m to 1 m, and a wrong answer never shrinks it |
 | F05 | P0 | Backend | 3 right, 1 wrong, 6 right unlocks nothing and the target is 10. One more right unlocks one guardian, and the target returns to 5 |
-| F06, F07 | P0 | Backend | Every fourth question is special, with at least 6 different "Same time?" and 4 different "Rumour or real?" cards |
-| F08 | P0 | Backend | 10 right in a row opens Era 2. With 1 wrong first, 10 m and 2 guardians do not |
+| F06, F07 | P0 | Backend | Every fourth question is special until an era's questions run out, with at least 6 different "Same time?" and 4 different "Rumour or real?" cards |
+| F08 | P0 | Backend | Era 2 opens at 8 of the 20 Era 1 questions, with a mistake and 2 guardians too, and wrong special cards do not matter. No progress is sent before 40%. No question answered right repeats before all are done, and a wrong one comes back until it is right. `tests/eras.test.js` checks that the bar is on S5 only |
 | F09 | P0 | Backend | At least 15 standard questions per released era, from Asia and the West, each complete. A withdrawn question is replaced |
 | F10 | P0 | Backend, Hand | Progress survives a refresh. After a reset, S1 shows Start |
 | F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |
 | F12 | P1 | Auto, Hand | `tests/collect.test.js` turns an example reply into a draft. When run, drafts appear in `drafts/`, each with its credit, and `supabase/seed.sql` is unchanged |
-| F13 | P1 | Backend | 20 right in a row opens Era 3 at 20 m and 5 guardians |
+| F13 | P1 | Backend | Era 3 opens when 40% of Era 2's questions are completed |
 | F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, fruit, era. `tests/story.test.js` checks S4 and S8 |
 | F15 | P1 | Auto, Hand | An unlock plays sound and animation. After muting and refreshing, it is silent. `tests/sound.test.js` checks the setting, Reset, and blocked or missing sound |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
-| F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
+| F17 | P2 | Backend | Classic Era 2 opens at 8 of the 20 Era 1 questions, at 3 m. The Demo save is unchanged |
 | F18 | P2 | Backend, Auto, Hand | All 12 animals have a story and an `https` source, and players receive only those of guardians they own. An owned guardian opens its card, and Close and Escape return to it. **Share with friends** appears for a new guardian and a new fruit. `tests/legend.test.js` checks S4, S8 and S9, and that `seed.sql` matches `docs/Guardian Stories.md` |
 | F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, the colour of the fruits, and that every look has its drawings |
 | F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |

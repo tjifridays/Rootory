@@ -15,10 +15,10 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | # | Screen | Type | Purpose | Feature | Priority |
 |---|---|---|---|---|---|
 | S1 | Welcome | Full screen | Start or continue, and reveal the first guardian | F01, F10 | P0 |
-| S2 | Game | Full screen | Tree, question, guardian progress, next era's needs | F02, F04–F08 | P0 |
+| S2 | Game | Full screen | Tree, question, guardian progress, what opens the next era | F02, F04–F08 | P0 |
 | S3 | Answer | Panel on S2 | Right or wrong, explanation, source | F03 | P0 |
 | S4 | Collection | Full screen | 12 guardian slots, plus the story puzzle and Share my tree (P1) | F05, F14, F20 | P0 |
-| S5 | Eras | Full screen | Open and locked eras, with requirements | F08, F13 | P0, but first to cut after visual polish |
+| S5 | Eras | Full screen | Open eras with their progress, and locked eras with what opens them | F08, F13 | P0, but first to cut after visual polish |
 | S6 | Settings | Full screen | Sound, credits, reset, and later mode and second device | F10, F15–F17 | P0 |
 | S7 | Confirm reset | Pop-up on S6 | Prevents deleting progress by accident | F10 | P0 |
 | S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1), era or fruit (P1) | F05, F08, F14, F15, F19 | P0, animation and sound P1 |
@@ -94,6 +94,8 @@ Cancelling S11 returns to the screen it was opened from.
 | 5 | 5 m | 2 | New guardian, then story piece 1 (P1) |
 | 10 | 10 m | 3 | New guardian, then story piece 2 (P1), then **Era 2: Classical Empires** |
 
+The 4th and 8th questions are special cards, so ten right answers complete 8 of the 20 Era 1 questions. That is the 40% that opens Era 2.
+
 1. After the 10th right answer, the player reads S3 and presses **Next**.
 2. S8 shows each unlock in turn, always ending with the era.
 3. They press **Enter Classical Empires**, and S2 shows an Era 2 question.
@@ -104,7 +106,7 @@ Cancelling S11 returns to the screen it was opened from.
 2. S3 says: "Your 3 correct answers still count. This guardian now needs 10." With nothing to keep yet, it says only: "This guardian now needs 10."
 3. S2 shows **3 of 10**. More mistakes leave this unchanged.
 4. After 7 more right answers, the guardian unlocks and the next target is 5 again.
-5. If the tree reaches 10 m first, S2 shows what is still missing: "Era 2: 10 of 10 m, 2 of 3 guardians." The era opens with the third guardian.
+5. The question they missed comes back at random until they answer it right. The mistake does not delay Era 2 by itself: only completed questions count.
 
 ### J5. Come back later (P0)
 
@@ -127,7 +129,7 @@ Cancelling S11 returns to the screen it was opened from.
 ### J8. Finish the story and open Era 3 (P1)
 
 1. A story piece unlocks at 5, 10, 15 and 20 m. The fourth completes "The Silk Road", which S4 shows in full.
-2. Era 3 opens at 20 m and 5 guardians. Twenty right answers in a row reach both together.
+2. Era 3 opens when 40% of Era 2's questions are completed.
 3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. The whole tree always stays in view. Fruits grow from 10 m on (F19).
 
 ### J9. Continue on a second device (P2)
@@ -161,7 +163,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S2 Game
 
-**Shows:** the game's name, current era, tree with its fruits, height, the two guardians on display (the same as on S1, on the same sides), the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
+**Shows:** the game's name, current era, tree with its fruits, height, the two guardians on display (the same as on S1, on the same sides), the question, guardian progress such as "3 of 5", and what opens the next era, such as "Era 2 opens at 40% of Era 1". Progress towards it is not shown here. Each option shows its number, which is also its key.
 
 | Button | What it does | Goes to |
 |---|---|---|
@@ -204,7 +206,7 @@ Locked slots are not buttons, and neither is an owned guardian whose story the b
 
 ### S5 Eras
 
-**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". Locked eras list both requirements with current progress. Era 3 appears only once it is released in the database (F13).
+**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". An open era has a bar, "Questions completed", once 40% of its questions are completed. The bar shows the latest milestone reached: 40, 70, 95 or 100%. Before that there is no bar. A locked era says "Opens when you complete 40% of Era 1". Era 3 appears only once it is released in the database (F13).
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -213,7 +215,7 @@ Locked slots are not buttons, and neither is an owned guardian whose story the b
 
 While the backend saves the switch, the button says "Working…". Switching eras gives a new question from that era. If S3 or an unlock was waiting, the unlock is shown first.
 
-**If S5 is cut for time:** remove the Eras button. S2 already shows the next era's needs, and S8 moves the player into each new era. Only returning to an earlier era is lost.
+**If S5 is cut for time:** remove the Eras button. S2 already says what opens the next era, and S8 moves the player into each new era. Only returning to an earlier era is lost.
 
 ### S6 Settings
 
@@ -287,12 +289,13 @@ The website and the database are separate, so each answer takes one short trip o
 |---|---|---|
 | S1 | No saved game | The new-player version, with Start |
 | S2 | Tree at 0 m | A seedling, "0 m" and "0 of 5" |
-| S2 | Every question for this era has been seen | No message. That era's questions are shuffled and used again, and never the same one twice in a row |
+| S2 | Every question for this era is completed | No message. Play moves to an open era that still has questions, then to the special cards that are left |
+| S2 | Every question of every open era is completed | No message. A new round starts, with the questions shuffled. The same one comes twice in a row only when it is the last one left |
 | S2 | All 12 guardians owned | "All 12 guardians found" replaces the progress count |
 | S2 | No more eras to open | "All eras open. Keep growing your tree." |
 | S4 | Only the first guardian | 1 filled slot, 11 outlines, and "Get 5 right in a row to find your next guardian". After a mistake it counts what is left instead: "Get 7 more right to find your next guardian" |
 | S4 | No story pieces (P1) | Four blank pieces and "First piece at 5 m" |
-| S5 | Only Era 1 open | Era 2 locked, with progress towards both requirements |
+| S5 | Only Era 1 open | No bar on Era 1, because Era 2 opens when it reaches 40%. Era 2 is locked, with what opens it |
 
 ### Loading states
 
@@ -336,10 +339,10 @@ The PRD and schema do not settle these. Each can be changed.
 |---|---|---|
 | A1 | Settings, Confirm reset and Unlock are added to the PRD's five screens | Reset and unlock messages are P0 but had no screen |
 | A2 | An answer is final on the first press | Faster, and the PRD asks for instant feedback |
-| A3 | Questions repeat once an era runs out, and repeats still count | See the first gap below |
+| A3 | Questions answered right repeat only in a new round (D43). Repeats still count for the tree and the guardians | The tree can always keep growing |
 | A4 | Players can return to earlier open eras | It gives the Eras screen a purpose |
 | A5 | Returning players see S1 with Continue | It shows their progress first, at the cost of one press |
 
 ### Known limit
 
-**Fifteen questions per era may not be enough (P0).** A player who makes a mistake towards both the second and third guardians needs 20 right answers to open Era 2. With one card in four being special, that uses about 15 standard questions, before counting any they got wrong. A3 stops them getting stuck, and the backend already does this.
+**A new round can come before all 12 guardians.** The two open eras and the special cards hold 57 questions. After the last one, a new round starts (A3), so nobody gets stuck.

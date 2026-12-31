@@ -212,7 +212,7 @@ test('if an answer cannot be sent, Try again is selected', async () => {
 test('S2 is right at 0 m, with every guardian and with every era open', async () => {
   const text = async (save) => (await openGame({ load: [makeGame(save)] })).page.text();
   const start = await text({});
-  for (const part of ['0 m', 'Next guardian: 0 of 7', 'Era 2: 0 of 13 m, 1 of 2 guardians']) {
+  for (const part of ['0 m', 'Next guardian: 0 of 7', 'Era 2 opens at 35% of Era 1']) {
     assert.ok(start.includes(part), part);
   }
   const end = await text({ ...both, height: 40, animals: ['testosaurus', 'fakeling', 'mockingbird'] });

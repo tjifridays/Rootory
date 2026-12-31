@@ -737,7 +737,7 @@ export function drawEras({ game, change, look }, { close, home, playEra }) {
   const [back, heading] = backAndHeading('Eras', !isWorking && close);
   // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
   let focus = change ? undefined : heading;
-  const cards = eraCards(game).map(({ era, state, needs }) => {
+  const cards = eraCards(game).map(({ era, state, progress, rule }) => {
     const card = element('section', `era ${state}`);
     const title = eraTitle(era);
     card.setAttribute('aria-label', title);
@@ -747,7 +747,8 @@ export function drawEras({ game, change, look }, { close, home, playEra }) {
     if (state === 'locked') badge.append(lock());
     badge.append(element('span', '', { current: 'Playing now', open: 'Open', locked: 'Locked' }[state]));
     card.append(scene, badge, element('h3', '', title),
-      regions('Asia', era.regions_asia), regions('The West', era.regions_west), ...needs.map(need));
+      regions('Asia', era.regions_asia), regions('The West', era.regions_west),
+      ...(progress ? [progressBar(progress)] : []), ...(rule ? [element('p', 'rule', rule)] : []));
     if (state === 'locked') return card;
 
     const isChanging = change?.era === era.number;
@@ -775,11 +776,11 @@ function lock() {
   return icon;
 }
 
-// One requirement. The bar is decoration: the numbers are written above it.
-function need({ name, text, percent }) {
-  const holder = element('div', 'need');
+// How much of an era is completed. The bar is decoration: the number is written above it.
+function progressBar(percent) {
+  const holder = element('div', 'era-progress');
   const line = element('p', '');
-  line.append(element('span', '', name), element('strong', '', text));
+  line.append(element('span', '', 'Questions completed'), element('strong', '', `${percent}%`));
   const bar = svg('svg', { class: 'bar', 'aria-hidden': 'true' });
   bar.append(svg('rect', { width: `${percent}%`, height: '100%', rx: 5 }));
   holder.append(line, bar);

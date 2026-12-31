@@ -77,8 +77,8 @@ test('guardian progress and the next era use the numbers from the backend', () =
   assert.equal(guardianProgressText(makeGame({ animal_progress: 3 })), 'Next guardian: 3 of 7');
   const everyone = ['testosaurus', 'fakeling', 'mockingbird'];
   assert.equal(guardianProgressText(makeGame({ animals: everyone })), 'All 3 guardians found');
-  assert.equal(nextEraText(makeGame({ height: 5 })), 'Era 2: 5 of 13 m, 1 of 2 guardians');
-  assert.equal(nextEraText(makeGame({ height: 15 })), 'Era 2: 13 of 13 m, 1 of 2 guardians');
+  assert.equal(nextEraText(makeGame({ height: 5 })), 'Era 2 opens at 35% of Era 1');
+  assert.equal(nextEraText(makeGame({ height: 15 })), 'Era 2 opens at 35% of Era 1');
   assert.equal(nextEraText(makeGame({ highest_era: 2 })), 'All eras open. Keep growing your tree.');
 });
 
@@ -96,7 +96,7 @@ test('a mistake explains the higher target once, with the real numbers', () => {
 test('S2 shows the question, its options and what comes next', async () => {
   const { page, has, lacks } = await openGame([], { animal_progress: 3 });
   has('Age of Tests', 'Test question', 'Which of these is made up?', '0 m', 'Next guardian: 3 of 7',
-    'Era 2: 0 of 13 m, 1 of 2 guardians');
+    'Era 2 opens at 35% of Era 1');
   assert.deepEqual(page.buttons().sort(), ['Collection', 'Eras', 'Mute', 'Option A', 'Option B', 'Option C', 'Option D', 'Rootory home', 'Settings']);
   lacks('Correct', 'Not quite', 'Next\n');
 });

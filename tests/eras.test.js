@@ -39,22 +39,37 @@ const answered = (unlocks, saveChanges) => ({
     source_url: 'https://example.com/source', credit: null, unlocks },
 });
 
-test('a locked era at 10 m with 2 guardians shows both needs, and never more than is needed', () => {
-  const game = makeGame({ height: 10, animals: ['testosaurus', 'fakeling'] });
-  Object.assign(game.eras[1], { metres_needed: 10, animals_needed: 3 });
-  const needs = () => eraCards(game)[1].needs.map(({ text, percent }) => [text, percent]);
-  assert.deepEqual(needs(), [['10 of 10 m', 100], ['2 of 3', 67]]);
-  game.save.height = 14;
-  assert.deepEqual(needs()[0], ['10 of 10 m', 100]);
+test('a locked era has the rule that opens it, and an open one has the progress the backend sent', () => {
+  const game = makeGame();
+  game.eras[0].progress = 70;
+  const [first, second] = eraCards(game);
+  assert.deepEqual([first.progress, first.rule], [70, undefined]);
+  assert.deepEqual([second.progress, second.rule], [undefined, 'Opens when you complete 35% of Era 1']);
 });
 
-test('S5 shows every era, and a locked one has its needs and no button', async () => {
+test('the progress bar is on S5 only, and only once the backend sends a milestone', async () => {
+  const bars = (page) => page.screen.all('div').filter((node) => node.className === 'era-progress');
+  const { page } = await openGame();
+  page.press('Eras');
+  assert.equal(bars(page).length, 0);
+  assert.ok(!page.text().includes('Questions completed'));
+
+  const game = makeGame(both);
+  game.eras[0].progress = 95;
+  const later = await openGame({ load: [game] });
+  assert.ok(!later.page.text().includes('95%'));
+  later.page.press('Eras');
+  assert.equal(bars(later.page).length, 1);
+  for (const text of ['Questions completed', '95%']) assert.ok(later.card(FIRST).textContent.includes(text), text);
+});
+
+test('S5 shows every era, and a locked one has its rule and no button', async () => {
   const { page, card } = await openGame({}, { height: 7 });
   page.press('Eras');
   for (const text of ['Playing now', 'Testland', 'Mockland', PLAY]) {
     assert.ok(card(FIRST).textContent.includes(text), text);
   }
-  for (const text of ['Locked', 'Farland', 'Nearland', '7 of 13 m', '1 of 2']) {
+  for (const text of ['Locked', 'Farland', 'Nearland', 'Opens when you complete 35% of Era 1']) {
     assert.ok(card(SECOND).textContent.includes(text), text);
   }
   assert.deepEqual(page.buttons(), ['Rootory home', 'Back', PLAY]);

@@ -48,7 +48,7 @@ do $$
 declare
   g jsonb; g2 jsonb; first_id text; last_id text; this_id text;
   same_seen text[] := '{}'; rumour_seen text[] := '{}'; kind text; n integer;
-  fruit_heights integer[];
+  fruit_heights integer[]; done text[] := '{}'; is_right boolean;
 begin
   -- F09: the question bank
   perform pg_temp.ok('F09 at least 15 standard questions in each released era, from Asia and the West',
@@ -106,17 +106,15 @@ begin
     jsonb_array_length(g #> '{save,animals}') = 2 and (g #>> '{save,animal_target}')::int = 5
     and g #>> '{result,unlocks,0,type}' = 'animal');
 
-  -- F08: height alone does not open Era 2
-  perform pg_temp.ok('F08 Era 2 stays closed at 10 m with 2 animals',
-    (g #>> '{save,height}')::int = 10 and (g #>> '{save,highest_era}')::int = 1);
+  perform pg_temp.ok('F08 a mistake and only 2 animals do not keep Era 2 closed',
+    (g #>> '{save,highest_era}')::int = 2);
   g := pg_temp.play_many(5, true);
-  perform pg_temp.ok('F08 it opens with the third animal', (g #>> '{save,highest_era}')::int = 2);
 
   -- F08: the judge's path, 10 right in a row
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000002');
   perform public.start_game();
   g := pg_temp.play_many(10, true);
-  perform pg_temp.ok('F08 10 in a row opens Era 2, announced after the animal',
+  perform pg_temp.ok('F08 10 in a row (8 of the 20 Era 1 questions) opens Era 2, announced after the animal',
     (g #>> '{save,current_era}')::int = 2 and g #>> '{result,unlocks,0,type}' = 'animal'
     and g #>> '{result,unlocks,-1,type}' = 'era');
   perform pg_temp.ok('F18 with 3 guardians, a player gets those 3 stories', pg_temp.own_legends(g, 3));
@@ -198,15 +196,74 @@ begin
     if sqlerrm like 'FAILED%' then raise; end if;
   end;
 
-  -- F06, F07, all animals, and running out of questions
-  n := 4 * (select count(*) from public.questions q join public.question_types t on t.id = q.type
-            where t.is_special and q.is_active);
+  -- F08: the progress of an era, and nothing before the first milestone
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000006');
+  g := public.start_game();
+  perform pg_temp.ok('F08 Era 2 needs 40% of Era 1', (g #>> '{eras,1,percent_needed}')::int = 40);
+  n := 0;                                      -- Era 1 questions completed, of 20
+  while n < 8 loop
+    perform pg_temp.ok('F08 below 40% there is no progress to show, and Era 2 is closed',
+      g #> '{eras,0,progress}' = 'null' and (g #>> '{save,highest_era}')::int = 1);
+    kind := g #>> '{save,question,type}';
+    g := pg_temp.play(kind = 'standard');      -- every special card wrong: only the era's own questions count
+    if kind = 'standard' then n := n + 1; end if;
+  end loop;
+  perform pg_temp.ok('F08 at 40% the bar shows and Era 2 opens',
+    (g #>> '{eras,0,progress}')::int = 40 and (g #>> '{save,highest_era}')::int = 2);
+  perform pg_temp.ok('F08 the milestones are 40, 70, 95 and 100',
+    not exists (select 1 from public.modes where progress_milestones <> array[40, 70, 95, 100]));
+
+  -- F02: with mistakes, a question answered right waits, and one answered wrong comes back until it is right
+  n := (select count(*) from public.questions q left join public.eras e on e.number = q.era
+        where q.is_active and coalesce(e.is_released, true));
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000007');
+  g := public.start_game();
+  for i in 1..2000 loop
+    exit when cardinality(done) = n;
+    this_id := g #>> '{save,question,id}';
+    perform pg_temp.ok('F02 nothing answered right repeats before everything is', this_id <> all (done));
+    perform pg_temp.ok('F02 a question comes twice in a row only when it is the last one left',
+      this_id is distinct from last_id or cardinality(done) = n - 1
+      or (select count(*) from public.questions q where q.is_active and q.id <> all (done)
+          and (q.era is null or q.era = (g #>> '{save,current_era}')::int)) = 1);
+    last_id := this_id;
+    is_right := random() < 0.6;
+    g := pg_temp.play(is_right);
+    if is_right then done := done || this_id; end if;
+  end loop;
+  perform pg_temp.ok('F02 every question of every open era was asked until it was right', cardinality(done) = n);
+  perform pg_temp.ok('F08 every era is at 100%',
+    not jsonb_path_exists(g, '$.eras[*] ? (@.progress != 100)'));
+  g := pg_temp.play(false);
+  perform pg_temp.ok('F08 progress never falls in a later round',
+    not jsonb_path_exists(g, '$.eras[*] ? (@.progress != 100)'));
+
+  -- S5: a finished era can be chosen while another still has questions
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000008');
+  g := public.start_game();
+  while (g #>> '{save,current_era}')::int = 1 loop g := pg_temp.play(true); end loop;
+  while (g #>> '{save,current_era}')::int = 2 loop g := pg_temp.play(true); end loop;
+  perform pg_temp.ok('F02 when Era 2 is finished, play returns to what is left of Era 1',
+    (g #>> '{eras,1,progress}')::int = 100 and (g #>> '{eras,0,progress}')::int < 100
+    and g #>> '{save,question,era}' = '1');
+  g := public.play_era(2);
+  perform pg_temp.ok('S5 a finished era can be played again', (g #>> '{save,current_era}')::int = 2);
+  g := pg_temp.play_many(5, true);
+  perform pg_temp.ok('S5 and play stays there', (g #>> '{save,current_era}')::int = 2);
+
+  -- F06, F07, all animals, and two whole rounds of questions without a mistake
+  last_id := null;
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000003');
   g := public.start_game();
-  for i in 1..n + 60 loop
+  for i in 1..2 * n loop
     this_id := g #>> '{save,question,id}';
     kind := g #>> '{save,question,type}';
-    perform pg_temp.ok('F06 every fourth question is special', (kind <> 'standard') = (i % 4 = 0));
+    if i % n = 1 then done := '{}'; end if;
+    perform pg_temp.ok('F02 each question comes once in each round', this_id <> all (done));
+    done := done || this_id;
+    perform pg_temp.ok('F06 every fourth question is special, until only special cards are left',
+      i > n or (kind <> 'standard') = (i % 4 = 0) or not exists (select 1 from public.questions q
+        join public.eras e on e.number = q.era where e.is_released and q.is_active and q.id <> all (done)));
     perform pg_temp.ok('no question comes twice in a row', this_id is distinct from last_id);
     if i <= n and kind = 'same-time' then same_seen := same_seen || this_id; end if;
     if i <= n and kind = 'rumour' then rumour_seen := rumour_seen || this_id; end if;
@@ -236,11 +293,12 @@ begin
 
   -- F17: Classic has its own save and rules
   perform public.start_game('classic');
-  g := pg_temp.play_many(149, true, 'classic');
-  perform pg_temp.ok('F17 Classic Era 2 is closed at 49 m',
-    (g #>> '{save,height}')::int = 49 and (g #>> '{save,highest_era}')::int = 1);
+  g := pg_temp.play_many(9, true, 'classic');
+  perform pg_temp.ok('F17 Classic Era 2 is closed at 7 of the 20 Era 1 questions',
+    (g #>> '{save,height}')::int = 3 and (g #>> '{save,highest_era}')::int = 1);
   g := pg_temp.play(true, 'classic');
-  perform pg_temp.ok('F17 and opens at 50 m', (g #>> '{save,highest_era}')::int = 2);
+  perform pg_temp.ok('F17, F08 and opens at 8, whatever the height',
+    (g #>> '{save,height}')::int = 3 and (g #>> '{save,highest_era}')::int = 2);
   perform pg_temp.ok('F17 the Demo save is unchanged',
     (public.get_game() #>> '{save,height}')::int = 15);
 

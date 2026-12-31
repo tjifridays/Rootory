@@ -22,15 +22,15 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
 | Reach 10 m, 20 m, 30 m and so on | A golden fruit. After 50 m they grow further apart |
 | Grow 3, 4, 5, 6 and 7 fruits | A new look for your guardians and fruits: Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain |
-| Reach 10 m with 3 guardians | Era 2, Classical Empires |
+| Complete 40% of Era 1's questions, whatever the height of your tree | Era 2, Classical Empires |
 
 **The quickest way to see the main features:** get 10 right in a row. That brings two new guardians, two story pieces and the first fruit, and opens Era 2.
 
 - Press an answer, or use keys **1** to **4**. The first press counts.
 - About one question in four is a special card: **Same time?** asks whether two people or things existed at the same time, and **Rumour or real?** asks whether a famous story is true.
-- A wrong answer never shrinks the tree.
+- A wrong answer never shrinks the tree. That question comes back later, until you get it right. A question you got right does not repeat until you have completed them all.
 - **Collection** shows your guardians, their looks and the story puzzle. Tap a guardian and press **Left** or **Right** to put it beside your tree. A new guardian always takes the right place. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
-- **Eras** lets you return to an earlier era.
+- **Eras** lets you return to an earlier era. It shows how much of an era you have completed once you reach 40%, then at 70, 95 and 100%.
 - **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
 - Music starts at your first press, every button has a sound, and a short tune plays when something unlocks. Press the loudspeaker to mute it all. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.

@@ -31,9 +31,9 @@ export const makeGame = (saveChanges = {}) => ({
   ],
   eras: [
     { number: 1, name: 'Age of Tests', regions_asia: 'Testland', regions_west: 'Mockland',
-      metres_needed: 0, animals_needed: 1 },
+      percent_needed: 0, progress: null },
     { number: 2, name: 'Age of Stand-ins', regions_asia: 'Farland', regions_west: 'Nearland',
-      metres_needed: 13, animals_needed: 2 },
+      percent_needed: 35, progress: null },
   ],
   save: saveChanges && makeSave(saveChanges),
 });

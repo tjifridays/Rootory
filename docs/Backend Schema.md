@@ -8,7 +8,7 @@
 |---|---|---|
 | [`supabase/schema.sql`](../supabase/schema.sql) | Tables, rules, functions and access | Once, in a new project |
 | [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras, animals and story | After `schema.sql`, and after every change to it |
-| [`supabase/changes/`](../supabase/changes/) | Later changes to the live project, numbered. `001_fruits_and_looks.sql` adds F19 | Once each, in the live project only |
+| [`supabase/changes/`](../supabase/changes/) | Later changes to the live project, numbered. `001_fruits_and_looks.sql` adds F19, and `002_era_progress.sql` opens eras by questions completed (D43) | Once each, in the live project only |
 | [`supabase/tests.sql`](../supabase/tests.sql) | Backend tests, undone at the end | After either file changes |
 
 **Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Anonymous sign-ins (step 5) are on. The limit in step 6 is for tan to confirm, because only the dashboard shows it.
@@ -60,9 +60,9 @@ erDiagram
 
 | Table | One row for each | Main columns | Features |
 |---|---|---|---|
-| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `fruit_section_metres`, `fruit_step_metres`, `is_default` | F04, F05, F14, F17, F19 |
+| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `fruit_section_metres`, `fruit_step_metres`, `progress_milestones`, `is_default` | F04, F05, F08, F14, F17, F19 |
 | `eras` | Era | `name`, `regions_asia`, `regions_west`, `is_released` | F08, F13 |
-| `era_requirements` | Era in a mode | `metres`, `animals` | F08, F13, F17 |
+| `era_requirements` | Era in a mode | `percent`, of the questions of the era before it | F08, F13, F17 |
 | `animals` | Guardian | `position`, `name`, `emoji`, and `legend` for F18 | F01, F05, F18 |
 | `guardian_looks` | Look that fruits unlock. Its drawings are `design/guardians/<animal>-<look>.svg` and `<animal>-dark-<look>.svg` | `position`, `name`, `fruits_needed` (0 for the original gold) | F19 |
 | `question_types` | Kind of question | `label`, `is_special`, `shuffle_options` | F02, F06, F07 |
@@ -96,11 +96,12 @@ One row per player and mode. Only the functions can write to it.
 | `animals` | Owned guardians, in unlock order |
 | `cycle_correct`, `cycle_missed` | Progress to the next guardian, and whether a mistake raised the target |
 | `highest_era`, `current_era` | Eras open so far, and the one being played |
-| `since_special`, `seen_question_ids` | Used to choose the next question |
+| `since_special`, `seen_question_ids` | Used to choose the next question. The list holds the questions answered right in this round |
+| `completed_question_ids` | Questions ever answered right. An era's progress comes from it, so a new round never lowers it |
 | `question_id` | The question waiting for an answer, so a refresh cannot skip it |
 | `last_result` | The last reply, sent again if the connection dropped before it arrived |
 
-**Calculated, never stored:** tree height, the next guardian's target, the number of story pieces and the number of fruits.
+**Calculated, never stored:** tree height, the next guardian's target, the number of story pieces, the number of fruits and an era's progress.
 
 ## 4. The five functions
 
@@ -121,7 +122,8 @@ Every function returns the whole game, so the website never has to work anything
   mode: { id, name, metres_per_piece, animal_target, story_piece_count },
   animals: [{ id, name, emoji, legend, legend_source_url }],       // in zodiac order
   looks: [{ id, name, fruits_needed }],                            // F19
-  eras: [{ number, name, regions_asia, regions_west, metres_needed, animals_needed }], // released only
+  eras: [{ number, name, regions_asia, regions_west, percent_needed,
+           progress }],   // released only. progress is the latest milestone reached, or null
   save: null, /* or */ {
     height, total_correct, animals: ['tiger'],
     animal_progress, animal_target,                                // "3 of 5"
@@ -141,8 +143,9 @@ Every function returns the whole game, so the website never has to work anything
 **Rules built into the functions**
 
 - Sending the same answer twice counts once and returns the same result. **Try again** is therefore always safe.
-- Every `special_every`th question is a special card. Questions repeat only after all in their group were seen, and never twice in a row.
-- An era opens when its height **and** guardian needs are met and it is released. The current era switches at once.
+- Every `special_every`th question is a special card. A question answered right waits until every question of the open eras and every special card is answered right. A wrong one stays in the draw. The same one comes twice in a row only when it is the last one left.
+- When an era has none left, play moves to an open era that has. If none has, the remaining special cards come one after another, and then a new round starts. `play_era` on a finished era replays it.
+- An era opens when `percent` of the active questions of the era before it are completed and it is released. Special cards, tree height and guardians do not count. The current era switches at once.
 - Unlocks come in the order the screens show them: guardian, story piece, fruit, era.
 - After a fruit at height `h`, the next one grows `fruit_step_metres` × (1 + `h` ÷ `fruit_section_metres`, rounded down) higher. With 10 and 50: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210 m, and so on.
 
