@@ -11,6 +11,7 @@
 | `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and one laptop layout 1280 by 720 |
 | `guardians/` | The 12 animals |
 | `art/` | The tree, fruits, globe, lantern, hills, clouds and landmarks |
+| `share/` | Examples of the pictures that players share |
 | `story/` | The story puzzle: one picture in four parts, `1.svg` to `4.svg` |
 | `tokens.css` | Colours and sizes |
 
@@ -321,14 +322,15 @@ The other pictures below still show the colours, the labels and the states.
 - With only the first guardian, the hint about the next guardian stays above the button.
 - On a laptop, the button sits below the two rows of guardians.
 
-#### S4 Collection: message copied
+#### The pictures to share
 
-[Picture](screens/S4Shared.png) · [Page](screens/S4Shared.html)
+**Since D39 the button shares a picture, not a message with a link.** The picture above and `S4Shared` are older. The game draws these, 1080 by 1350 pixels:
 
-- The button shows a tick and "Copied" for a few seconds, then goes back.
-- The box shows the message. The game's link is copied after it.
-- The height and guardian count come from the database.
-- If copying fails, the box says "Copying did not work. Select this text and copy it." and includes the link.
+- [The collection](share/collection.png): the tree with its fruits and height, and all 12 guardians in the chosen look. Locked ones are outlines.
+- [A new fruit](share/fruit.png): the whole tree, with the new fruit large beside it.
+- [A new guardian](share/guardian.png): the guardian on the globe.
+- Each has the game's name and slogan at the bottom, and no address.
+- On S8, the new fruit has the same outline **Share with friends** button as a new guardian.
 
 ## Not drawn yet
 

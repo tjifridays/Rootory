@@ -59,7 +59,7 @@ The database and its rules are already online, so there is no prompt for them.
 | Prompt | What you get |
 |---|---|
 | [6B_visual_polish.md](6B_visual_polish.md) | Every screen matches the approved design in `design/` |
-| [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20) |
+| [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20). Since D39 it shares a picture instead |
 | [4B1_story_puzzle.md](4B1_story_puzzle.md) | The Silk Road picture (F14) |
 | [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
 | [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
