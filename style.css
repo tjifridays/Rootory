@@ -678,12 +678,17 @@ a {
   text-align: left;
 }
 
-/* The game's name, in line with the buttons at the top right */
+/* The game's name, which opens S1, in line with the buttons at the top right */
 .brand {
   position: absolute;
   top: 0;
   left: 0;
-  margin: 0;
+  z-index: 5;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0.5rem;
+  background: none;
   color: var(--gold);
   font-family: var(--heading-font);
   font-size: 1.5rem;

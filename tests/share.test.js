@@ -56,7 +56,7 @@ test('the button copies the message and the link, and says "Copied" for 3 second
   assert.deepEqual(clipboard.copied, [`${TWO}\n${LINK}`]);
   has('Paste it to a friend:');
   has(TWO);
-  assert.deepEqual(page.buttons(), ['Back', 'Copied']);
+  assert.deepEqual(page.buttons(), ['Rootory home', 'Back', 'Copied']);
   assert.equal(document.activeElement.textContent.trim(), 'Copied'); // The keyboard keeps its place.
 
   t.mock.timers.tick(2000);
@@ -78,7 +78,7 @@ test('if copying fails, the text is shown and the game carries on', async () => 
     await page.press(SHARE);
     has(FAILED);
     assert.equal(selected.textContent, `${TWO}\n${LINK}`);
-    assert.deepEqual(page.buttons(), ['Back', SHARE]);
+    assert.deepEqual(page.buttons(), ['Rootory home', 'Back', SHARE]);
     page.press('Back');
     has('Which of these is made up?');
     delete globalThis.getSelection;

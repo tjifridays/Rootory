@@ -48,7 +48,7 @@ flowchart TD
     S7 -->|Delete my progress| S1
 ```
 
-The Collection, Eras and Settings buttons, or the menu that holds them on a phone, also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
+The game's name, and the Collection, Eras and Settings buttons, or the menu that holds them on a phone, also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
 
 ### Additions for legends, Classic mode and a second device (P2)
 
@@ -149,7 +149,7 @@ Buttons without a label here (P1, P2) are P0.
 | Start | No saved game | Signs in anonymously, then creates and saves a new game | The opening (F21), then the guardian reveal on S1 |
 | Skip to your guardian (P1, F21) | During the opening | Ends the opening | Guardian reveal on S1 |
 | Answer your first question | After the reveal | Opens the first question | S2 |
-| Continue | A saved game exists | Loads the save | S2 |
+| Continue | A saved game exists, or the player came from the game's name on S2 to S5 | Loads the save, or goes back to where the player was | S2 or S3 |
 | Settings (gear) | As soon as the backend replies or cannot be reached. Cannot be pressed during "Starting…" | Opens settings | S6 |
 | I have a code (P2) | No saved game | Asks for the code | S11 |
 
@@ -167,6 +167,7 @@ Buttons without a label here (P1, P2) are P0.
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list. Cannot be pressed while an answer is being checked | S5 |
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
+| Rootory (the game's name, top left) | Opens the start page. Progress stays, and **Continue** returns to the same question or answer, with any unlock still to come. Cannot be pressed while an answer is being checked | S1 |
 | Menu (gear, on a phone) | Opens a short list under the gear: Collection, Eras and Settings. It takes the place of the three buttons above. The gear, a tap outside, **Escape** or the browser's Back button closes it. Cannot be pressed while an answer is being checked | Stays on S2, or S4, S5 or S6 |
 | Mute / Unmute (loudspeaker, left of the gear) | Turns sound on or off and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
 

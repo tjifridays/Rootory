@@ -252,10 +252,14 @@ export function drawWelcome({ step, game, error, look }, actions) {
 }
 
 // The left part of S2 to S5 on a laptop, and the top of S2 and S3 on a phone.
-function overview(game, era = currentEra(game)) {
+// `home` opens S1. Without it the game's name cannot be pressed.
+function overview(game, home, era = currentEra(game)) {
   const side = element('div', 'side');
+  const brand = button('Rootory', home);
+  brand.className = 'brand';
+  brand.append(element('span', 'hidden-label', ' home'));
   side.append(
-    element('p', 'brand', 'Rootory'),
+    brand,
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
     element('p', 'tree-height', heightText(game.save)),
@@ -306,7 +310,7 @@ export function drawGame({ game, turn, isSoundOn, look, isPhone }, actions) {
   answers.append(options(turn, actions.choose));
   play.append(card, ...(turn.step === 'answered' ? [] : [guardianProgress(game)]), answers);
   const columns = element('div', `columns ${turn.step}`);
-  columns.append(overview(game, currentEra(turn.game)), play);
+  columns.append(overview(game, !isChecking && actions.home, currentEra(turn.game)), play);
 
   const collection = button('Collection', !isChecking && actions.openCollection);
   const eras = button('Eras', !isChecking && actions.openEras);
@@ -455,11 +459,11 @@ function backAndHeading(title, onBack) {
 }
 
 // S4 and S5: beside the overview on a laptop, and alone on a phone.
-function besideOverview(game, nodes) {
+function besideOverview(game, nodes, home) {
   const columns = element('div', 'columns away');
   const play = element('div', 'play');
   play.append(...nodes);
-  columns.append(overview(game), play);
+  columns.append(overview(game, home), play);
   return [...ground(), columns];
 }
 
@@ -597,7 +601,7 @@ export function drawLegend({ animal, colour, below }, close) {
 }
 
 // S4. `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
-export function drawCollection(game, { close, copy, link, look, chooseLook, read }) {
+export function drawCollection(game, { close, home, copy, link, look, chooseLook, read }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
   const canRead = ({ animal, owned }) => owned && Boolean(animal.legend);
@@ -629,11 +633,11 @@ export function drawCollection(game, { close, copy, link, look, chooseLook, read
     shareButton('Share my tree', shareText(game.save), link, copy).area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
-  return { nodes: besideOverview(game, nodes), focus: heading };
+  return { nodes: besideOverview(game, nodes, home), focus: heading };
 }
 
 // S5. `change` is { era, step } while a switch is working or has failed.
-export function drawEras({ game, change }, { close, playEra }) {
+export function drawEras({ game, change }, { close, home, playEra }) {
   const isWorking = change?.step === 'working';
   const [back, heading] = backAndHeading('Eras', !isWorking && close);
   // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
@@ -663,7 +667,7 @@ export function drawEras({ game, change }, { close, playEra }) {
   });
   const list = element('div', 'eras');
   list.append(...cards);
-  return { nodes: besideOverview(game, [back, heading, list]), focus };
+  return { nodes: besideOverview(game, [back, heading, list], !isWorking && home), focus };
 }
 
 function lock() {

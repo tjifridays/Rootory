@@ -57,7 +57,7 @@ test('S5 shows every era, and a locked one has its needs and no button', async (
   for (const text of ['Locked', 'Farland', 'Nearland', '7 of 13 m', '1 of 2']) {
     assert.ok(card(SECOND).textContent.includes(text), text);
   }
-  assert.deepEqual(page.buttons(), ['Back', PLAY]);
+  assert.deepEqual(page.buttons(), ['Rootory home', 'Back', PLAY]);
   assert.equal(document.activeElement.textContent, 'Eras');
 });
 
@@ -100,7 +100,7 @@ test('a switch waits for the backend, then shows the question that came back', a
   page.press('Eras');
   const switched = play(FIRST);
   assert.deepEqual(page.screen.all('button').map(({ textContent, disabled }) => [textContent, disabled]),
-    [['Back', true], ['Working…', true], [PLAY, true]]);
+    [['Rootory home', true], ['Back', true], ['Working…', true], [PLAY, true]]);
   play(FIRST);
   page.press('Back');
   assert.ok(!page.text().includes(NEW_PROMPT));

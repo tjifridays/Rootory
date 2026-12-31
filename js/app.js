@@ -17,6 +17,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   let backend;
   let game = null;
   let turn = null; // The question on screen: its option order, the player's choice and the result.
+  let paused = null; // The turn that the player left with the home button. Continue goes back to it.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
   let away = null; // On S4, S5, S6 and the phone's menu: draws the screen that they cover. The answer keys do nothing there.
   let isWorking = false; // S5 or S7 is waiting for the backend, and must stay open.
@@ -57,7 +58,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   const turnParts = () => drawGame(
     { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), isPhone: isPhone() },
-    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, toggleSound, copy, link: link() });
+    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, copy, link: link() });
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
@@ -131,7 +132,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   function openCollection() {
     goAway(backTo('collection'));
     const parts = drawCollection(game, {
-      close, copy, link: link(), look: chosenLook.get(), chooseLook: chosenLook.set, read,
+      close, home, copy, link: link(), look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
 
@@ -149,7 +150,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
   function eras(change) {
     isWorking = change?.step === 'working';
-    const parts = drawEras({ game, change }, { close, playEra });
+    const parts = drawEras({ game, change }, { close, home, playEra });
     show(parts, undefined, parts.focus);
   }
 
@@ -206,6 +207,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     forgetAway();
     removeStep();
     turn = null;
+    paused = null;
     chosenLook.set(''); // The next game starts in gold.
     welcome('new');
   }
@@ -217,8 +219,21 @@ export function run({ main, pitch, screen }, connectBackend) {
   }
 
   function play() {
-    ask();
+    if (paused) turn = paused;
+    else ask();
+    paused = null;
     drawTurn();
+  }
+
+  // The game's name. The question, or its answer and what it unlocked, waits until the player presses Continue.
+  function home() {
+    if (away) {
+      forgetAway();
+      removeStep();
+    }
+    paused = turn;
+    turn = null;
+    welcome('returning');
   }
 
   // Each press shows the next announcement. After the last one comes the new question.

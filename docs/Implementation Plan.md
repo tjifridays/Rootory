@@ -241,6 +241,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 - [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
 - [ ] If D36 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras and Settings in turn, and press **Back** each time. The same question is still there.
+- [ ] If D38 was built: answer a question, then press **Rootory** at the top left. The start page opens with your tree. Press **Continue**, and the same answer is still there.
 - [ ] If D37 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
 
 - [X] **You check: approved**

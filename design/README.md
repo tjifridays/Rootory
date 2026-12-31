@@ -111,7 +111,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in 
 
 **On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D36).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
 
-- The tree stands at the top right, on the ground. The game's name is at the top left (D38), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
+- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D38), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
 - The question and its answers are below, as wide as the screen. Two answers sit side by side.
 - The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
 - On S3 the tree is smaller, and **Next** stays in view.

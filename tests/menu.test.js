@@ -33,11 +33,6 @@ test('on a phone the gear opens a menu with Collection, Eras and Settings', asyn
   assert.equal(selected(), 'Collection');
 });
 
-test('the question screen shows the name of the game', async (t) => {
-  const { page } = await open(t);
-  assert.equal(page.screen.all('p').find((node) => node.className === 'brand').textContent, 'Rootory');
-});
-
 test('the gear, a tap outside, Escape and the browser\'s Back button close the menu', async (t) => {
   const { page, menu, gear, pressGear } = await open(t);
   const shown = page.text();
