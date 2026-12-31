@@ -7,16 +7,17 @@ begin;
 
 insert into public.modes (id, name, is_default, correct_per_metre, metres_per_piece,
   animal_target, animal_target_after_mistake, special_every, fruit_section_metres,
-  fruit_step_metres) values
-  ('demo',    'Demo',    true,  1, 5,  5, 10, 4, 50, 10),
-  ('classic', 'Classic', false, 3, 10, 5, 10, 4, 50, 10)
+  fruit_step_metres, progress_milestones) values
+  ('demo',    'Demo',    true,  1, 5,  5, 10, 4, 50, 10, '{40,70,95,100}'),
+  ('classic', 'Classic', false, 3, 10, 5, 10, 4, 50, 10, '{40,70,95,100}')
 on conflict (id) do update set name = excluded.name, is_default = excluded.is_default,
   correct_per_metre = excluded.correct_per_metre, metres_per_piece = excluded.metres_per_piece,
   animal_target = excluded.animal_target,
   animal_target_after_mistake = excluded.animal_target_after_mistake,
   special_every = excluded.special_every,
   fruit_section_metres = excluded.fruit_section_metres,
-  fruit_step_metres = excluded.fruit_step_metres;
+  fruit_step_metres = excluded.fruit_step_metres,
+  progress_milestones = excluded.progress_milestones;
 
 -- Set is_released to true for Era 3 only when its 15 checked questions are below (F13).
 insert into public.eras (number, name, regions_asia, regions_west, is_released) values
@@ -26,10 +27,11 @@ insert into public.eras (number, name, regions_asia, regions_west, is_released) 
 on conflict (number) do update set name = excluded.name, regions_asia = excluded.regions_asia,
   regions_west = excluded.regions_west, is_released = excluded.is_released;
 
-insert into public.era_requirements (mode, era, metres, animals) values
-  ('demo', 2, 10, 3), ('demo', 3, 20, 5),
-  ('classic', 2, 50, 9), ('classic', 3, 100, 9)
-on conflict (mode, era) do update set metres = excluded.metres, animals = excluded.animals;
+-- An era opens when this percent of the questions of the era before it are completed (F08).
+insert into public.era_requirements (mode, era, percent) values
+  ('demo', 2, 40), ('demo', 3, 40),
+  ('classic', 2, 40), ('classic', 3, 40)
+on conflict (mode, era) do update set percent = excluded.percent;
 
 -- F18: the stories are legends, not history. docs/Guardian Stories.md has the same words and says what
 -- supports each one, so change both together.

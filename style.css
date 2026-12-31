@@ -1972,14 +1972,20 @@ h2 + .progress {
   opacity: 0.7;
 }
 
-.need p {
+.era-progress p {
   display: flex;
   justify-content: space-between;
   margin: 0.75rem 0 0.375rem;
   font-size: 1rem;
 }
 
-.need strong {
+.era .rule {
+  margin: 0.75rem 0 0;
+  color: var(--gold-light);
+  font-size: 1rem;
+}
+
+.era-progress strong {
   color: var(--gold-light);
 }
 

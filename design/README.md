@@ -118,7 +118,7 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 **On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D37).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
 
-- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D39), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
+- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D39), with the era, what opens the next era and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
 - The question and its answers are below, as wide as the screen. Two answers sit side by side.
 - The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
 - On S3 the tree is smaller, and **Next** stays in view.
@@ -129,7 +129,7 @@ The other pictures below still show the colours, the labels and the states.
 
 [Picture](screens/S2Question.png) · [Page](screens/S2Question.html)
 
-- What the next era still needs is at the top left.
+- What opens the next era is at the top left, such as "Era 2 opens at 40% of Era 1" (D43). The pictures still show the old needs.
 - Questions over 90 letters use 17 px text so they stay above the guardians.
 - The two guardians on display are shown, on the same sides as on S1 (F22). All of them are in Collection.
 
@@ -235,7 +235,7 @@ The other pictures below still show the colours, the labels and the states.
 [Picture](screens/S5Locked.png) · [Page](screens/S5Locked.html)
 
 - Each era is one card with landmarks from its regions.
-- A locked era shows both needs as bars, so the player sees what is missing.
+- *tan changed how eras open after this picture was drawn (D43).* A locked era now says what opens it, without bars. An open era has one bar, "Questions completed", at 40, 70, 95 and 100% only.
 - Era 3 stays hidden until it is released in the database.
 
 #### S5 Eras: both open

@@ -48,10 +48,10 @@ test('announcements keep their order, and an unknown one is skipped', () => {
   assert.deepEqual(names(undefined), []);
 });
 
-test('the next era says what is missing when the tree is tall enough, and when every era is open', () => {
+test('the next era says what opens it, whatever the tree and guardians, and when every era is open', () => {
   const game = makeGame({ height: 10, animals: ['testosaurus', 'fakeling'] });
-  Object.assign(game.eras[1], { metres_needed: 10, animals_needed: 3 });
-  assert.equal(nextEraText(game), 'Era 2: 10 of 10 m, 2 of 3 guardians');
+  Object.assign(game.eras[1], { percent_needed: 45 });
+  assert.equal(nextEraText(game), 'Era 2 opens at 45% of Era 1');
   game.save.highest_era = 2;
   assert.equal(nextEraText(game), 'All eras open. Keep growing your tree.');
 });

@@ -19,7 +19,8 @@ create table public.modes (
   animal_target_after_mistake integer not null check (animal_target_after_mistake >= animal_target),
   special_every               integer not null check (special_every > 1),
   fruit_section_metres        integer not null check (fruit_section_metres > 0),
-  fruit_step_metres           integer not null check (fruit_step_metres > 0)
+  fruit_step_metres           integer not null check (fruit_step_metres > 0),
+  progress_milestones         integer[] not null  -- percents at which S5 shows an era's bar
 );
 create unique index one_default_mode on public.modes (is_default) where is_default;
 
@@ -31,11 +32,10 @@ create table public.eras (
   is_released  boolean not null default false  -- false hides an era that is not ready
 );
 
-create table public.era_requirements (
+create table public.era_requirements (         -- F08: the tree and the guardians play no part
   mode    text not null references public.modes (id) on delete cascade,
   era     integer not null references public.eras (number) on delete cascade,
-  metres  integer not null check (metres >= 0),
-  animals integer not null check (animals >= 1),
+  percent integer not null check (percent between 1 and 100),  -- of the questions of the era before it
   primary key (mode, era)
 );
 
@@ -99,11 +99,12 @@ create table public.game_saves (
   highest_era       integer not null default 1 references public.eras (number),
   current_era       integer not null default 1 references public.eras (number),
   since_special     integer not null default 0,
-  seen_question_ids text[] not null default '{}',
+  seen_question_ids text[] not null default '{}',  -- answered right in this round, so not asked again yet
   question_id       text references public.questions (id) on delete set null,
   last_result       jsonb,                     -- lets a lost reply be sent again
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
+  completed_question_ids text[] not null default '{}',  -- ever answered right: an era's progress
   primary key (user_id, mode),
   check (current_era <= highest_era)
 );
@@ -128,39 +129,59 @@ begin
 end $$;
 
 -- Chooses the next question and stores it in the save, so a refresh cannot skip it.
-create function private.choose_question(s public.game_saves, m public.modes)
+-- A question answered right waits until every open question is done. One answered wrong stays in the draw.
+-- When an era has none left, play moves to an open era that has. After play_era, p_stay replays the era instead.
+create function private.choose_question(s public.game_saves, m public.modes, p_stay boolean default false)
 returns public.game_saves
 language plpgsql volatile set search_path = '' as $$
 declare
-  want_special boolean;
-  pool         text[];
-  fresh        text[];
-  last_id      text := s.question_id;
+  standard  text[];                            -- still to answer in this era
+  special   text[];                            -- still to answer, in any era
+  other_era integer;
+  pool      text[];
+  last_id   text := s.question_id;
 begin
-  want_special := s.since_special >= m.special_every - 1 and exists (
-    select 1 from public.questions q join public.question_types t on t.id = q.type
-    where t.is_special and q.is_active);
+  for attempt in 1..2 loop
+    select coalesce(array_agg(q.id) filter (where not t.is_special and q.era = s.current_era), '{}'),
+           coalesce(array_agg(q.id) filter (where t.is_special), '{}'),
+           min(q.era) filter (where not t.is_special and q.era <= s.highest_era and q.era <> s.current_era)
+    into standard, special, other_era
+    from public.questions q join public.question_types t on t.id = q.type
+    where q.is_active and q.id <> all (s.seen_question_ids);
 
-  select coalesce(array_agg(q.id), '{}') into pool
-  from public.questions q join public.question_types t on t.id = q.type
-  where q.is_active and t.is_special = want_special
-    and (want_special or q.era = s.current_era);
-  if cardinality(pool) = 0 then
+    exit when cardinality(standard) > 0 or (other_era is null and cardinality(special) > 0);
+    if other_era is null then
+      s.seen_question_ids := '{}';             -- all answered: a new round
+    elsif p_stay then
+      s.seen_question_ids := array(
+        select id from unnest(s.seen_question_ids) id
+        where id not in (select q.id from public.questions q where q.era = s.current_era));
+    else
+      s.current_era := other_era;
+    end if;
+  end loop;
+  if cardinality(standard) + cardinality(special) = 0 then
     raise exception 'Era % has no questions', s.current_era;
   end if;
 
-  select array_agg(id) into fresh from unnest(pool) id where id <> all (s.seen_question_ids);
-  if fresh is null then                        -- all seen: use them again
-    s.seen_question_ids := array(
-      select id from unnest(s.seen_question_ids) id where id <> all (pool));
-    -- but never the same one twice in a row, unless it is the only one
-    select array_agg(id) into fresh from unnest(pool) id where id is distinct from last_id;
-    fresh := coalesce(fresh, pool);
-  end if;
+  -- The same question comes twice in a row only when it is the last one left.
+  pool := case when s.since_special >= m.special_every - 1 then special else standard end;
+  pool := array_remove(pool, last_id);
+  if cardinality(pool) = 0 then pool := array_remove(standard, last_id); end if;
+  if cardinality(pool) = 0 then pool := array_remove(special, last_id); end if;
+  if cardinality(pool) = 0 then pool := array[last_id]; end if;
 
-  s.question_id := fresh[1 + floor(random() * cardinality(fresh))::integer];
+  s.question_id := pool[1 + floor(random() * cardinality(pool))::integer];
   return s;
 end $$;
+
+-- F08. How much of an era the player has completed: its own questions, answered right at least once.
+create function private.era_percent(s public.game_saves, p_era integer) returns integer
+language sql stable set search_path = '' as $$
+  select coalesce(100 * count(*) filter (where q.id = any (s.completed_question_ids))
+    / nullif(count(*), 0), 0)::integer
+  from public.questions q where q.era = p_era and q.is_active
+$$;
 
 -- F19. Fruits grow every step metres in the first section, every 2 steps in the second, and so on.
 -- Gives how many have grown at this height, and where the next one grows.
@@ -223,7 +244,10 @@ begin
         'fruits_needed', l.fruits_needed) order by l.position), '[]') from public.guardian_looks l),
     'eras', (select jsonb_agg(jsonb_build_object('number', e.number, 'name', e.name,
         'regions_asia', e.regions_asia, 'regions_west', e.regions_west,
-        'metres_needed', coalesce(r.metres, 0), 'animals_needed', coalesce(r.animals, 1))
+        'percent_needed', coalesce(r.percent, 0),
+        -- The latest milestone reached, or null before the first one.
+        'progress', (select max(x) from unnest(m.progress_milestones) x
+                     where x <= private.era_percent(s, e.number)))
         order by e.number)
       from public.eras e
       left join public.era_requirements r on r.era = e.number and r.mode = m.id
@@ -247,7 +271,8 @@ begin
       select 1 from public.questions where id = s.question_id and is_active) then
     s := private.choose_question(s, m);
     update public.game_saves
-    set question_id = s.question_id, seen_question_ids = s.seen_question_ids
+    set question_id = s.question_id, seen_question_ids = s.seen_question_ids,
+      current_era = s.current_era
     where user_id = who and mode = m.id;
   end if;
   return private.game_json(who, m);
@@ -261,7 +286,7 @@ declare
   m   public.modes := private.pick_mode(p_mode);
   s   public.game_saves;
 begin
-  select who, m.id, 0, array[a.id], 0, false, 1, 1, 0, '{}'::text[], null, null, now(), now()
+  select who, m.id, 0, array[a.id], 0, false, 1, 1, 0, '{}'::text[], null, null, now(), now(), '{}'::text[]
   into s from public.animals a order by random() limit 1;
   s := private.choose_question(s, m);
   insert into public.game_saves values (s.*) on conflict (user_id, mode) do nothing;
@@ -324,6 +349,8 @@ begin
   end if;
 
   if correct then
+    s.seen_question_ids := array_remove(s.seen_question_ids, q.id) || q.id;
+    s.completed_question_ids := array_remove(s.completed_question_ids, q.id) || q.id;
     s.total_correct := s.total_correct + 1;
     new_height := s.total_correct / m.correct_per_metre;
 
@@ -340,7 +367,7 @@ begin
 
     select r.* into need from public.era_requirements r join public.eras e on e.number = r.era
     where r.mode = m.id and r.era = s.highest_era + 1 and e.is_released;
-    if found and new_height >= need.metres and cardinality(s.animals) >= need.animals then
+    if found and private.era_percent(s, s.highest_era) >= need.percent then
       s.highest_era := need.era;
       s.current_era := need.era;
       unlocks := unlocks || jsonb_build_object('type', 'era', 'number', need.era);
@@ -350,9 +377,6 @@ begin
   s.last_result := jsonb_build_object('question_id', q.id, 'correct', correct,
     'choice', p_choice, 'answer', q.answer, 'explanation', q.explanation,
     'source_url', q.source_url, 'credit', q.credit, 'unlocks', unlocks);
-  if q.id <> all (s.seen_question_ids) then
-    s.seen_question_ids := s.seen_question_ids || q.id;
-  end if;
   s.since_special := case when special then 0 else s.since_special + 1 end;
   s := private.choose_question(s, m);
 
@@ -360,6 +384,7 @@ begin
     total_correct = s.total_correct, animals = s.animals, cycle_correct = s.cycle_correct,
     cycle_missed = s.cycle_missed, highest_era = s.highest_era, current_era = s.current_era,
     since_special = s.since_special, seen_question_ids = s.seen_question_ids,
+    completed_question_ids = s.completed_question_ids,
     question_id = s.question_id, last_result = s.last_result, updated_at = now()
   where user_id = who and mode = m.id;
 
@@ -380,7 +405,7 @@ begin
       raise exception 'This era is locked';
     end if;
     s.current_era := p_era;
-    s := private.choose_question(s, m);
+    s := private.choose_question(s, m, true);
     update public.game_saves set current_era = s.current_era, question_id = s.question_id,
       seen_question_ids = s.seen_question_ids, updated_at = now()
     where user_id = who and mode = m.id;

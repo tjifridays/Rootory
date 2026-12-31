@@ -82,20 +82,17 @@ export function guardianProgressText(game) {
   return `Next guardian: ${game.save.animal_progress} of ${game.save.animal_target}`;
 }
 
-// Progress towards an era's two requirements. It never shows more than is needed.
-function eraProgress(era, save) {
-  return {
-    metres: Math.min(save.height, era.metres_needed),
-    animals: Math.min(save.animals.length, era.animals_needed),
-  };
-}
+// What opens a locked era. The backend counts, and the numbers are its own.
+const openingRule = ({ eras }, era) => {
+  const before = eras[eras.indexOf(era) - 1];
+  return before && era.percent_needed ? `${era.percent_needed}% of Era ${before.number}` : '';
+};
 
-export function nextEraText({ eras, save }) {
-  const next = eras.find((era) => era.number > save.highest_era);
+export function nextEraText(game) {
+  const next = game.eras.find((era) => era.number > game.save.highest_era);
   if (!next) return 'All eras open. Keep growing your tree.';
-  const { metres, animals } = eraProgress(next, save);
-  return `Era ${next.number}: ${metres} of ${next.metres_needed} m, `
-    + `${animals} of ${next.animals_needed} guardians`;
+  const rule = openingRule(game, next);
+  return rule && `Era ${next.number} opens at ${rule}`;
 }
 
 // What an answer changed, from the saves before and after it.
@@ -185,20 +182,16 @@ export const wornColour = (game, chosen) =>
 
 export const lookFromFruit = ({ looks = [] }, number) => looks.find((look) => look.fruits_needed === number);
 
-// S5. `state` is current, open or locked. Only a locked era lists its needs.
-export function eraCards({ eras, save }) {
+// S5. `state` is current, open or locked. An open era has `progress` once it reaches a milestone,
+// and a locked one has the `rule` that opens it.
+export function eraCards(game) {
+  const { eras, save } = game;
   return eras.map((era) => {
-    if (era.number <= save.highest_era) {
-      return { era, state: era.number === save.current_era ? 'current' : 'open', needs: [] };
+    if (era.number > save.highest_era) {
+      const rule = openingRule(game, era);
+      return { era, state: 'locked', rule: rule && `Opens when you complete ${rule}` };
     }
-    const { metres, animals } = eraProgress(era, save);
-    const percent = (have, need) => (need > 0 ? Math.round((100 * have) / need) : 100);
-    return { era, state: 'locked', needs: [
-      { name: 'Tree height', text: `${metres} of ${era.metres_needed} m`,
-        percent: percent(metres, era.metres_needed) },
-      { name: 'Guardians', text: `${animals} of ${era.animals_needed}`,
-        percent: percent(animals, era.animals_needed) },
-    ] };
+    return { era, state: era.number === save.current_era ? 'current' : 'open', progress: era.progress };
   });
 }
 

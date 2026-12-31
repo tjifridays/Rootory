@@ -30,10 +30,10 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 ## Tests
 
-1. Add F13 to `supabase/tests.sql`: 20 right in a row opens Era 3 at 20 m and 5 guardians. The older tests already check that every released era has 15 questions from both sides.
+1. Add F13 to `supabase/tests.sql`: Era 3 opens when 40% of Era 2's questions are completed (D43). The older tests already check that every released era has 15 questions from both sides.
 2. Test in the frontend, with the stand-in, that a third era shows on S2, S5 and S8.
 3. Run `npm test` and show the full output. Every test must pass, including the older ones.
-4. Open the game and try this yourself: after tan has run the seed, open Era 3 with 20 right in a row and answer two of its questions. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.
+4. Open the game and try this yourself: after tan has run the seed, open Era 3 with 22 right in a row (Era 2 at 10, then 9 of its 21 questions, with special cards between) and answer two of its questions. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.
 
 ## When you finish
 

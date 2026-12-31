@@ -15,7 +15,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 ## Build
 
 1. Check the plan first. "You check: approved" for Phase 2 must be ticked. If not, tell tan and ask before you build anything.
-2. Finish S2: the question, one button for each option, the tree and its height, guardian progress such as "3 of 5", and what the next era needs, such as "Era 2: 7 of 10 m, 2 of 3 guardians".
+2. Finish S2: the question, one button for each option, the tree and its height, guardian progress such as "3 of 5", and what opens the next era, such as "Era 2 opens at 40% of Era 1".
 3. Shuffle the options only when `question.shuffle_options` is true. Keep that order while the question is on screen, and send the position in the **original** order.
 4. Show the label from the backend above special cards, such as "Same time?".
 5. Let keys 1–4 choose an answer. Ignore a key that has no matching option, and ignore all four while waiting or while S3 is showing.
@@ -48,7 +48,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 1. **Keep the files in step,** as `CLAUDE.md` says: update every file that your change affects, without asking.
 2. **Report** in the end-of-task format from `CLAUDE.md`. Under **Tests**, paste the real output.
 3. **Tick** only these tasks in `docs/Implementation Plan.md`, and only if they are finished:
-   - "build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what the next era needs (F02, F08)"
+   - "build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what opens the next era (F02, F08)"
    - "show the "Same time?" and "Rumour or real?" cards with their label and two buttons (F06, F07)"
    - "build S3 Answer: "Correct" or "Not quite", the right answer, the explanation, the source link and **Next** (F03)"
    - "send each answer to the backend, ignore a second press, and offer **Try again** if the connection fails"

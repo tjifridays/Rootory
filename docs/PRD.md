@@ -61,6 +61,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D40 | Sharing gives a PNG picture, not a message and a link. There are three: the tree with all 12 guardians (S4), a new guardian and a new fruit (S8). A phone opens its share menu, and a computer saves the file. This replaces the copied message in D26 and D32. Decided on 1 January 2027 | tan's choice. A picture shows the tree and the animals. It carries the game's name but no address, as tan asked | tan chose the pictures; saving on a computer is proposed |
 | D41 | The tree stays gold and gets a black edge. Its fruits take the colour of the guardians: the look that the player chose (F19), on every screen and in the shared pictures. In the gold look the fruits are gold too. Decided on 1 January 2027 | tan's choice, after a preview with a coloured tree and gold fruits | tan |
 | D42 | The game has background music and a sound for every button (F23). The music is one original track for everyone, "Silk Road by Moonlight". Start, Continue and Next sound like a jade chime, the answers like a wood tap, and every other button like paper being cut. The music starts at the first press. Mute and the Sound switch cover everything, and it pauses while the player is in another tab or app. Decided on 1 January 2027 | tan's choice, after listening to samples. The song tan first wanted, from a TV clip, has no known title or permission, so an original piece takes its place. Everything is made in code, so there are no sound files and the security rule stays as it is | tan chose the track, the sounds, and one track for everyone; starting and pausing are proposed |
+| D43 | Eras open by questions, not by the tree. Completing 40% of an era's own questions opens the next era (F08). A question is completed once it is answered right. It then waits until every question of the open eras and every special card is completed, and only then a new round starts. A wrong one comes back at random until it is right. The Eras screen shows an era's progress bar only from 40%, and the bar moves only at 40, 70, 95 and 100%. Tree height still brings fruits and story pieces, and guardians still come from right answers. This replaces the height and guardian needs of eras, in Demo and Classic. Decided on 1 January 2027 | tan's choice. Players see every question, and learn the ones they missed | tan chose the rules. Proposed: special cards do not count towards an era, a finished era hands over to an open one with questions left, and eras that were already open stay open |
 
 ## 3. Problem and target users
 
@@ -101,8 +102,9 @@ All three types count equally towards progress. About one question in four is a 
 |---|---|---|
 | Tree growth | 1 m per correct answer | 1 m per 3 correct answers |
 | Story puzzle piece | every 5 m | every 10 m |
-| Era 2 opens at | 10 m and 3 animals | 50 m and 9 animals |
-| Era 3 opens at | 20 m and 5 animals | 100 m and 9 animals |
+| Era 2 opens at | 40% of Era 1's questions completed: 8 of 20 | The same |
+| Era 3 opens at | 40% of Era 2's questions completed: 9 of 21 | The same |
+| An era's progress bar moves at | 40, 70, 95 and 100% | The same |
 | Tree fruits grow at (F19) | Every 10 m up to 50 m, then every 20 m up to 100 m, then every 30 m, and 10 m more for each further 50 m: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210, 260 m… | The same (proposed) |
 | Guardian looks (F19) | Lotus pink at 3 fruits, Peacock blue at 4, Cinnabar at 5, Imperial purple at 6, Porcelain at 7 | The same (proposed) |
 
@@ -112,7 +114,15 @@ All three types count equally towards progress. About one question in four is a 
 - After a mistake, that animal needs 10 correct answers in total instead. Correct answers from before the mistake still count, and more mistakes do not raise the target.
 - Each unlock resets the target to five. Progress stops once all 12 animals are owned.
 
-A wrong answer never shrinks the tree. An era opens only when both its height and its animal requirement are met.
+A wrong answer never shrinks the tree.
+
+**Questions and eras (D43), in both modes:**
+
+- A question is completed once it is answered right. It does not come back until every question of the open eras and every special card is completed. Then a new round starts.
+- A question answered wrong comes back at random until it is answered right.
+- Only an era's own questions count towards its progress. Special cards belong to no era.
+- When an era has no questions left, play moves to an open era that still has some. A player can also choose a finished era on the Eras screen and play it again.
+- Tree height and guardians play no part in opening an era.
 
 ## 5. Feature list
 
@@ -127,12 +137,12 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F05 | Animal collection | P0 | Animals unlock by the rules in section 4 and appear in the collection |
 | F06 | "Same time?" cards | P0 | At least 6 checked cards appear during play |
 | F07 | "Rumour or real?" cards | P0 | At least 4 checked cards, each revealing the truth and its source |
-| F08 | Two eras | P0 | Era 2 opens at 10 m and 3 animals |
+| F08 | Two eras | P0 | Era 2 opens when 40% of Era 1's questions are completed, whatever the tree's height. No question answered right repeats before the rest are done |
 | F09 | Checked question bank | P0 | At least 15 standard questions per era, each checked against a source |
 | F10 | Save and reset | P0 | Progress is saved in the database, survives a refresh and can be cleared |
 | F11 | Works on phone and laptop | P0 | Playable on both from a public link, without logging in |
 | F12 | Question collector | P1 | A script gathers draft questions and facts from the free sources in section 7 |
-| F13 | Third era | P1 | Era 3 opens at 20 m and 5 animals, with 15 checked questions |
+| F13 | Third era | P1 | Era 3 opens when 40% of Era 2's questions are completed, with 15 checked questions |
 | F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture, a short text and its source |
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button that is remembered. No movement for players who ask for reduced motion |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
@@ -165,10 +175,10 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 ## 6. Screens
 
 1. **Welcome:** title, slogan and Start button in the middle, in front of a dark World Tree, then the first animal reveal.
-2. **Game:** the tree and its height, the question, animal progress, and what the next era needs.
+2. **Game:** the tree and its height, the question, animal progress, and what opens the next era.
 3. **Answer:** right or wrong, the explanation, the source link and a Next button. This appears on the Game screen.
 4. **Collection:** 12 animal slots, each with a story on the back of its card once owned (F18), where the player can also put it on display (F22), plus Share my tree (F20) and the story puzzle (F14).
-5. **Eras:** each era shown as locked or open, with its requirements.
+5. **Eras:** each era shown as locked or open. An open one has its progress bar from 40% on, and a locked one says what opens it.
 
 **Look:** dark background with glowing gold lines, and animals shown as mythic guardians in 剪纸 (Chinese paper-cut) style. [`design/`](../design/README.md) holds the approved wireframes, drawings and colours (D24).
 
@@ -176,7 +186,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### What is stored
 
-- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, whether sound is on, the chosen guardian look and the two guardians on display.
+- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions completed. The browser remembers the ID, whether sound is on, the chosen guardian look and the two guardians on display.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
 - **Share my tree** (F20) and **Share with friends** (F18, F20) make a picture on the player's device, with only the tree, its height, the guardians and the game's name. The game uploads it nowhere. The player decides who gets it.

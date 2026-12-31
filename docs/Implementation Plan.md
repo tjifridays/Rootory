@@ -116,7 +116,7 @@ The rules already run in the backend. This phase draws what it sends.
 
 ### Tasks
 
-- [x] **Claude:** build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what the next era needs (F02, F08).
+- [x] **Claude:** build S2 fully: the question, its answer buttons, keys 1–4, the tree and its height, guardian progress such as "3 of 5", and what opens the next era (F02, F08).
 - [x] **Claude:** show the "Same time?" and "Rumour or real?" cards with their label and two buttons (F06, F07).
 - [x] **Claude:** build S3 Answer: "Correct" or "Not quite", the right answer, the explanation, the source link and **Next** (F03).
 - [x] **Claude:** send each answer to the backend, ignore a second press, and offer **Try again** if the connection fails.
@@ -135,8 +135,9 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] Answer one question using only the keys 1–4.
 - [X] Start fresh and play 8 questions. The 4th and 8th are special cards, with Yes/No or Rumour/Real buttons.
 - [X] Start fresh. Get 5 right in a row. A new guardian is announced, and the Collection shows "2 of 12 guardians".
-- [X] Start fresh. Get 3 right, then 1 wrong. Progress shows **3 of 10**, not 0. Get 7 more right, and a guardian unlocks. You are at 10 m with only 2 guardians, so Era 2 stays closed, and the screen says what is missing.
-- [X] Get 5 more right in a row. Era 2 opens.
+- [X] Start fresh. Get 3 right, then 1 wrong. Progress shows **3 of 10**, not 0. Get 7 more right, and a guardian unlocks. You are at 10 m with only 2 guardians, so Era 2 stays closed, and the screen says what is missing. *(Old rule. D43 replaced it: see the next line.)*
+- [X] Get 5 more right in a row. Era 2 opens. *(Old rule, as above.)*
+- [ ] After D43 is online: start fresh and answer a question wrong. It comes back later, and the ones you got right do not. Get 10 right in a row in a new game: Era 2 opens, and **Eras** shows Era 1 at 40%.
 - [X] Start fresh and get 10 right in a row. "Classical Empires" is announced. Press **Enter Classical Empires**. The next standard question is about that era, such as Greece, Rome, Persia, Maurya India, or Qin and Han China.
 - [X] Refresh halfway through. Your height, guardians and progress are unchanged.
 - [X] **No hardcoding:** ask Claude for the steps to change one guardian's name for a moment. The game shows the new name after a refresh, without a push. Then change it back.
@@ -156,6 +157,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [x] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
 - [x] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
+- [x] **Claude:** open eras by questions completed, with a progress bar on S5 at 40, 70, 95 and 100%, and repeat no question before all are done (D43). It is online only after you run `supabase/changes/002_era_progress.sql`, `supabase/seed.sql` and `supabase/tests.sql`.
 
 ### 4A tests
 
@@ -170,7 +172,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 **Leave these for now and go to Phase 5.** The story puzzle (F14) is now in Phase 6, under "only if there is time". Come back only if Phases 5 and 6 are approved and it is before 9:00 AM. Add one at a time, in this order, and push each one separately so that it is easy to undo. Each one adds rows to `supabase/seed.sql`, which you then run.
 
-- [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
+- [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: Era 3 opens when 40% of Era 2's questions are completed.*
 - [x] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
 - [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Lotus pink can be chosen at 30 m.*
 
