@@ -15,7 +15,7 @@ const LOOKS = [{ id: 'plain', name: 'Plain', fruits_needed: 0 }, { id: 'porcelai
 // Stands in for the browser's canvas, share menu and downloads, and keeps what they were given.
 // `share` is what navigator.share does. Leave it out for a browser that cannot share files.
 // `copy` is what the clipboard does. Leave it out for a browser that cannot copy pictures.
-async function open(t, { isTouch = false, vendor = 'Google Inc.', share, copy, missing = () => false, replies = {}, save } = {}) {
+async function open(t, { isTouch = false, userAgent = 'Android', referrer = '', menuTime = 3000, share, copy, missing = () => false, replies = {}, save } = {}) {
   const page = openFakePage();
   const seen = { texts: [], drawings: [], shared: [], saved: [], steps: [], isBroken: false };
   const pen = new Proxy({}, {
@@ -45,8 +45,8 @@ async function open(t, { isTouch = false, vendor = 'Google Inc.', share, copy, m
     matchMedia: (query) => ({ matches: query.includes('coarse') ? isTouch : true, addEventListener() {} }),
     ClipboardItem: class { constructor(kinds) { this.kinds = kinds; } },
     navigator: {
-      vendor,
-      ...(share && { canShare: () => true, share: async (data) => { seen.shared.push(data); seen.steps.push('share'); return share(); } }),
+      userAgent,
+      ...(share && { canShare: () => true, share: async (data) => { seen.shared.push(data); seen.steps.push('share'); clock += menuTime; return share(); } }),
       ...(copy && { clipboard: { write: async ([item]) => { seen.steps.push(`copy ${Object.keys(item.kinds)}`); return copy(); } } }),
     },
   };
@@ -55,6 +55,9 @@ async function open(t, { isTouch = false, vendor = 'Google Inc.', share, copy, m
     Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     t.after(() => (old ? Object.defineProperty(globalThis, name, old) : delete globalThis[name]));
   }
+  document.referrer = referrer;
+  let clock = Date.now();
+  t.mock.method(Date, 'now', () => clock); // `menuTime` is how long the share menu is open.
   t.mock.method(URL, 'createObjectURL', () => 'blob:test');
   t.mock.method(URL, 'revokeObjectURL', () => {});
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -92,26 +95,29 @@ test('on a phone the button opens the share menu with only the picture', async (
   assert.equal(file.type, 'image/png');
 });
 
-test('a phone copies and saves the picture before the share menu opens', async (t) => {
+test('a phone copies the picture before the share menu opens', async (t) => {
   let isAllowed = true;
   const { page, seen, has } = await open(t, { isTouch: true, share: () => {}, copy: () => { if (!isAllowed) throw new Error('no'); } });
   page.press('Collection');
   await page.press(SHARE);
-  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
-  has('Your picture is copied and in your downloads. If it did not arrive, add it to the chat as a photo.');
+  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
+  has('Your picture is copied. Paste it into a chat. If it did not arrive, press and hold it here');
   isAllowed = false;
-  seen.steps.length = 0;
   await page.press(SHARE);
-  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
-  has('Your picture is in your downloads. If it did not arrive');
+  has('This is your picture. If it did not arrive, press and hold it here');
 });
 
-test('an iPhone copies the picture but does not ask about a download over the share menu', async (t) => {
-  const { page, seen, has } = await open(t, { isTouch: true, vendor: 'Apple Computer, Inc.', share: () => {}, copy: () => {} });
-  page.press('Collection');
-  await page.press(SHARE);
-  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
-  has('Your picture is copied. If it did not arrive, press Save picture');
+test('inside another app the share menu stays closed, because it would drop the picture', async (t) => {
+  for (const app of [{ referrer: 'android-app://com.example.chat/' }, { userAgent: 'Mozilla/5.0 (Linux; Android 15; Phone; wv) Chrome/140' }]) {
+    const { page, seen, has } = await open(t, { ...app, isTouch: true, share: () => {}, copy: () => {} });
+    page.press('Collection');
+    await page.press(SHARE);
+    assert.deepEqual(seen.steps, ['copy image/png']);
+    assert.equal(shownPictures(page), 1);
+    has('Your picture is copied. Paste it into a chat. Or press and hold it here to share or save it.');
+    t.mock.restoreAll();
+    t.mock.timers.reset();
+  }
 });
 
 test('a clipboard that never answers does not hold up the share menu', async (t) => {
@@ -122,7 +128,7 @@ test('a clipboard that never answers does not hold up the share menu', async (t)
   assert.deepEqual(seen.steps, ['copy image/png']);
   t.mock.timers.tick(1000);
   await pressed;
-  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
+  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
 });
 
 test('a computer copies the picture as well as saving it', async (t) => {
@@ -133,22 +139,22 @@ test('a computer copies the picture as well as saving it', async (t) => {
   has('Your picture is copied and in your downloads.');
 });
 
-const shownPictures = (page) => page.screen.all('canvas').filter((node) => node.className === 'shared-picture').length;
+const shownPictures = (page) => page.screen.all('img').filter((node) => node.className === 'shared-picture').length;
 
 test('after the share menu the picture is on the page, also if the menu was closed or failed', async (t) => {
   const errors = [undefined, Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
-  const { page, seen, has } = await open(t, { isTouch: true, vendor: 'Apple Computer, Inc.', copy: () => {}, share: () => { const error = errors.shift(); if (error) throw error; } });
+  const { page, seen, has } = await open(t, { isTouch: true, copy: () => {}, share: () => { const error = errors.shift(); if (error) throw error; } });
   page.press('Collection');
   assert.equal(shownPictures(page), 0);
-  for (const text of ['If it did not arrive', 'If it did not arrive', 'Your picture is copied. Press Save picture']) {
+  for (const text of ['If it did not arrive', 'If it did not arrive', 'Or press and hold it here']) {
     await page.press(SHARE);
     assert.equal(shownPictures(page), 1);
     has(text);
   }
-  assert.deepEqual(seen.saved, []); // Only its own button saves on an iPhone.
+  assert.deepEqual(seen.saved, []); // Only its own button saves on a phone.
   page.press('Save picture');
   assert.deepEqual(seen.saved, ['rootory.png']);
-  has('take a screenshot of it here');
+  has('press and hold it here, or take a screenshot');
   assert.equal(shownPictures(page), 1);
 });
 
@@ -235,4 +241,15 @@ test('if the picture cannot be made, the game says so, and the next press tries 
   assert.deepEqual(seen.saved, ['rootory.png']);
   page.press('Back');
   has('Which of these is made up?');
+});
+
+// The last test, because the page remembers a broken menu until it is loaded again.
+test('a share menu that is done at once dropped the picture, and is not opened again', async (t) => {
+  const { page, seen, has } = await open(t, { isTouch: true, menuTime: 20, share: () => {}, copy: () => {} });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
+  has('Or press and hold it here to share or save it.');
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'share', 'copy image/png']);
 });

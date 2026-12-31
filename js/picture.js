@@ -63,9 +63,9 @@ function easel() {
     pen.stroke();
   }
 
-  // The file to share, and the same picture to show on the page.
+  // The file to share. The page shows the same one.
   const png = () => new Promise((done, fail) => {
-    canvas.toBlob((blob) => (blob ? done({ blob, canvas }) : fail(new Error('No picture'))), 'image/png');
+    canvas.toBlob((blob) => (blob ? done({ blob }) : fail(new Error('No picture'))), 'image/png');
   });
 
   return { png, pen, colour, write, place, guardian, box };
@@ -180,31 +180,38 @@ async function copyPicture(blob) {
   }
 }
 
-// Keeps the picture first, copied and saved, then opens the share menu of a phone or tablet. A computer has no menu.
-// An iPhone or iPad only copies it: it would ask about the download on top of the share menu, which can save it too.
-// Gives `way`: 'shared' after the menu, 'saved' on a computer, or 'shown' on a phone that cannot share the file. Some apps
-// have a browser of their own that cannot. Saving there could replace the game with the picture, so that takes its own
-// press. `isCopied` and `isSaved` say where the picture is.
+// A person needs longer than this to choose an app. A menu that is done sooner did not take the picture.
+const QUICKEST_CHOICE = 500;
+let isMenuBroken = false; // Until the page is loaded again.
+
+// Some apps open links in a browser of their own, whose share menu drops the picture and sends an empty message.
+const isInsideAnApp = () => {
+  const { navigator, document } = globalThis;
+  return /; wv\)/.test(navigator?.userAgent ?? '') || Boolean(document?.referrer?.startsWith?.('android-app:'));
+};
+
+// Copies the picture first, then opens the share menu of a phone or tablet. A computer has no menu and saves it.
+// Gives `way`: 'saved' on a computer, 'shared' after the menu, or 'shown' on a phone whose menu cannot take the picture.
+// `isCopied` says if the picture is on the clipboard.
 export async function sharePicture({ blob }) {
   const { navigator, matchMedia } = globalThis;
   const isCopied = await copyPicture(blob);
   if (!matchMedia?.('(pointer: coarse)').matches) {
     savePicture({ blob });
-    return { way: 'saved', isCopied, isSaved: true };
+    return { way: 'saved', isCopied };
   }
   const file = new File([blob], `${NAME}.png`, { type: 'image/png' });
-  if (!navigator?.canShare?.({ files: [file] })) return { way: 'shown', isCopied, isSaved: false };
-  const isSaved = !navigator.vendor?.startsWith('Apple');
-  if (isSaved) savePicture({ blob });
+  if (isMenuBroken || isInsideAnApp() || !navigator?.canShare?.({ files: [file] })) return { way: 'shown', isCopied };
+  const opened = Date.now();
   try {
     await navigator.share({ files: [file] });
   } catch (error) {
-    if (error.name !== 'AbortError') { // The player closed the menu.
-      console.error(error);
-      return { way: 'shown', isCopied, isSaved };
-    }
+    if (error.name === 'AbortError') return { way: 'shared', isCopied }; // The player closed the menu.
+    console.error(error);
+    return { way: 'shown', isCopied };
   }
-  return { way: 'shared', isCopied, isSaved };
+  isMenuBroken = Date.now() - opened < QUICKEST_CHOICE;
+  return { way: isMenuBroken ? 'shown' : 'shared', isCopied };
 }
 
 export function savePicture({ blob }) {

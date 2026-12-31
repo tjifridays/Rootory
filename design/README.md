@@ -355,7 +355,7 @@ The other pictures below still show the colours, the labels and the states.
 - [The collection](share/collection.png): the tree with its fruits and height, and all 12 guardians in the chosen look. Locked ones are outlines.
 - [A new fruit](share/fruit.png): the whole tree, with the new fruit large beside it.
 - [A new guardian](share/guardian.png): the guardian on the globe.
-- After the press, the picture also shows in the box below the button, small enough for one screenshot. On a phone, **Save picture** is below it. The words above it say if the picture is copied or saved (D46).
+- After the press, the picture also shows in the box below the button, small enough for one screenshot. On a phone, **Save picture** is below it. The words above it say that the picture is copied, and that it can be pressed and held (D46).
 - Each has the game's name and slogan at the bottom, and no address.
 - On S8, the new fruit has the same outline **Share with friends** button as a new guardian.
 
