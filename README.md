@@ -31,7 +31,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - A wrong answer never shrinks the tree. That question comes back later, until you get it right. A question you got right does not repeat until you have completed them all.
 - **Collection** shows your guardians, their looks and the story puzzle. Tap a guardian and press **Left** or **Right** to put it beside your tree. A new guardian always takes the right place. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era. It shows how much of each open era you have completed. A short note also tells you when you reach 40, 70, 95 and 100%.
-- **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
+- **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them and copies them, ready to paste into a chat, and you choose who gets them. Nothing is uploaded by the game.
 - Music starts at your first press, every button has a sound, and a short tune plays when something unlocks. Press the loudspeaker to mute it all. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 
