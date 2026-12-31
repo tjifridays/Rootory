@@ -173,7 +173,7 @@ Buttons without a label here (P1, P2) are P0.
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
 | Rootory (the game's name, top left) | Opens the start page. Progress stays, and **Continue** returns to the same question or answer, with any unlock still to come. Cannot be pressed while an answer is being checked | S1 |
 | Menu (gear, on a phone) | Opens a short list under the gear: Collection, Eras and Settings. It takes the place of the three buttons above. The gear, a tap outside, **Escape** or the browser's Back button closes it. Cannot be pressed while an answer is being checked | Stays on S2, or S4, S5 or S6 |
-| Mute / Unmute (loudspeaker, left of the gear) | Turns sound on or off and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
+| Mute / Unmute (loudspeaker, left of the gear) | Turns all sound on or off, with the music (F22), and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
 
 ### S3 Answer
 
@@ -245,6 +245,8 @@ While the backend saves the switch, the button says "Working…". Switching eras
 | Share with friends (F18, F20) | Guardian or fruit, above Continue | Shares a PNG picture of the new guardian, or of the tree with its new fruit. Then it works like Share my tree on S4 | Stays on S8 |
 | Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
 | Enter [era name] | New era | Makes it the current era. The button says **Continue** instead if the player has just chosen another era on S5 | S2 with a question from the current era |
+
+**Sounds (F15, F22).** The background music starts at the player's first press and repeats. Start, Continue, Next, Try again and Enter an era sound like a jade chime, the answers and their keys like a wood tap, and every other button like paper being cut. Mute, or Sound off in Settings, silences all of it. The music pauses while the player is in another tab or app.
 
 Each unlock plays four short notes, unless sound is off, and its picture grows into place in just over half a second. **Continue** works from the start. There is no movement on a device that asks for reduced motion.
 

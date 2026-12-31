@@ -24,6 +24,15 @@ function button(text, onPress) {
   return node;
 }
 
+// app.js plays the sound of a button's kind. A button without a kind has the ordinary sound.
+function withSound(node, kind) {
+  node.setAttribute('data-sound', kind);
+  return node;
+}
+
+// A button that carries the player on: Start, Continue, Next and Try again.
+const mainButton = (text, onPress) => withSound(button(text, onPress), 'main');
+
 function errorMessage(text) {
   const node = element('p', 'error', text);
   node.setAttribute('role', 'alert');
@@ -215,11 +224,11 @@ export function drawWelcome({ step, game, error, look }, actions) {
     },
     unreachable: () => {
       nodes.unshift(errorMessage(UNREACHABLE_TEXT));
-      base.append(button('Try again', actions.load));
+      base.append(mainButton('Try again', actions.load));
     },
     new: () => {
       if (error) nodes.unshift(errorMessage(error));
-      newPlayer(button('Start', actions.start));
+      newPlayer(mainButton('Start', actions.start));
     },
     starting: () => newPlayer(button('Starting…')),
     intro: () => {
@@ -230,7 +239,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
       const dark = element('div', 'dark');
       dark.setAttribute('aria-hidden', 'true');
       nodes.unshift(dark, lines);
-      base.append(button('Skip to your guardian', actions.reveal));
+      base.append(mainButton('Skip to your guardian', actions.reveal));
     },
     revealed: () => {
       const animal = firstGuardian(game);
@@ -238,12 +247,12 @@ export function drawWelcome({ step, game, error, look }, actions) {
       reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
       scene.append(wideTree(game.save, wornColour(game, look))); // On a phone. A laptop shows the globe with the guardian in it.
-      base.append(button('Answer your first question', actions.play));
+      base.append(mainButton('Answer your first question', actions.play));
     },
     returning: () => {
       nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
       scene.append(darkTree(), newest(game, '', wornColour(game, look)));
-      base.append(button('Continue', actions.play));
+      base.append(mainButton('Continue', actions.play));
     },
   };
   draw[step]();
@@ -319,7 +328,7 @@ export function drawGame({ game, turn, isSoundOn, look, isPhone }, actions) {
   const eras = button('Eras', !isChecking && actions.openEras);
   const buttons = { collection, eras, settings };
   if (turn.step === 'failed') {
-    buttons.retry = button('Try again', actions.retry);
+    buttons.retry = mainButton('Try again', actions.retry);
     const sorry = element('div', 'sorry');
     sorry.append(errorMessage(SEND_ERROR_TEXT), buttons.retry);
     answers.append(sorry);
@@ -398,7 +407,7 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
     : [regions('Asia', era.regions_asia), regions('The West', era.regions_west)];
   // A player who has just switched to another era is not entering this one.
   const isEntering = era && era.number === game.save.current_era;
-  const go = button(isEntering ? `Enter ${name}` : 'Continue', onContinue);
+  const go = mainButton(isEntering ? `Enter ${name}` : 'Continue', onContinue);
   const share = animal && shareButton('Share with friends', 'Makes a picture of your new guardian.',
     () => draw({ animal }), hand);
   box.append(
@@ -424,7 +433,7 @@ function drawFruitUnlock(number, game, colour, onContinue, draw, hand) {
   const heading = element('h2', '', title);
   heading.tabIndex = -1;
   const look = lookFromFruit(game, number);
-  const go = button('Continue', onContinue);
+  const go = mainButton('Continue', onContinue);
   const share = shareButton('Share with friends', 'Makes a picture of your tree.', () => draw({ fruit: number }), hand);
   box.append(
     scene,
@@ -444,7 +453,7 @@ function drawStoryUnlock(piece, onContinue) {
   drawing.addEventListener('error', () => { drawing.hidden = true; }); // The title is below it anyway.
   const heading = element('h2', '', piece.title);
   heading.tabIndex = -1;
-  const go = button('Continue', onContinue);
+  const go = mainButton('Continue', onContinue);
   box.append(drawing, element('p', 'kind', 'New story piece'), heading, element('p', '', piece.body), go);
   return { popup, heading, buttons: [go] };
 }
@@ -719,7 +728,7 @@ function options({ question, order, step, choice, result }, choose) {
       pressed.className = 'checking';
       return pressed;
     }
-    const node = button(question.options[position], step === 'asking' && (() => choose(position)));
+    const node = withSound(button(question.options[position], step === 'asking' && (() => choose(position))), 'answer');
     const right = result && position === result.answer;
     if (right) node.className = 'right';
     if (chosen) node.className = `${node.className} chosen`.trim();
@@ -761,7 +770,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
   panel.append(
     guardianProgress(game),
     ...changeTexts(before.save, game.save).map((text) => element('p', 'progress', text)),
-    button('Next', onNext),
+    mainButton('Next', onNext),
   );
   return { panel, heading };
 }

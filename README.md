@@ -32,7 +32,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - **Collection** shows your guardians, their looks and the story puzzle. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era.
 - **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
-- A short sound plays when something unlocks. Press the loudspeaker to mute it. **Settings** has the same switch.
+- Music starts at your first press, every button has a sound, and a short tune plays when something unlocks. Press the loudspeaker to mute it all. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 
 ## How it is built
@@ -80,7 +80,7 @@ The game asks for no name, email, age or location, and has no ads or tracking.
 - **Guardian stories:** these are legends, not history. The wording is original, and the idea comes from [this video](https://www.youtube.com/shorts/PlSwiTqIk7E) (in Chinese), which is also the only source for six of them. The others come from [Hong Kong 01](https://www.hk01.com/article/426559), [China Daily](https://www.chinadaily.com.cn/a/202301/22/WS63cc9316a31057c47ebab062_5.html), [Your Chinese Astrology](https://www.yourchineseastrology.com/zodiac/story/monkey.htm) and the Wikipedia pages on the [Chinese zodiac](https://en.wikipedia.org/wiki/Chinese_zodiac) and [Miao folk religion](https://en.wikipedia.org/wiki/Miao_folk_religion).
 - **Library:** [supabase-js](https://github.com/supabase/supabase-js), version 2.121.0, unchanged, under the [MIT licence](vendor/SUPABASE-LICENSE.txt).
 - **Art:** Claude drew the screens, the tree, the landmarks, the story picture and ten guardians, in the style of 剪纸 (Chinese paper-cut). tan made the Dragon and the Dog with ChatGPT by OpenAI, based on Claude's first drawings, and Claude traced them to match. The Jade, Cinnabar and Porcelain looks are the same drawings in other colours.
-- **Sound:** Claude wrote the short unlock tune in code. There are no sound files.
+- **Sound:** the background music, "Silk Road by Moonlight", is an original piece. Claude wrote it in code, with the button sounds and the short unlock tune, and tan chose them. There are no recordings or sound files.
 - **AI tools:** Claude by Anthropic wrote the documents, the code and the questions, and drew the art above. ChatGPT by OpenAI made the two pictures above.
 - **Accuracy:** Claude compared each question, story piece and guardian story with its source. No person has checked them all.
 - **Licence:** Rootory's own code, questions, story and art have no licence yet, so you may read them but not reuse them.
