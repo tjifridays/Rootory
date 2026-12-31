@@ -1,13 +1,13 @@
 # 4B1. Optional: story puzzle, "The Silk Road"
 
-*Phase 4B · F14 (P1) · optional · only after Phases 5 and 6*
+*Phase 6 · F14 (P1) · optional · after 6A, 6B and 6D · only if there is enough time*
 
 Do only this prompt, for the browser game Rootory in this folder.
 
 ## Read first
 
 1. `CLAUDE.md`, all of it. Its rules apply to every step below.
-2. `docs/Implementation Plan.md`: "4B. Optional extras (P1)"
+2. `docs/Implementation Plan.md`: "Phase 6: Polish" ("Tasks: only if there is time" and the F14 test)
 3. `docs/PRD.md`: "Rules"; "5. Feature list" (row F14)
 4. `docs/App Flow.md`: "J8. Finish the story and open Era 3 (P1)"; "S4 Collection"; "S8 Unlock"; "Empty states"
 5. `docs/Backend Schema.md`: "3. Tables" (`story_pieces`); "6. Changing things"
@@ -18,7 +18,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 2. Write four pieces that together tell the story of the Silk Road. Each has a title, a text of one or two sentences, a source link and the date you checked it. Open each source and confirm the text before you keep it.
 3. Add them as rows of `story_pieces` in `supabase/seed.sql`, with the same "on conflict do update" as the other tables. The backend already unlocks and announces them.
 4. Draw one original picture in SVG, made of four parts. A piece without a part still shows its text.
-5. Show the pieces on S4 below the guardians, with "First piece at 5 m" when there are none, using `mode.metres_per_piece`. Pressing an unlocked piece shows its text and source.
+5. Show the pieces on S4 below the guardians, and below **Share my tree** if it is built, with "First piece at 5 m" when there are none, using `mode.metres_per_piece`. Pressing an unlocked piece shows its text and source.
 6. On S8, announce a piece in the order the backend sends it.
 7. Add the story's sources to the README.
 
@@ -44,4 +44,4 @@ Do only this prompt, for the browser game Rootory in this folder.
 
    Leave tan's tasks, tan's tests and every "You check: approved" line alone.
 4. **Give tan the push commands.** Run `git status --short` and name every changed file from this phase, including the ones that earlier prompts changed. Do not run `git add`, `git commit` or `git push` yourself. If a file in `supabase/` changed, tell tan to run it in the SQL Editor first, then `supabase/tests.sql`.
-5. **STOP.** tan runs `supabase/seed.sql` and `supabase/tests.sql`, pushes this alone and tests it. Next is `prompts/4B2_third_era.md` or `prompts/7A_final_check.md`. Wait for tan.
+5. **STOP.** tan runs `supabase/seed.sql` and `supabase/tests.sql`, pushes this alone and tests it. Next is `prompts/7A_final_check.md`, or another optional prompt before 9:00 AM. Wait for tan.

@@ -144,3 +144,37 @@ test('index.html says that the game did not load, hidden until the animation run
   assert.match(html, /<div id="screen">[\s\S]*class="not-loaded"[\s\S]*<a class="button" href="\.\/">Try again<\/a>/);
   assert.match(read('style.css'), /\.not-loaded \{\s*visibility: hidden;\s*animation: appear 0s 12s forwards;/);
 });
+
+test('text from the database that looks like HTML stays text on every screen', async () => {
+  const attack = '<img src=x onerror=alert(1)>';
+  const infect = (game) => {
+    game.animals.forEach((animal) => { animal.name = attack; animal.emoji = attack; });
+    game.eras.forEach((era) => Object.assign(era, { name: attack, regions_asia: attack, regions_west: attack }));
+    Object.assign(game.save.question, { label: attack, prompt: attack, options: [attack, 'B', 'C', 'D'] });
+    return game;
+  };
+  const reply = infect(answered({ explanation: attack, credit: attack, source_url: 'javascript:alert(1)',
+    choice: 0, answer: 0, unlocks: [{ type: 'animal', id: 'fakeling' }, { type: 'era', number: 2 }] }));
+  const { page, has } = await openTab(fakeBackend({ load: [infect(makeGame())], answer: [reply] }));
+  const check = () => {
+    has(attack);
+    assert.deepEqual(page.screen.all('script'), []);
+    assert.deepEqual(page.screen.all('a'), []);
+    // The only pictures are the game's own drawings.
+    page.screen.all('img').forEach(({ src }) => assert.match(src, /^\.\/design\//));
+  };
+  check();
+  page.press('Continue');
+  check();
+  for (const screen of ['Collection', 'Eras']) {
+    page.press(screen);
+    check();
+    page.press('Back');
+  }
+  await page.press(attack);
+  check();
+  page.press('Next');
+  check();
+  page.press('Continue');
+  check();
+});

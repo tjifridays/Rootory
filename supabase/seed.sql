@@ -216,9 +216,9 @@ insert into public.questions (id, type, era, region, prompt, options, answer, ex
   'https://en.wikipedia.org/wiki/Ostracism', null, null, '2026-12-31'),
 ('era2-014', 'standard', 2, 'west',
   'How did the mathematician Archimedes die?',
-  array['He fell from a lighthouse', 'A Roman soldier killed him, against orders', 'He was struck by lightning', 'He drowned in his bath'], 1,
+  array['He fell from a lighthouse', 'A Roman soldier killed him, against orders', 'He was struck by lightning', 'He died of a fever'], 1,
   'He was killed when the Romans took Syracuse, although their commander Marcellus had ordered that he should not be harmed. Marcellus was reportedly angry about it.',
-  'https://en.wikipedia.org/wiki/Archimedes', null, null, '2026-12-31'),
+  'https://en.wikipedia.org/wiki/Archimedes', null, null, '2027-01-01'),
 ('era2-015', 'standard', 2, 'west',
   'Which animals did Hannibal famously take across the Alps to invade Italy?',
   array['War elephants', 'Lions', 'Camels', 'Bears'], 0,
@@ -332,8 +332,8 @@ insert into public.questions (id, type, era, region, prompt, options, answer, ex
 ('rumour-007', 'rumour', null, 'both',
   'A war between Britain and Zanzibar lasted less than an hour.',
   array['Rumour', 'Real'], 1,
-  'It was fought on 27 August 1896 and lasted between 38 and 45 minutes. It is considered the shortest war in recorded history.',
-  'https://en.wikipedia.org/wiki/Anglo-Zanzibar_War', null, null, '2026-12-31')
+  'It was fought on 27 August 1896 and lasted between 38 and 45 minutes. It is considered the shortest war in recorded history, but about 500 Zanzibaris were killed or wounded.',
+  'https://en.wikipedia.org/wiki/Anglo-Zanzibar_War', null, null, '2027-01-01')
 on conflict (id) do update set type = excluded.type, era = excluded.era,
   region = excluded.region, prompt = excluded.prompt, options = excluded.options,
   answer = excluded.answer, explanation = excluded.explanation,

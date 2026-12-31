@@ -54,14 +54,14 @@ The database and its rules are already online, so there is no prompt for them.
 
 ### Optional: only before 9:00 AM, with a working version online
 
-`6B` can follow `6A`. Then `6D` comes first, because it fits the hackathon's "Communication" tag, and `6C` after it. The `4B` prompts also need Phases 5 and 6 approved, and their order comes from the plan. Do one at a time, and push and test each before the next.
+`6B` can follow `6A`. Then `6D` comes first, because it fits the hackathon's "Communication" tag, then `4B1`, because judges can see the first piece after 5 right answers, and `6C` after it. The `4B` prompts, including `4B1`, also need Phases 5 and 6 approved, and the order of the other three comes from the plan. Do one at a time, and push and test each before the next.
 
 | Prompt | What you get |
 |---|---|
 | [6B_visual_polish.md](6B_visual_polish.md) | Every screen matches the approved design in `design/` |
-| [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
 | [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20) |
 | [4B1_story_puzzle.md](4B1_story_puzzle.md) | The Silk Road picture (F14) |
+| [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
 | [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
 | [4B3_question_collector.md](4B3_question_collector.md) | A script that gathers draft questions (F12) |
 | [4B4_tree_fruits.md](4B4_tree_fruits.md) | A gold fruit on the tree at 50 m and at 100 m (F19) |

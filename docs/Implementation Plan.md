@@ -168,9 +168,8 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### 4B. Optional extras (P1)
 
-**Leave these for now and go to Phase 5.** Come back only if Phases 5 and 6 are approved and it is before 9:00 AM. Add one at a time, in this order, and push each one separately so that it is easy to undo. Each one adds rows to `supabase/seed.sql`, which you then run.
+**Leave these for now and go to Phase 5.** The story puzzle (F14) is now in Phase 6, under "only if there is time". Come back only if Phases 5 and 6 are approved and it is before 9:00 AM. Add one at a time, in this order, and push each one separately so that it is easy to undo. Each one adds rows to `supabase/seed.sql`, which you then run.
 
-- [ ] **Claude:** story puzzle, "The Silk Road" (F14). *Test: with 5 right answers, piece 1 appears. At 20 m the picture is complete.*
 - [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
 - [ ] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
 - [ ] **Claude:** tree fruits (F19). Do this only after everything above it, because it takes 50 right answers to see one. *Test: `supabase/tests.sql` shows a fruit unlocking at 50 m and at 100 m.*
@@ -189,22 +188,22 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** when the browser cannot remember the player, show the App Flow message and let them play.
 - [x] **Claude:** when two tabs are open, show the newest game without counting anything twice.
 - [x] **Claude:** show "The game did not load" with a working **Try again** link if the website's files fail to load.
-- [ ] **Claude:** confirm that text from the database cannot run as code, that source links are `https` only, and that the security rule allows only this game and its database.
-- [ ] **Claude:** check that no game content is hardcoded, and that the live database gives players only the five functions.
-- [ ] **Claude:** search the whole repository for passwords, secret keys and personal email addresses. It is public, so there must be none.
-- [ ] **Claude:** reread all 57 questions for jokes or wording that disrespect a religion, a culture or victims of history.
+- [x] **Claude:** confirm that text from the database cannot run as code, that source links are `https` only, and that the security rule allows only this game and its database.
+- [x] **Claude:** check that no game content is hardcoded, and that the live database gives players only the five functions.
+- [x] **Claude:** search the whole repository for passwords, secret keys and personal email addresses. It is public, so there must be none.
+- [x] **Claude:** reread all 57 questions for jokes or wording that disrespect a religion, a culture or victims of history.
 - [ ] **Claude:** finish the README: what the game is, how to play, every source and licence, the AI tools used, and the privacy note.
 - [ ] **Claude:** link **Credits and sources** on S6 to the README.
 - [ ] **You (10 minutes, recommended):** open the source links of the 16 special cards and check that each agrees with its card. No person has checked them yet, and judges are likely to notice these cards most.
 
 ### Tests
 
-- [ ] Turn off your Wi-Fi and answer a question. You see a message with **Try again**. Turn Wi-Fi on and press it. The answer counts once.
-- [ ] Open the game in two tabs. Answer 2 questions in the first, then play in the second. The height includes every correct answer from both.
-- [ ] Reset in one tab, then answer in the other. You return to the Welcome screen, with no error.
+- [X] Turn off your Wi-Fi and answer a question. You see a message with **Try again**. Turn Wi-Fi on and press it. The answer counts once.
+- [X] Open the game in two tabs. Answer 2 questions in the first, then play in the second. The height includes every correct answer from both.
+- [X] Reset in one tab, then answer in the other. You return to the Welcome screen, with no error.
 - [ ] Press F12, open the **Network** tab, refresh and play 3 questions. Every address starts with your public link or your Supabase address.
 - [ ] Press **Credits and sources**. The README opens in a new tab and names the sources and AI tools.
-- [ ] Run `supabase/tests.sql` in Supabase once more. It passes.
+- [X] Run `supabase/tests.sql` in Supabase once more. It passes.
 
 - [ ] **You check: approved**
 
@@ -226,6 +225,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [ ] **Claude:** make every screen match the approved design in `design/`: colours, layout, tree and guardian drawings.
 - [ ] **Claude:** add the **Share my tree** button to the Collection (F20, P1). Do this first of the extras, after 6B, because it fits the hackathon's "Communication" tag.
+- [ ] **Claude:** story puzzle, "The Silk Road" (F14). Do this second, after Share my tree. It adds rows to `supabase/seed.sql`, which you then run.
 - [ ] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 
 ### Tests
@@ -235,6 +235,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] Put the mouse away and play from the start until Era 2 opens. You can always see which button is selected.
 - [ ] Open Collection and press the browser's Back button. You return to the game.
 - [ ] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
+- [ ] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
 - [ ] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 
 - [ ] **You check: approved**
@@ -312,7 +313,7 @@ Do not build these before submitting.
 | F02 Standard questions | 3 | F11 Phone and laptop | 6, checked from Phase 1 |
 | F03 Explanations | 3 | F12 Question collector | 4B, optional |
 | F04 Tree growth | 3 | F13 Third era | 4B, optional |
-| F05 Animal collection | 3 | F14 Story puzzle | 4B, optional |
+| F05 Animal collection | 3 | F14 Story puzzle | 6, optional |
 | F06 "Same time?" cards | 3 | F15 Animation and sound | 6, optional |
 | F07 "Rumour or real?" cards | 3 | F16 Second device | After the hackathon |
 | F08 Two eras | 3, Eras screen in 4A | F17 Classic mode | After the hackathon |

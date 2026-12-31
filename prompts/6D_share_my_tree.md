@@ -44,4 +44,4 @@ Do only this prompt, for the browser game Rootory in this folder.
 
    Leave tan's tasks, tan's tests and every "You check: approved" line alone.
 4. **Give tan the push commands.** Run `git status --short` and name every changed file from this phase, including the ones that earlier prompts changed. Do not run `git add`, `git commit` or `git push` yourself. If a file in `supabase/` changed, tell tan to run it in the SQL Editor first, then `supabase/tests.sql`.
-5. **STOP.** tan pushes and does the F20 test. Next is `prompts/7A_final_check.md`, or another optional prompt before 9:00 AM. Wait for tan.
+5. **STOP.** tan pushes and does the F20 test. If there is time before 9:00 AM, next is `prompts/4B1_story_puzzle.md`. Otherwise, next is `prompts/7A_final_check.md`. Wait for tan.

@@ -108,3 +108,10 @@ test('only js/app.js imports backend.js, and no script calls fetch', () => {
   assert.deepEqual(importers.map(([name]) => name), ['app.js']);
   for (const [name, code] of scripts) assert.doesNotMatch(code, /\bfetch\b/, name);
 });
+
+test('no script uses another way to send data, or cookies', () => {
+  assert.ok(scripts.length > 0);
+  for (const [name, code] of scripts) {
+    assert.doesNotMatch(code, /XMLHttpRequest|WebSocket|sendBeacon|document\.cookie/, name);
+  }
+});

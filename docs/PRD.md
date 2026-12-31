@@ -45,6 +45,7 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D24 | The look is 剪纸 (Chinese paper-cut): gold shapes on an ocean blue-green world map, with a drawing for each of the 12 guardians. The wireframes in `design/` are the source of truth for the frontend | tan approved the wireframes, and chose **Delete my progress** above **Cancel** on S7 | tan |
 | D25 | From 30 m the view climbs with the treetop and the ground is out of sight. A gold fruit grows at 50 m and another at 100 m (F19), built after the must-haves. S2 also gets a laptop layout | tan's choice | tan |
 | D26 | Add a **Share my tree** button (F20) only if there is enough time, after prompts 6A and 6B. It copies a short message and the game's link | tan's choice. It lets players talk about the game with friends, which fits the hackathon's "Communication" tag | tan |
+| D27 | The story puzzle (F14) joins the "only if there is time" list, right after Share my tree (F20) | tan's choice. The first piece appears after 5 right answers, so judges can see it quickly | tan |
 
 ## 3. Problem and target users
 
