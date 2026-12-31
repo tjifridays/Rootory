@@ -5,6 +5,7 @@ import {
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
+const NAME = 'rootory.png';
 const GROUND = 1010; // Where the tree and the landmarks stand.
 
 function load(address) {
@@ -53,7 +54,8 @@ function easel() {
 
   function box(x, y, width, height, radius, fill, line, lineWidth = 2) {
     pen.beginPath();
-    pen.roundRect(x, y, width, height, radius);
+    if (pen.roundRect) pen.roundRect(x, y, width, height, radius);
+    else pen.rect(x, y, width, height); // An older phone.
     pen.fillStyle = colour(fill);
     pen.fill();
     pen.strokeStyle = colour(line);
@@ -61,8 +63,9 @@ function easel() {
     pen.stroke();
   }
 
+  // The file to share, and the same picture to show on the page.
   const png = () => new Promise((done, fail) => {
-    canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('No picture'))), 'image/png');
+    canvas.toBlob((blob) => (blob ? done({ blob, canvas }) : fail(new Error('No picture'))), 'image/png');
   });
 
   return { png, pen, colour, write, place, guardian, box };
@@ -159,23 +162,30 @@ export function drawPicture(game, look, slogan, { animal, fruit }) {
   return fruit ? fruitPicture(game, fruit, look, slogan) : collectionPicture(game, look, slogan);
 }
 
-// Opens the share menu of a phone or tablet. A computer, and a phone that cannot share files, saves the picture.
-// Gives 'shared', 'saved' or 'cancelled'.
-export async function sharePicture(blob) {
-  const file = new File([blob], 'rootory.png', { type: 'image/png' });
+// Opens the share menu of a phone or tablet. A computer saves the picture.
+// Gives 'shared' after the menu, 'saved' after saving, or 'shown' on a phone that cannot share the file: some apps have a
+// browser of their own that cannot. Saving there could replace the game with the picture, so that takes its own press.
+export async function sharePicture({ blob }) {
   const { navigator, matchMedia } = globalThis;
-  if (matchMedia?.('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return 'shared';
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelled';
-      console.error(error); // Saving still works.
+  if (!matchMedia?.('(pointer: coarse)').matches) return savePicture({ blob });
+  const file = new File([blob], NAME, { type: 'image/png' });
+  if (!navigator?.canShare?.({ files: [file] })) return 'shown';
+  try {
+    await navigator.share({ files: [file] });
+  } catch (error) {
+    if (error.name !== 'AbortError') { // The player closed the menu.
+      console.error(error);
+      return 'shown';
     }
   }
+  return 'shared';
+}
+
+export function savePicture({ blob }) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = file.name;
+  link.download = NAME;
+  link.target = '_blank'; // A browser that cannot save opens it beside the game.
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   return 'saved';

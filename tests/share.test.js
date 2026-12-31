@@ -87,15 +87,49 @@ test('on a phone the button opens the share menu with only the picture', async (
   assert.equal(file.type, 'image/png');
 });
 
-test('closing the share menu does nothing, and a share menu that fails saves the picture', async (t) => {
-  const errors = [Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
-  const { page, seen } = await open(t, { isTouch: true, share: () => { throw errors.shift(); } });
+const shownPictures = (page) => page.screen.all('canvas').filter((node) => node.className === 'shared-picture').length;
+
+test('after the share menu the picture is on the page, also if the menu was closed or failed', async (t) => {
+  const errors = [undefined, Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
+  const { page, seen, has } = await open(t, { isTouch: true, share: () => { const error = errors.shift(); if (error) throw error; } });
+  page.press('Collection');
+  assert.equal(shownPictures(page), 0);
+  for (const text of ['If it did not arrive', 'If it did not arrive', 'Press Save picture or take a screenshot']) {
+    await page.press(SHARE);
+    assert.equal(shownPictures(page), 1);
+    has(text);
+  }
+  assert.deepEqual(seen.saved, []); // Only its own button saves on a phone.
+  page.press('Save picture');
+  assert.deepEqual(seen.saved, ['rootory.png']);
+  has('take a screenshot of it here');
+  assert.equal(shownPictures(page), 1);
+});
+
+test('a phone browser that cannot share files still shows the picture', async (t) => {
+  const { page, seen, has } = await open(t, { isTouch: true });
   page.press('Collection');
   await page.press(SHARE);
+  assert.equal(shownPictures(page), 1);
+  has('This is your picture.');
   assert.deepEqual(seen.saved, []);
-  assert.ok(page.button(SHARE));
-  await page.press(SHARE);
-  assert.deepEqual(seen.saved, ['rootory.png']);
+  assert.ok(page.button('Save picture'));
+});
+
+test('on S8, Tab reaches Save picture once it is there', async (t) => {
+  const reply = { ...makeGame({ height: 13, animals: ['testosaurus', 'fakeling'] }),
+    result: { question_id: 'test-001', correct: true, choice: 2, answer: 2, explanation: 'Because.',
+      source_url: 'https://example.com/', credit: null, unlocks: [{ type: 'animal', id: 'fakeling' }] } };
+  const { page } = await open(t, { isTouch: true, replies: { answer: [reply] } });
+  await page.press('Option C');
+  page.press('Next');
+  const stops = (count) => new Set(Array.from({ length: count }, () => {
+    page.key('Tab');
+    return document.activeElement.textContent.trim();
+  }));
+  assert.deepEqual(stops(4), new Set([FRIENDS, 'Continue']));
+  await page.press(FRIENDS);
+  assert.deepEqual(stops(6), new Set([FRIENDS, 'Save picture', 'Continue']));
 });
 
 test('the collection picture has the height, every guardian and the look from the backend', async (t) => {
