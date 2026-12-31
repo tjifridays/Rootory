@@ -23,6 +23,7 @@ const faded = (color, behind, opacity) =>
 const pairs = [
   ['text', 'sea', 'most text, on the lightest part of the sky'],
   ['gold-light', 'sea', 'titles, headings, links, gear, Back, the next era'],
+  ['gold', 'sea', 'the game\'s name on S2 and S3'],
   ['text-soft', 'sea', 'guardian progress on a laptop'],
   ['text', 'hill-back', 'text on the back hill'],
   ['gold-light', 'hill-back', 'headings on the back hill'],
