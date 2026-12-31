@@ -102,7 +102,7 @@ Every game setting, such as metres per answer, is a row in the database. See `su
 
 ## 5. How the website uses the backend
 
-The functions and their replies are described in [Backend Schema.md](Backend%20Schema.md), section 4. `js/backend.js` turns them into these calls. It was tried in a real browser with the security rule on, against a stand-in for Supabase's servers, but not yet against the real project, because anonymous sign-ins are still off there.
+The functions and their replies are described in [Backend Schema.md](Backend%20Schema.md), section 4. `js/backend.js` turns them into these calls. On 31 December 2026 it was tried in a real browser with the security rule on, against the real project: sign-in, `load()`, `start()`, `answer()` and `reset()` all worked.
 
 | Call | When | Returns |
 |---|---|---|

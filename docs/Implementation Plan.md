@@ -57,7 +57,7 @@ The times up to 9:00 AM are proposed. The rest come from the PRD.
 - [x] **Claude:** create `index.html`, `style.css`, `.gitignore`, `package.json` and `js/app.js`, as listed in TRD section 3.
 - [x] **Claude:** add the security rule from TRD section 7 to `index.html` now, so that everything later is built to work with it.
 - [x] **Claude:** show the title "Rootory" and a one-line pitch on a dark background.
-- [ ] **Claude:** connect the page to the backend, and check that it answers.
+- [x] **Claude:** connect the page to the backend, and check that it answers.
 - [ ] **You:** push, then put the page online with Vercel's free plan:
   1. Go to [vercel.com](https://vercel.com/) and sign up, or log in, with **Continue with GitHub** as **tjifridays**. If it asks for a plan, choose **Hobby**, the free one for personal use.
   2. Choose **Add New > Project** and import **Rootory**. If it is not listed, let Vercel access that repository on GitHub.

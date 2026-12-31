@@ -10,7 +10,7 @@
 | [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras and animals | After `schema.sql`, and after every change to it |
 | [`supabase/tests.sql`](../supabase/tests.sql) | Backend tests, undone at the end | After either file changes |
 
-**Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Steps 5 and 6 below are left for tan.
+**Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Anonymous sign-ins (step 5) are on. The limit in step 6 is for tan to confirm, because only the dashboard shows it.
 
 ## 1. How it fits together
 
