@@ -207,10 +207,11 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 [Picture](screens/S6Settings.png) · [Page](screens/S6Settings.html)
 
-- Only two choices, as large rows, so nothing is hard to find.
+- A few choices, as large rows, so nothing is hard to find.
 - Reset is last, away from Back, and never deletes anything by itself: it opens a confirmation first.
 - "Back" returns to the screen it was opened from.
-- Sound, Classic rules and second device are added here later.
+- Sound is the first row (F15, added after the picture). It shows the setting now, and changes when pressed.
+- Classic rules and second device are added here later.
 
 #### S6 Settings: no saved game
 
@@ -276,7 +277,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 - Two parts: the tree and its ruler on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
-- Collection, Eras and Settings move to the top right, as on most websites.
+- Collection, Eras, Mute and Settings move to the top right, as on most websites.
 - The colours, drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
 - S1: title, text and button on the right.
@@ -313,7 +314,8 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - **Answer numbers.** App Flow gives each answer a number, which is also its key. It is where the round dot is, as on the laptop picture.
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
-- **P1 and P2 screens:** sound, Classic rules, second device and animal legends.
+- **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. On S8, the picture grows into place in 0.6 seconds.
+- **P2 screens:** Classic rules, second device and animal legends.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
 
 ## Credits

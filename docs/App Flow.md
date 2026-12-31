@@ -19,7 +19,7 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | S3 | Answer | Panel on S2 | Right or wrong, explanation, source | F03 | P0 |
 | S4 | Collection | Full screen | 12 guardian slots, plus the story puzzle and Share my tree (P1) | F05, F14, F20 | P0 |
 | S5 | Eras | Full screen | Open and locked eras, with requirements | F08, F13 | P0, but first to cut after visual polish |
-| S6 | Settings | Full screen | Reset, credits, and later sound, mode and second device | F10, F15–F17 | P0 |
+| S6 | Settings | Full screen | Sound, credits, reset, and later mode and second device | F10, F15–F17 | P0 |
 | S7 | Confirm reset | Pop-up on S6 | Prevents deleting progress by accident | F10 | P0 |
 | S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1), era or fruit (P1) | F05, F08, F14, F15, F19 | P0, animation and sound P1 |
 | S9 | Guardian legend | Pop-up on S4 | One guardian's short story | F18 | P2 |
@@ -163,7 +163,7 @@ Buttons without a label here (P1, P2) are P0.
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list. Cannot be pressed while an answer is being checked | S5 |
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
-| Mute (P1) | Turns sound on or off and remembers it | Stays on S2 |
+| Mute / Unmute (loudspeaker, left of the gear) | Turns sound on or off and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
 
 ### S3 Answer
 
@@ -206,10 +206,10 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
+| Sound on / Sound off | Always, first | Same setting as Mute on S2. The row shows the setting now, and "Press to turn it off" or "Press to turn it on" | Stays on S6 |
 | Credits and sources | Always, above Reset progress | Opens the README's credits in a new tab | Stays on S6 |
 | Reset progress | Always. Disabled with no saved game ("There is no saved game to delete"), or if the backend cannot be reached (the S1 message appears instead) | Asks for confirmation | S7 |
 | Back | Always | Closes settings | The screen it was opened from |
-| Sound on / off (P1) | Always | Same setting as Mute on S2 | Stays on S6 |
 | Rules: Demo / Classic (P2) | Always | Switches to that mode's own save. Neither save is lost | S2, or S1 if that mode has no save |
 | Move to another device (P2) | A saved game exists | Creates a code | S10 |
 | I have a code (P2) | Always | Asks for the code | S11 |
@@ -231,6 +231,8 @@ While the backend saves the switch, the button says "Working…". Switching eras
 |---|---|---|---|
 | Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
 | Enter [era name] | New era | Makes it the current era. The button says **Continue** instead if the player has just chosen another era on S5 | S2 with a question from the current era |
+
+Each unlock plays four short notes, unless sound is off, and its picture grows into place in just over half a second. **Continue** works from the start. There is no movement on a device that asks for reduced motion.
 
 Progress is saved before S8 appears, so refreshing here loses only the announcement.
 

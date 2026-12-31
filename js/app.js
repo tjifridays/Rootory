@@ -1,6 +1,7 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
 import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWelcome } from './screens.js';
+import { isSoundOn, playUnlock, toggleSound } from './sound.js';
 import { announcements, gameLink, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
@@ -45,8 +46,8 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
-    const parts = drawGame({ game, turn },
-      { choose, retry: send, next, openCollection, openEras, openSettings });
+    const parts = drawGame({ game, turn, isSoundOn: isSoundOn() },
+      { choose, retry: send, next, openCollection, openEras, openSettings, toggleSound });
     // Not over a pop-up, which covers everything else.
     show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
   }
@@ -138,8 +139,8 @@ export function run({ main, pitch, screen }, connectBackend) {
     isWorking = resetStep === 'working';
     isConfirming = Boolean(resetStep);
     const isUnreachable = !turn && lastWelcome.step === 'unreachable';
-    const parts = drawSettings({ game, isUnreachable, resetStep }, {
-      close, reset, askReset: () => settings('asking'), cancelReset,
+    const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn() }, {
+      close, reset, askReset: () => settings('asking'), cancelReset, toggleSound,
     });
     show(parts, undefined, parts[focusOn]);
   }
@@ -185,6 +186,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     turn.unlock = turn.waiting.shift();
     if (!turn.unlock) ask();
     drawTurn('focus');
+    if (turn.unlock) playUnlock();
   }
 
   // `position` is the option's place in the original order, not on the screen.

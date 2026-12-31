@@ -29,6 +29,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - **Collection** shows your guardians and the story puzzle. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era.
 - **Share my tree**, in the Collection, copies a short message with your tree's height, your guardian count and the game's link. You choose where to paste it, and nothing else is shared.
+- A short sound plays when something unlocks. Press the loudspeaker to mute it. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 
 ## How it is built
@@ -63,7 +64,7 @@ To test the backend, run [`supabase/tests.sql`](supabase/tests.sql) in the Supab
 
 The game asks for no name, email, age or location, and has no ads or tracking.
 
-- **What is stored:** when you press **Start**, the database creates an anonymous ID and keeps your progress under it. Your browser remembers that ID, so clearing your browser data means losing your game.
+- **What is stored:** when you press **Start**, the database creates an anonymous ID and keeps your progress under it. Your browser remembers that ID, so clearing your browser data means losing your game. It also remembers whether sound is on, and never sends that anywhere.
 - **Technical records:** Vercel, which hosts the website, [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy). Supabase, which runs the database, may keep the IP address and browser type with each sign-in.
 - **Deleting it:** **Reset progress**, in Settings, deletes your progress. The anonymous ID stays until old ones are cleaned up.
 
@@ -73,6 +74,7 @@ The game asks for no name, email, age or location, and has no ads or tracking.
 - **Story puzzle:** the text is original, and its facts come from the Wikipedia pages on [Zhang Qian](https://en.wikipedia.org/wiki/Zhang_Qian), the [Mogao Caves](https://en.wikipedia.org/wiki/Mogao_Caves), [Sogdia](https://en.wikipedia.org/wiki/Sogdia) and the [Silk Road](https://en.wikipedia.org/wiki/Silk_Road), checked on 1 January 2027.
 - **Library:** [supabase-js](https://github.com/supabase/supabase-js), version 2.121.0, unchanged, under the [MIT licence](vendor/SUPABASE-LICENSE.txt).
 - **Art:** Claude drew the screens, the tree, the landmarks, the story picture and ten guardians, in the style of 剪纸 (Chinese paper-cut). tan made the Dragon and the Dog with ChatGPT by OpenAI, based on Claude's first drawings, and Claude traced them to match.
+- **Sound:** Claude wrote the short unlock tune in code. There are no sound files.
 - **AI tools:** Claude by Anthropic wrote the documents, the code and the questions, and drew the art above. ChatGPT by OpenAI made the two pictures above.
 - **Accuracy:** Claude compared each question and story piece with its source. No person has checked them all.
 - **Licence:** Rootory's own code, questions, story and art have no licence yet, so you may read them but not reuse them.

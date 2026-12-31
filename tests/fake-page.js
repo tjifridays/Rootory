@@ -29,6 +29,10 @@ class FakeElement {
   }
 }
 
+// A browser that remembers nothing. tests/sound.test.js uses its own.
+Object.defineProperty(globalThis, 'localStorage',
+  { configurable: true, value: { getItem: () => null, setItem() {} } });
+
 export function openFakePage() {
   const listeners = {};
   // Like a real browser, history.back() works a moment later, and only then sends popstate.

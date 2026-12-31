@@ -921,6 +921,21 @@ h3.long {
   display: none;
 }
 
+/* What was unlocked grows into place. The buttons work from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog .picture,
+  .new-piece .part {
+    animation: unlock 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+}
+
+@keyframes unlock {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 .dialog h2 {
   color: var(--gold-light);
   font-family: var(--heading-font);
@@ -1327,7 +1342,7 @@ h2 + .progress {
 /* S6 Settings */
 .gear {
   position: absolute;
-  z-index: 4;
+  z-index: 5; /* Above .play, whose empty top corner would take the press. */
   top: 0.25rem;
   right: calc(var(--edge) - 0.25rem);
   width: 2.75rem;
@@ -1348,6 +1363,15 @@ h2 + .progress {
 .gear:disabled {
   background: transparent;
   color: var(--locked-text);
+}
+
+/* Left of the gear */
+.gear.mute {
+  right: calc(var(--edge) + 2.5rem);
+}
+
+.playing .notice {
+  margin-right: 5.75rem;
 }
 
 /* Only screen readers get this text. */
@@ -1514,8 +1538,8 @@ h2 + .progress {
     top: 1rem;
   }
 
-  .notice {
-    margin: 0 23rem 0.5rem 0;
+  .playing .notice {
+    margin: 0 26rem 0.5rem 0;
   }
 
   .welcome .notice {
@@ -1708,7 +1732,7 @@ h2 + .progress {
   .answered ~ .nav {
     position: absolute;
     top: 1rem;
-    right: calc(var(--edge) + 3.25rem);
+    right: calc(var(--edge) + 6rem);
     margin: 0;
     padding: 0;
     background: none;

@@ -47,6 +47,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D26 | Add a **Share my tree** button (F20) only if there is enough time, after prompts 6A and 6B. It copies a short message and the game's link | tan's choice. It lets players talk about the game with friends, which fits the hackathon's "Communication" tag | tan |
 | D27 | The story puzzle (F14) joins the "only if there is time" list, right after Share my tree (F20) | tan's choice. The first piece appears after 5 right answers, so judges can see it quickly | tan |
 | D28 | The story runs from east to west: Zhang Qian, the Mogao Caves, the Sogdians, and silk in Rome. The heading on S4 is "Story puzzle", and every title and text comes from the database. F14 was built on 1 January 2027, before Phase 6 was approved | The four parts join into one picture of the road from China to Rome. tan chose to start early | tan chose to start; the rest is proposed |
+| D29 | Sound (F15) is on for a new player. The choice stays on the device as `rootory.sound`, and Reset keeps it. F15 was built on 1 January 2027, before Phase 6 was approved | It plays only when something unlocks, and Mute is always in sight on S2. It is a choice for the device, not part of the game | Proposed |
 
 ## 3. Problem and target users
 
@@ -119,7 +120,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F12 | Question collector | P1 | A script gathers draft questions and facts from the free sources in section 7 |
 | F13 | Third era | P1 | Era 3 opens at 20 m and 5 animals, with 15 checked questions |
 | F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture, a short text and its source |
-| F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button |
+| F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button that is remembered. No movement for players who ask for reduced motion |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
 | F18 | Animal legends | P2 | Each animal has a short story |
@@ -158,7 +159,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### What is stored
 
-- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID.
+- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, and whether sound is on.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
 - **Share my tree** (F20) copies only the tree's height, the guardian count and the public link. The player decides where to paste it.

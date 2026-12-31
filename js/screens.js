@@ -124,6 +124,39 @@ function gear(onPress) {
   return node;
 }
 
+// Mute on S2. It changes itself, so the question and the keyboard's place stay as they were.
+function muteButton(isSoundOn, onToggle) {
+  const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  const label = element('span', 'hidden-label');
+  const show = (isOn) => {
+    icon.replaceChildren(
+      svg('path', { d: 'M3.5 9.5v5h3.5l5 4.5v-14l-5 4.5z' }),
+      svg('path', { d: isOn ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.2a8.2 8.2 0 0 1 0 11.6' : 'M16 9.5l5 5M21 9.5l-5 5' }),
+    );
+    label.textContent = isOn ? 'Mute' : 'Unmute';
+  };
+  const node = button('', onToggle && (() => show(onToggle())));
+  node.className = 'gear mute';
+  show(isSoundOn);
+  node.append(icon, label);
+  return node;
+}
+
+// The same setting on S6.
+function soundRow(isSoundOn, onToggle) {
+  const name = element('strong');
+  const hint = element('span');
+  const show = (isOn) => {
+    name.textContent = isOn ? 'Sound on' : 'Sound off';
+    hint.textContent = isOn ? 'Press to turn it off' : 'Press to turn it on';
+  };
+  const node = button('', () => show(onToggle()));
+  node.className = 'row';
+  show(isSoundOn);
+  node.append(name, hint);
+  return node;
+}
+
 // Above S1 and S2 when the browser cannot remember the player, until it is closed.
 export function drawForgetful(onClose) {
   const notice = element('div', 'notice');
@@ -227,7 +260,7 @@ function lantern(question, game) {
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn }, actions) {
+export function drawGame({ game, turn, isSoundOn }, actions) {
   const { card, prompt } = lantern(turn.question, turn.game);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
@@ -250,7 +283,8 @@ export function drawGame({ game, turn }, actions) {
   }
   const nav = element('div', 'nav');
   nav.append(collection, eras);
-  const nodes = [...groundOf(game), settings, columns, nav];
+  const mute = muteButton(isSoundOn, !isChecking && actions.toggleSound);
+  const nodes = [...groundOf(game), settings, mute, columns, nav];
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
@@ -555,7 +589,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
 
 // S6, with S7 on top while `resetStep` is asking, working or failed.
 // `focus` is where the keyboard goes next, and `reset` is the button that opens S7.
-export function drawSettings({ game, isUnreachable, resetStep }, actions) {
+export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, actions) {
   const [back, heading] = backAndHeading('Settings', actions.close);
   const canReset = hasSave(game);
   const reset = button('', canReset && actions.askReset);
@@ -574,7 +608,7 @@ export function drawSettings({ game, isUnreachable, resetStep }, actions) {
   scene.append(...skyline(), picture(wideTreeDrawing(height), 'wide-tree'));
   const page = element('div', 'settings');
   page.append(
-    back, heading, credits, reset, scene,
+    back, heading, soundRow(isSoundOn, actions.toggleSound), credits, reset, scene,
     element('p', 'note', 'Your progress is saved online with an anonymous ID.'),
   );
   const nodes = [...ground(), page];

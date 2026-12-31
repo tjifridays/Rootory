@@ -45,6 +45,7 @@
 flowchart LR
     A["app.js<br/>current screen, clicks"] --> V["screens.js<br/>draws S1 to S8"]
     V --> W["view.js<br/>small calculations"]
+    A --> S["sound.js<br/>unlock sound, mute"]
     A <--> B["backend.js<br/>sign-in, five calls"]
     B <-->|"internet"| F["Five functions<br/>rules and questions"]
     F <--> D[("Supabase database")]
@@ -60,7 +61,7 @@ js/
   view.js             option order, tree measurements, link check, message text
   backend.js          the only file that talks to Supabase (already written)
   config.js           settings, section 4 (already written)
-  sound.js            F15
+  sound.js            the unlock sound, and this device's sound setting (F15)
 design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
 supabase/
@@ -195,7 +196,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 
 - The game asks for no name, email, age or location, and has no analytics, ads or tracking.
 - The database keeps an anonymous ID and that player's progress. S1 says so before **Start**.
-- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`. Never use `localStorage.clear()`.
+- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`, and this device's sound setting (`on` or `off`) under `rootory.sound`. Only `js/sound.js` touches the second one, and Reset keeps it. Never use `localStorage.clear()`.
 - Vercel [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy), and Supabase may keep the IP address and browser type with each sign-in. Say so in the README. Leave Vercel's Web Analytics and Speed Insights off.
 - Reset deletes the progress. The anonymous ID stays until the clean-up in Backend Schema section 7.
 
@@ -218,7 +219,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F12 | P1 | Hand | Drafts appear in `drafts/`, each with its source, and `supabase/seed.sql` is unchanged |
 | F13 | P1 | Backend | 20 right in a row opens Era 3 at 20 m and 5 guardians |
 | F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, era. `tests/story.test.js` checks S4 and S8 |
-| F15 | P1 | Hand | An unlock plays sound and animation. After muting and refreshing, it is silent |
+| F15 | P1 | Auto, Hand | An unlock plays sound and animation. After muting and refreshing, it is silent. `tests/sound.test.js` checks the setting, Reset, and blocked or missing sound |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
 | F18 | P2 | Backend | All 12 animals have a story and an `https` source |
@@ -244,4 +245,4 @@ The backend tests also cover owning all 12 guardians, running out of questions, 
 | No rule for how special cards are mixed in | Every fourth question, set by `special_every` in the database |
 | "Same time?" has only Yes and No, but one starting fact is "may" | That fact is not used as a card |
 | Era 3 has no questions yet | `is_released` keeps it hidden |
-| Sound needs licensed files | Make short tones in code with the browser's Web Audio |
+| Sound needs licensed files | Make short tones in code with the browser's Web Audio (`js/sound.js`) |
