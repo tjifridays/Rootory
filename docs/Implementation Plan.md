@@ -172,7 +172,6 @@ To start fresh, close any private windows and open the link in a new one.
 
 **Leave these for now and go to Phase 5.** The story puzzle (F14) is now in Phase 6, under "only if there is time". Come back only if Phases 5 and 6 are approved and it is before 9:00 AM. Add one at a time, in this order, and push each one separately so that it is easy to undo. Each one adds rows to `supabase/seed.sql`, which you then run.
 
-- [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: Era 3 opens when 40% of Era 2's questions are completed.*
 - [x] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
 - [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Lotus pink can be chosen at 30 m.*
 
@@ -317,9 +316,12 @@ If bugs remain at 10:00 AM, record the last approved version anyway.
 
 ## After the hackathon (P2)
 
-Do not build these before submitting.
+Do not build these before submitting. The first three are the planned improvements, in this order (D48).
 
-- [ ] Second device (F16). Follow [Backend Schema.md](Backend%20Schema.md), section 8.
+- [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. Use `prompts/4B2_third_era.md`. *Test: Era 3 opens when 40% of Era 2's questions are completed.*
+- [ ] Second story puzzle (F25). Choose its topic first, then check a source for each piece. It has no prompt yet.
+- [ ] Optional login (F26), so that a player can continue the same tree on another device. Playing without a login must still work. Choose how players log in first, because it changes the privacy promise. It has no prompt yet.
+- [ ] Second device (F16), with a one-time code. It meets the same need as F26 without a login, so decide first whether both are needed. Follow [Backend Schema.md](Backend%20Schema.md), section 8.
 - [ ] Classic mode with the original rules (F17).
 - [x] Animal legends (F18), built early because tan asked: tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian and press **Share with friends**. You get a picture of it.*
 
@@ -330,7 +332,7 @@ Do not build these before submitting.
 | F01 Start a game | 2 | F10 Save and reset | 2 (save), 4A (reset) |
 | F02 Standard questions | 3 | F11 Phone and laptop | 6, checked from Phase 1 |
 | F03 Explanations | 3 | F12 Question collector | 4B, optional |
-| F04 Tree growth | 3 | F13 Third era | 4B, optional |
+| F04 Tree growth | 3 | F13 Third era | After the hackathon |
 | F05 Animal collection | 3 | F14 Story puzzle | 6, optional |
 | F06 "Same time?" cards | 3 | F15 Animation and sound | 6, optional |
 | F07 "Rumour or real?" cards | 3 | F16 Second device | After the hackathon |
@@ -339,3 +341,4 @@ Do not build these before submitting.
 | F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |
 | F21 Opening animation | 6, optional | F22 Choose two guardians | 6, optional |
 | F23 Music and button sounds | 6, optional | F24 How to play | 6, optional |
+| F25 Second story puzzle | After the hackathon | F26 Optional login | After the hackathon |

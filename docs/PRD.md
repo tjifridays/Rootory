@@ -66,6 +66,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D45 | The bar on the Eras screen shows from 0% on and moves with every completed question. The steps 40, 70, 95 and 100% belong to the question page: the answer that reaches one shows a small note with the era's bar for 6 seconds (S3). This replaces the bar rules of D43 and D44. Decided on 1 January 2027 | tan explained that the four steps were meant for the question page | tan chose the rule. Proposed: showing the bar from 0%, and a note that needs no press |
 | D46 | Sharing copies the picture before it asks where to send it, and a computer also saves it. On a phone the picture on the page can then be pressed and held, to share or save it. Inside another app, or after a share menu that dropped the picture, the menu does not open again. The security rule now also allows pictures that the page itself makes (`blob:`), and still none from other websites. This adds to D40. Decided on 1 January 2027 | tan's choice, after trying it on an Android phone. A video showed that the share menu there took only the title, so WhatsApp got an empty message, and its copy button then emptied the clipboard | tan asked for the copy. The rest is proposed |
 | D47 | A short tutorial, **How to play** (F24, S12), sits just above Settings in the phone's menu, and beside Eras on a laptop. Decided on 1 January 2027 | tan's choice. New players and judges learn the rules in a few seconds | tan. The four steps are proposed |
+| D48 | Three improvements wait until after the hackathon, in this order: the third era (F13), a second story puzzle (F25) and an optional login (F26). F13 moves from P1 to P2, which changes D13. Decided on 1 January 2027 | The game is tested and the entry is due today. New features now could break it, and would make the screenshots and video out of date | tan, on Claude's suggestion |
 
 ## 3. Problem and target users
 
@@ -146,7 +147,7 @@ A wrong answer never shrinks the tree.
 | F10 | Save and reset | P0 | Progress is saved in the database, survives a refresh and can be cleared |
 | F11 | Works on phone and laptop | P0 | Playable on both from a public link, without logging in |
 | F12 | Question collector | P1 | A script gathers draft questions and facts from the free sources in section 7 |
-| F13 | Third era | P1 | Era 3 opens when 40% of Era 2's questions are completed, with 15 checked questions |
+| F13 | Third era | P2 | Era 3 opens when 40% of Era 2's questions are completed, with 15 checked questions |
 | F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture, a short text and its source |
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button that is remembered. No movement for players who ask for reduced motion |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
@@ -158,6 +159,8 @@ A wrong answer never shrinks the tree.
 | F22 | Choose two guardians | P1 | In the Collection, the player puts an owned guardian on the left or on the right of the tree. The same two stand on Welcome and in the lantern, also after a refresh. A new guardian takes the right place |
 | F23 | Background music and button sounds | P1 | One original track repeats quietly from the first press, and every button has a sound. The mute button and the Sound switch silence both |
 | F24 | How to play | P1 | Four short steps with drawings explain answering, the tree, guardians and eras, with the backend's numbers |
+| F25 | Second story puzzle | P2 | A second picture opens piece by piece, each with a short text and a checked source. Its topic and heights are not chosen yet |
+| F26 | Optional login | P2 | A player who logs in continues the same tree on another device. Playing without a login still works. It changes the privacy promise in section 7, so tan must first choose how players log in |
 
 ### Eras
 
@@ -165,7 +168,7 @@ A wrong answer never shrinks the tree.
 |---|---|---|
 | 1. First Civilizations | Shang China, Indus Valley, Mesopotamia | Egypt, Minoan Crete |
 | 2. Classical Empires | Qin and Han China, Maurya India, Persia | Greece, Rome |
-| 3. Connected Worlds (P1) | Tang and Song China, Mongol Empire, Abbasid Baghdad | Byzantium, Vikings, medieval Europe |
+| 3. Connected Worlds (P2) | Tang and Song China, Mongol Empire, Abbasid Baghdad | Byzantium, Vikings, medieval Europe |
 
 ### Starting facts for the special cards
 

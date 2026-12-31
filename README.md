@@ -65,6 +65,14 @@ Opening `index.html` by double-clicking does not work, because browsers block Ja
 
 To test the backend, run [`supabase/tests.sql`](supabase/tests.sql) in the Supabase SQL Editor. To set up your own copy of the backend, follow [Backend Schema, section 2](docs/Backend%20Schema.md#2-setting-it-up-once).
 
+## What's next
+
+These are planned for after the hackathon, in this order. None of them is in the game yet.
+
+1. **A third era, Connected Worlds,** with Tang and Song China, the Mongol Empire, Byzantium and the Vikings.
+2. **A second story puzzle** to complete.
+3. **An optional login,** so players can continue the same tree on another device. Playing without a login will stay possible.
+
 ## Privacy
 
 The game asks for no name, email, age or location, and has no ads or tracking.

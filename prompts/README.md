@@ -54,7 +54,7 @@ The database and its rules are already online, so there is no prompt for them.
 
 ### Optional: only before 9:00 AM, with a working version online
 
-`6B` can follow `6A`. Then `6D` comes first, because it fits the hackathon's "Communication" tag, then `4B1`, because judges can see the first piece after 5 right answers, and `6C` after it. The `4B` prompts, including `4B1`, also need Phases 5 and 6 approved, and the order of the other three comes from the plan. Do one at a time, and push and test each before the next.
+`6B` can follow `6A`. Then `6D` comes first, because it fits the hackathon's "Communication" tag, then `4B1`, because judges can see the first piece after 5 right answers, and `6C` after it. The `4B` prompts, including `4B1`, also need Phases 5 and 6 approved, and the order of the other two comes from the plan. Do one at a time, and push and test each before the next.
 
 | Prompt | What you get |
 |---|---|
@@ -62,7 +62,6 @@ The database and its rules are already online, so there is no prompt for them.
 | [6D_share_my_tree.md](6D_share_my_tree.md) | A button that copies a message to send to a friend (F20). Since D40 it shares a picture instead |
 | [4B1_story_puzzle.md](4B1_story_puzzle.md) | The Silk Road picture (F14) |
 | [6C_unlock_animation_and_sound.md](6C_unlock_animation_and_sound.md) | Animation, sound and mute (F15) |
-| [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
 | [4B3_question_collector.md](4B3_question_collector.md) | A script that gathers draft questions (F12) |
 | [4B4_tree_fruits.md](4B4_tree_fruits.md) | Gold fruits on the tree from 10 m on, and the guardian looks that they unlock (F19) |
 | [6E_opening_animation.md](6E_opening_animation.md) | A 12-second opening after Start, with a Skip button (F21). Do this last. *Read the script in `docs/Opening Animation.md` first, and change any line you like* |
@@ -73,9 +72,12 @@ The database and its rules are already online, so there is no prompt for them.
 
 | Prompt | What you get |
 |---|---|
+| [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
 | [8A_second_device.md](8A_second_device.md) | Progress on a second device (F16) |
 | [8B_classic_mode.md](8B_classic_mode.md) | The original, slower rules (F17) |
 | [8C_animal_legends.md](8C_animal_legends.md) | A story on the back of each guardian's card, and Share with friends for a new guardian (F18). *Read the stories in `docs/Guardian Stories.md` first, and change any you like* |
+
+The second story puzzle (F25) and the optional login (F26) are also planned, after the third era. They have no prompt yet.
 
 ## If you are late
 

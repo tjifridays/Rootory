@@ -225,7 +225,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F10 | P0 | Backend, Hand | Progress survives a refresh. After a reset, S1 shows Start |
 | F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |
 | F12 | P1 | Auto, Hand | `tests/collect.test.js` turns an example reply into a draft. When run, drafts appear in `drafts/`, each with its credit, and `supabase/seed.sql` is unchanged |
-| F13 | P1 | Backend | Era 3 opens when 40% of Era 2's questions are completed |
+| F13 | P2 | Backend | Era 3 opens when 40% of Era 2's questions are completed |
 | F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, fruit, era. `tests/story.test.js` checks S4 and S8 |
 | F15 | P1 | Auto, Hand | An unlock plays sound and animation. After muting and refreshing, it is silent. `tests/sound.test.js` checks the setting, Reset, and blocked or missing sound |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
@@ -238,7 +238,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F23 | P1 | Auto, Hand | The first press starts the music, each kind of button is marked with its sound, and Mute and the Sound switch silence everything. `tests/music.test.js` checks this. By hand: listen on a laptop and on a phone, and switch to another tab |
 | F24 | P1 | Auto, Hand | How to play has four steps with the backend's numbers, and Back returns to the same question. `tests/menu.test.js` checks this. By hand: read it on a phone and on a laptop |
 
-The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13 and F16 tests are added with their features.
+The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F16, F25 and F26 tests are added with their features.
 
 ### Extra checks before submitting
 
