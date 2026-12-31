@@ -1,0 +1,237 @@
+# TRD: Rootory
+
+**Database address:** https://jxjnyqpjbwawoxqvewap.supabase.co
+
+*Version 2, 31 December 2026. Implements [PRD.md](PRD.md), [App Flow.md](App%20Flow.md) and [Backend Schema.md](Backend%20Schema.md).*
+
+**In short:** the website is plain HTML, CSS and JavaScript on Vercel. The questions, rules and progress are in a Supabase database, and the rules run there too. The website sends the player's choice and draws the reply. Nothing about the game is hardcoded in the website.
+
+## 1. Decisions
+
+| # | Question | Answer | Effect |
+|---|---|---|---|
+| Q1 | Does the game use a database? | Yes, for everything. tan wants every part of the frontend linked to a backend, with no hardcoding. This replaces the earlier answer, "only for accounts" | Questions, rules, eras, animals and progress are in Supabase |
+| Q2 | How comfortable is tan with JavaScript? | Beginner, with AI writing all the code | Few parts, no framework, and backend tests that run with one press |
+| Q3 | Where is the game hosted? | Vercel's free Hobby plan | See section 3 |
+| Q4 | What is the final name? | Rootory | It goes on S1, in the README and in the video |
+| Q5 | Will tan check the P0 questions? | No, Claude finds and checks them | Each question records the day its source was checked |
+| Q6 | May Open Trivia Database questions be adapted? | Yes, because they are free | Each one carries a credit and stays under CC BY-SA 4.0 |
+| Q7 | Which licence should the code have? | None yet | Others may read the code but not reuse it. Adapted questions keep their own licence |
+| Q8 | Which database service and region? | Supabase in Singapore. tan approved creating it on 31 December 2026 | Near tan. The region cannot be changed later |
+| Q9 | How long is unused progress kept? | 12 months (proposed) | A clean-up that tan runs by hand |
+
+## 2. Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Screens | HTML, CSS and plain JavaScript modules | The files you edit are the files that run, with no build step to break |
+| Tree and guardians | SVG for the tree, emoji for guardians | No art files needed |
+| Content, rules and progress | Postgres on [Supabase](https://supabase.com/docs), free plan | One place to change anything, with no separate server to run |
+| Backend code | Five functions inside the database | Free, tested, and players cannot see answers early or fake progress |
+| Players | Supabase anonymous sign-in | No login screen, name or email |
+| Library | `vendor/supabase.js`: `@supabase/supabase-js` 2.121.0, MIT licence, unchanged | A fixed copy, so nothing loads from a CDN and there is no `npm install` |
+| Tests | Node.js's built-in test runner, and `supabase/tests.sql` | Nothing to install except Node.js |
+| Hosting | [Vercel, Hobby plan](https://vercel.com/docs/plans/hobby) | Free for [personal or non-commercial use](https://vercel.com/legal/terms), and updates when you push |
+
+**What this gives up:** the game needs the internet and Supabase to be working. If either is down, players see a message with **Try again**, not a copy of the game. A built-in copy would be hardcoding.
+
+**Not used:** React, TypeScript, Vite, CSS libraries, online fonts and Vercel server functions.
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+    A["app.js<br/>current screen, clicks"] --> V["screens.js<br/>draws S1 to S8"]
+    V --> W["view.js<br/>small calculations"]
+    A <--> B["backend.js<br/>sign-in, five calls"]
+    B <-->|"internet"| F["Five functions<br/>rules and questions"]
+    F <--> D[("Supabase database")]
+```
+
+```text
+index.html            the only page
+style.css
+package.json          {"private": true, "type": "module", "scripts": {"test": "node --test"}}
+js/
+  app.js              current screen, clicks, keyboard, Back button
+  screens.js          one drawing function per screen
+  view.js             option order, tree measurements, link check, message text
+  backend.js          the only file that talks to Supabase (already written)
+  config.js           settings, section 4 (already written)
+  sound.js            F15
+vendor/supabase.js    the library, never edited (already added)
+supabase/
+  schema.sql          tables, rules, functions, access (already written)
+  seed.sql            questions, rules, eras, animals (already written)
+  tests.sql           backend tests (already written)
+  changes/            later changes to a live database
+tests/                frontend tests
+tools/collect.js      F12, run by hand and never loaded by the game
+drafts/               F12 output, listed in .gitignore
+```
+
+**Four rules keep this simple:**
+
+1. Only `backend.js` talks to Supabase. Only `app.js` calls `backend.js`.
+2. `view.js` never touches the page or the backend, so tests can run it directly.
+3. No question, era, animal, emoji or game number is written in `js/`, `index.html` or `style.css`.
+4. P1 and P2 files are added when their feature is built, not before.
+
+### Running and publishing
+
+- **On your laptop:** install the Live Server extension in VS Code, right-click `index.html` and choose **Open with Live Server**. Double-clicking the file does not work. Refresh by hand after each change: the security rule blocks Live Server's automatic reload. The laptop copy uses the same online database as the public game.
+- **Tests:** Claude runs `npm test` after each change. The backend tests run in the Supabase SQL Editor.
+- **Online:** import the GitHub repository into Vercel once, with the framework preset **Other** and no build command. Vercel then [serves the files as they are](https://vercel.com/docs/builds/configure-a-build#skip-build-step), and every push to `main` updates the website. **A push does not update the database:** run the changed `.sql` file as well.
+- **Which address to share:** the short `.vercel.app` address under **Domains**. Each deployment also gets its own long address, which [may ask visitors to log in](https://vercel.com/docs/deployment-protection), so never submit that one.
+- **Do not add a folder called `public`.** Vercel would serve only that folder instead of the game.
+- **File paths:** use relative ones such as `./js/app.js`. Match capitals exactly: Windows ignores the difference, but the online version does not.
+
+## 4. Settings
+
+**Environment variables: none.** Vercel fills them in only during a build or on a server, and this website has neither. The settings are public values in `js/config.js`:
+
+| Name | Purpose |
+|---|---|
+| `SUPABASE_URL` | The database's address |
+| `SUPABASE_PUBLISHABLE_KEY` | Identifies this project to Supabase |
+| `CREDITS_URL` | Where "Credits and sources" goes. Added in prompt 5C |
+
+Supabase says the [publishable key is safe in web pages](https://supabase.com/docs/guides/getting-started/api-keys). The access rules protect the data, not this key. **Never put these in the repository or the website:** the Supabase secret key, the older `service_role` key, or the database password. The game needs none of them.
+
+Every game setting, such as metres per answer, is a row in the database. See `supabase/seed.sql`.
+
+## 5. How the website uses the backend
+
+The functions and their replies are described in [Backend Schema.md](Backend%20Schema.md), section 4. `js/backend.js` turns them into these calls. It was tried in a real browser with the security rule on, against a stand-in for Supabase's servers, but not yet against the real project, because anonymous sign-ins are still off there.
+
+| Call | When | Returns |
+|---|---|---|
+| `connect()` | Once, when the page opens | The object with the calls below |
+| `load()` | The page opens | The game, or `null` for a browser with no sign-in. Contacts nobody in that case |
+| `start()` | **Start** is pressed | A new game. Signs in first if needed |
+| `answer(questionId, choice)` | An option is pressed | The game and `result` |
+| `playEra(era)` | **Play this era** | The game |
+| `reset()` | **Delete my progress** | The game, with `save` as `null` |
+
+`load()` also returns a game whose `save` is `null` after a reset. Treat both cases as a new player. A call that fails or takes over 10 seconds throws an error.
+
+### What happens when a player answers
+
+1. Disable the answer buttons at once, and mark the chosen one as "Checking…".
+2. Call `answer()` with the option's position in the **original** order, not the shuffled one.
+3. If it fails, show the App Flow message with **Try again**, which sends the same answer. This is safe: the backend counts it once.
+4. If `save` is `null`, another tab reset the game: go to S1.
+5. If `result` is `null`, this tab was out of date: draw the question that came back.
+6. Otherwise show S3 for the answered question, with the new height and progress. Keep the new question for later.
+7. On **Next**, show each unlock on S8 in the order given, then draw the new question. It is already in the reply, so this needs no waiting.
+
+If a player refreshes on S3 or S8, they see the next question. Only the announcement is lost.
+
+### Drawing without hardcoding
+
+| Text on screen | Built from |
+|---|---|
+| "3 of 5" | `save.animal_progress`, `save.animal_target` |
+| "3 of 12 guardians" | `save.animals.length`, `animals.length` |
+| "Era 2: 7 of 10 m, 2 of 3 guardians" | The entry in `eras` after `save.highest_era` |
+| "All eras open" | No entry in `eras` after `save.highest_era` |
+| "Your 3 correct answers still count. This guardian now needs 10." | Shown when `animal_target` rises after an answer |
+| "The Tiger guards your tree." | The `animals` entry for `save.animals[0]` |
+
+Shuffle options only when `question.shuffle_options` is true, and keep the same order while the question is on screen.
+
+## 6. Network requests
+
+During play the browser contacts two places: the game's own address on Vercel, and the project's Supabase address.
+
+| Method and route at `SUPABASE_URL` | Made by |
+|---|---|
+| `POST /auth/v1/signup` | `start()`, once per new player |
+| `POST /auth/v1/token?grant_type=refresh_token` | Automatic, keeps the player signed in |
+| `POST /rest/v1/rpc/<function>` | The five functions |
+
+### Question collector (F12, P1)
+
+Only `tools/collect.js` calls these, on tan's computer. The game never does.
+
+| Service | Route | Limit or rule |
+|---|---|---|
+| Open Trivia Database | `GET https://opentdb.com/api.php` with `category=23` (History) | 50 questions per request, one request every 5 seconds |
+| Wikidata | `GET https://query.wikidata.org/sparql` | Identify the script with a User-Agent. Use the repository's address, not an email |
+| Wikipedia | `GET https://en.wikipedia.org/w/api.php` | Same as Wikidata |
+| The Met | `GET https://collectionapi.metmuseum.org/public/collection/v1/search` and `/objects/{id}` | Use only objects marked public domain |
+
+## 7. Security and privacy
+
+| Risk | What we do |
+|---|---|
+| Someone reads or changes another player's progress | No table can be reached from the website. Each function uses the caller's own sign-in |
+| Someone changes the questions or rules | Only tan can, in the Supabase dashboard |
+| A secret is published | The repository holds only the address and publishable key |
+| Text from the database runs as code | Put text on the page with `textContent`, never `innerHTML` |
+| The page contacts something unexpected | The content rule below allows only the game's files and this one Supabase address |
+| A source link misuses the game's tab | Accept only `https://` links, and add `target="_blank" rel="noopener noreferrer"` |
+| Someone creates many fake players | Supabase limits anonymous sign-ins for each network address. No CAPTCHA for the hackathon, because it adds another outside service |
+| AI-written code contains a mistake | Run the tests before each push, and do the hand tests on the public link |
+
+```html
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://jxjnyqpjbwawoxqvewap.supabase.co; base-uri 'none'; form-action 'none'">
+```
+
+The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test checks that they match. Load the library before the game, with `<script src="./vendor/supabase.js" defer></script>`.
+
+**Sign-in limit.** Supabase allows [30 anonymous sign-ins per hour from one network address](https://supabase.com/docs/guides/auth/auth-anonymous) unless tan raises it. A whole campus or judging room may share one address, so the setup raises it to 300.
+
+**Privacy**
+
+- The game asks for no name, email, age or location, and has no analytics, ads or tracking.
+- The database keeps an anonymous ID and that player's progress. S1 says so before **Start**.
+- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`. Never use `localStorage.clear()`.
+- Vercel [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy), and Supabase may keep the IP address and browser type with each sign-in. Say so in the README. Leave Vercel's Web Analytics and Speed Insights off.
+- Reset deletes the progress. The anonymous ID stays until the clean-up in Backend Schema section 7.
+
+## 8. Test plan
+
+**Backend** tests are in `supabase/tests.sql`, already written. **Auto** tests run with `npm test`, using a stand-in for the backend. **Hand** tests are done on the public link. All P0 tests must pass before submitting.
+
+| ID | Priority | Type | Passes when |
+|---|---|---|---|
+| F01 | P0 | Backend | A new game has 0 m, exactly 1 guardian and Era 1. Starting again keeps the same game |
+| F02 | P0 | Backend, Hand | A second press changes nothing. By hand: one answer by mouse and one with keys 1–4 |
+| F03 | P0 | Backend, Hand | Right and wrong answers both show the right answer, an explanation and a source link that opens in a new tab |
+| F04 | P0 | Backend, Hand | The tree grows from 0 m to 1 m, and a wrong answer never shrinks it |
+| F05 | P0 | Backend | 3 right, 1 wrong, 6 right unlocks nothing and the target is 10. One more right unlocks one guardian, and the target returns to 5 |
+| F06, F07 | P0 | Backend | Every fourth question is special, with at least 6 different "Same time?" and 4 different "Rumour or real?" cards |
+| F08 | P0 | Backend | 10 right in a row opens Era 2. With 1 wrong first, 10 m and 2 guardians do not |
+| F09 | P0 | Backend | At least 15 standard questions per released era, from Asia and the West, each complete. A withdrawn question is replaced |
+| F10 | P0 | Backend, Hand | Progress survives a refresh. After a reset, S1 shows Start |
+| F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |
+| F12 | P1 | Hand | Drafts appear in `drafts/`, each with its source, and `supabase/seed.sql` is unchanged |
+| F13 | P1 | Backend | 20 right in a row opens Era 3 at 20 m and 5 guardians |
+| F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth |
+| F15 | P1 | Hand | An unlock plays sound and animation. After muting and refreshing, it is silent |
+| F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
+| F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
+| F18 | P2 | Backend | All 12 animals have a story and an `https` source |
+
+The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F14, F16 and F18 tests are added with their features.
+
+### Extra checks before submitting
+
+1. **No hardcoding (auto):** no file in `js/` contains a question, an animal's name, an emoji from the database or an era's name.
+2. **Backend down (auto and hand):** a failed call keeps the screen, shows the message and works after **Try again**.
+3. **Speed (hand):** someone who has not seen the game answers their first question within 30 seconds.
+4. **Keyboard (hand):** play from S1 to Era 2 without a mouse, with visible focus throughout.
+5. **Outside requests (hand):** the browser's Network tab shows only the game's own address and its Supabase address.
+6. **Live database (hand):** `supabase/tests.sql` passes in the real project after the last change.
+
+## 9. Gaps this document settles
+
+| Gap | Choice here |
+|---|---|
+| A refresh on the Era 2 announcement could leave a player in Era 1 | The era switches when it opens, not on the button |
+| No rule for how special cards are mixed in | Every fourth question, set by `special_every` in the database |
+| "Same time?" has only Yes and No, but one starting fact is "may" | That fact is not used as a card |
+| Era 3 has no questions yet | `is_released` keeps it hidden |
+| Sound needs licensed files | Make short tones in code with the browser's Web Audio |

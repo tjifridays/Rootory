@@ -1,15 +1,17 @@
-# PRD: World Tree Chronicles
+# PRD: Rootory
 
-*Working title. Version 1, 31 December 2026. Owner: tan.*
+*Version 2, 31 December 2026. Owner: tan.*
 *Submission deadline: 1 January 2027, 12:45 PM Malaysia time (GMT+8).*
 
 ## 1. Summary
 
-World Tree Chronicles is a browser quiz game about global history for university students and curious adults. Each player starts with a World Tree and one random Chinese zodiac animal. Correct answers grow the tree, unlock more animals and open new eras. Every answer comes with an explanation of one or two sentences.
+Rootory is a browser quiz game about global history for university students and curious adults. Each player starts with a World Tree and one random Chinese zodiac animal. Correct answers grow the tree, unlock more animals and open new eras. Every answer comes with an explanation of one or two sentences.
 
 Its signature idea is **surprising timelines**: showing that people who seem to belong to different ages were alive at the same time. For example, the Qianlong Emperor and George Washington both died in 1799.
 
-The game is being built by one person in about 8 hours for the [Evenson hackathon](https://evensonarisnord.devpost.com/).
+The questions, rules and progress live in an online database, so every part of the website is linked to a backend and nothing about the game is hardcoded.
+
+The game is being built by one person in about 8 hours, with AI writing the code, for the [Evenson hackathon](https://evensonarisnord.devpost.com/).
 
 ## 2. Decisions log
 
@@ -23,13 +25,22 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D04 | Rumours appear only as "Rumour or real?" cards that reveal the truth | Keeps the fun without teaching false facts | tan |
 | D05 | Use the faster Demo rules; keep the original rules as a later option | In the original rules, the second era takes 150 correct answers | tan |
 | D06 | Tree growth, animal collection and explanations come first | These are the three must-haves | tan |
-| D07 | Save progress in the browser; add accounts only if time allows | Fastest and most reliable to build | tan |
+| D07 | ~~Save progress in the browser; add accounts only if time allows~~ | Replaced by D19 | tan |
 | D08 | Build a website for phones and laptops, in English only | One version that opens from a link | tan |
 | D09 | Stop adding features at 9:00 AM on 1 January, unless tan asks for one | Leaves time for fixes, the video and submission | tan |
 | D10 | Collect no real names or emails, treat religious figures respectfully, and use only original or licensed art | Safety and privacy | tan |
 | D11 | Find questions online from free sources | More than enough questions, each with a source | tan |
-| D12 | Collect and check questions before release, instead of searching while someone plays | The game stays fast, and no unchecked fact reaches a player | Proposed |
+| D12 | Collect and check questions before they enter the database, instead of searching while someone plays | The game stays fast, and no unchecked fact reaches a player | Proposed |
 | D13 | Two eras are P0, and the third era and story puzzle are P1 | A judge must see an era open, but the must-haves come first | Proposed |
+| D14 | The game is called Rootory | Root + history, matching the World Tree. The GitHub repository and the folder on tan's laptop take the same name | tan |
+| D15 | Claude finds the questions and checks each one against its source | tan does not want to check them by hand | tan |
+| D16 | Open Trivia Database questions may be adapted, with credit | They are free to reuse under CC BY-SA 4.0 | tan |
+| D17 | Host the game on Vercel's free Hobby plan | tan's choice. It replaces GitHub Pages, and still updates when tan pushes to GitHub | tan |
+| D18 | ~~No database for the hackathon version~~ | Replaced by D19 | tan |
+| D19 | Link every part of the frontend to a backend, with no hardcoding. Questions, answers, eras, animals, rules and progress come from the database | tan's choice | tan |
+| D20 | Use Supabase's free plan in Singapore, with an anonymous sign-in and no login screen. The rules run inside the database | No server to run, and F11 and D10 still hold | tan approved the project; the rest is proposed |
+| D21 | The game needs the internet, and shows a clear message if the backend cannot be reached | A built-in copy of the questions would be hardcoding | Proposed |
+| D22 | When one thing changes, every related document, prompt and test is updated without tan asking | tan's standing rule, in `CLAUDE.md` | tan |
 
 ## 3. Problem and target users
 
@@ -60,7 +71,7 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 |---|---|
 | Standard | Four options about one event, person or place |
 | Same time? | "Could Tang Xianzu and Shakespeare have met?" They were alive at the same time, and both died in 1616 |
-| Rumour or real? | "Empress Dowager Cixi drank Coca-Cola." Almost certainly a rumour: she died in 1908, and Coke [reached mainland China in 1927](https://www.thatsmags.com/china/post/10648/china-chronicles-bite-the-wax-tadpole-chinas-weird-history-with-coke-1) |
+| Rumour or real? | "Marie Antoinette said 'Let them eat cake.'" A rumour: Rousseau wrote the line when she was about nine, and it was [first linked to her in 1843](https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_history) |
 
 All three types count equally towards progress. About one question in four is a "Same time?" or "Rumour or real?" card. These cards can appear in any era.
 
@@ -96,13 +107,13 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F07 | "Rumour or real?" cards | P0 | At least 4 checked cards, each revealing the truth and its source |
 | F08 | Two eras | P0 | Era 2 opens at 10 m and 3 animals |
 | F09 | Checked question bank | P0 | At least 15 standard questions per era, each checked against a source |
-| F10 | Save and reset | P0 | Progress survives a refresh and can be cleared |
+| F10 | Save and reset | P0 | Progress is saved in the database, survives a refresh and can be cleared |
 | F11 | Works on phone and laptop | P0 | Playable on both from a public link, without logging in |
 | F12 | Question collector | P1 | A script gathers draft questions and facts from the free sources in section 7 |
 | F13 | Third era | P1 | Era 3 opens at 20 m and 5 animals, with 15 checked questions |
 | F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture and a short text |
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button |
-| F16 | Accounts and synced progress | P2 | A player can continue on another device |
+| F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
 | F18 | Animal legends | P2 | Each animal has a short story |
 
@@ -122,7 +133,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | Tang Xianzu (1550–1616) and Shakespeare (1564–1616) died in the same year | [Checked](https://en.wikipedia.org/wiki/Tang_Xianzu) |
 | Confucius (551–479 BC) and the Buddha may have been alive at the same time | Use "may": the Buddha's dates are [estimates](https://www.worldhistory.org/article/493/the-dates-of-the-buddha/) |
 | Confucius and Socrates lived at the same time | **False.** Socrates was born about 10 years after Confucius died. Works well as a trick question |
-| Cixi drank Coca-Cola | **Almost certainly false.** Use only as a rumour card |
+| Marie Antoinette said "Let them eat cake" | **False.** Use only as a rumour card. It replaces the Cixi and Coca-Cola fact, whose source did not mention Cixi |
 
 ## 6. Screens
 
@@ -138,11 +149,12 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### What is stored
 
-- Progress is saved only in the player's own browser: animals, correct answers, open eras and questions seen.
+- The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID.
+- The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
-- The hosting company may keep normal technical logs, such as IP addresses.
-- Players can delete their progress with the Reset button.
-- **If accounts (F16) are added:** use anonymous sign-in so that no email is collected, and add a short privacy notice first.
+- Vercel and Supabase may keep technical records, such as IP addresses and browser types.
+- Players can delete their progress with the Reset button. Progress unused for 12 months is deleted (proposed).
+- A player who clears their browser data cannot get their progress back.
 
 ### Free sources for questions
 
@@ -155,16 +167,17 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ### How a question gets into the game
 
-1. The collector script (F12), or tan by hand, gathers a draft from a source above.
+1. Claude, or the collector script (F12), gathers a draft from a source above.
 2. The draft gets an era, a region, a short explanation and a source link. Open Trivia Database gives no explanations, so these must be added.
-3. A person opens the source and confirms the answer.
-4. Only checked questions are saved in the game's question file.
+3. Claude opens the source and confirms that it supports the answer and the explanation. A question whose source cannot be opened or does not clearly support it is dropped.
+4. Only checked questions are added to `supabase/seed.sql`, which is then run to update the database.
 
 ## 8. Quality requirements
 
-- **Accuracy:** every question has a source that a person has checked. Uncertain dates say "about" or "may".
+- **Accuracy:** every question has a source that Claude has opened and checked (D15). Uncertain dates say "about" or "may".
 - **Speed:** the first question can be answered within 30 seconds of opening the link.
-- **Reliability:** if saved progress is damaged, a new game starts instead of an error. The game does not depend on any outside service during play.
+- **Reliability:** each answer is saved before its result is shown. If the backend cannot be reached, the player sees a clear message, loses nothing and can try again.
+- **No hardcoding:** changing a question, era, animal or rule in the database changes the game without changing the website.
 - **Accessibility:** works by keyboard, has readable contrast, and shows right and wrong with text or icons as well as colour.
 - **Respect:** no jokes at the expense of religious figures, cultures or victims of history.
 - **Rules tested:** automatic tests cover the animal, tree and era rules, including 10 correct answers in a row opening Era 2.
@@ -188,8 +201,11 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 |---|---|
 | Not enough time for one person | Finish P0 first. Cut in this order: visual polish, the Eras screen, then questions down to 12 per era |
 | A late feature breaks the game | After 9:00 AM, add something only if tan asks and a working version is already online |
-| Wrong or misleading facts | Follow the four steps in section 7 |
+| Wrong or misleading facts. AI can misread a source, and no person checks every question (D15) | Follow the four steps in section 7, and show the source link on every answer. If tan has 10 minutes, open the sources of the special cards |
 | Checking questions takes too long | Check the special cards and Era 1 first, because every player sees them |
+| The backend is down or paused during judging. Supabase pauses free projects after about 7 days of low activity | Open the public game and answer a few questions every day until judging ends |
+| The backend takes longer to build than planned | It was written and tested before the build starts, so only the screens are left |
+| Many players share one network, which limits new sign-ins | Raise the limit from 30 to 300 an hour during setup |
 | Copyright problems | Use only the licences in section 7, or original work |
 
 ### Plan for the last hours (GMT+8, 1 January)
@@ -197,13 +213,14 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | Time | Work |
 |---|---|
 | 9:00 AM | Stop adding features |
-| 9:00–11:00 AM | Fix bugs, finish the README and record the video |
+| 9:00–10:00 AM | Fix bugs, finish the README and prepare screenshots with captions |
+| 10:00–11:00 AM | Record, check and upload the video |
 | 11:00–11:30 AM | Submit on Devpost |
 | 11:30 AM–12:45 PM | Spare time for problems |
 
 ### Open questions
 
-1. **Does the hackathon require a database?** Its page is tagged "Databases" and "Communication" but does not say what that means. If it is required, accounts (F16) move up to P0.
-2. **What does the submission form ask for?** Check early whether it needs a video or a code link.
+1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means.
+2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and screenshots with captions. Still to check: any limit on the video's length.
 3. **Is tan eligible?** Entrants must be above the legal age of majority where they live.
-4. **What is the final name?** "World Tree Chronicles" is a working title, and the repository is called AbandonED.
+4. **What is the final name?** Answered: Rootory (D14). The GitHub repository takes the same name.
