@@ -177,6 +177,11 @@ button:disabled {
   color: var(--gold-light);
 }
 
+/* S4 and S5 have room for S2's left part only on a laptop. */
+.away > .side {
+  display: none;
+}
+
 /* S2 Game */
 .status {
   display: flex;
@@ -304,12 +309,18 @@ a {
   color: var(--gold);
 }
 
+/* Easy to tap */
+.answer a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
 a:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
-.playing > div > .error {
+.play > .error {
   margin-top: 1rem;
 }
 
@@ -483,6 +494,7 @@ h2 + .progress {
   color: var(--locked-text);
   font-size: 1rem;
   line-height: 1.2;
+  text-align: center;
 }
 
 .slots .drawing {
@@ -524,6 +536,11 @@ h2 + .progress {
   margin: 0 -1.125rem 0.75rem;
   border-bottom: 1.5px solid var(--gold-line);
   background: var(--sea);
+}
+
+/* The skyline is no wider than its frame is high enough for. */
+.era-scene .landmarks {
+  max-width: 20.8rem;
 }
 
 .era-scene .globe {
@@ -601,7 +618,7 @@ h2 + .progress {
 }
 
 .era button:disabled {
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .need p {
@@ -754,5 +771,130 @@ h2 + .progress {
 }
 
 .confirm button:disabled {
-  opacity: 0.6;
+  opacity: 0.7;
+}
+
+/* Faded, its "Working…" would be too hard to read. */
+.confirm .delete:disabled {
+  opacity: 1;
+}
+
+/* Laptop: the tree on the left, and what changes on the right. See "6. Laptop" in design/README.md. */
+@media (min-width: 1000px) {
+  main {
+    max-width: 80rem;
+    padding: 1.25rem 2.5rem;
+  }
+
+  .playing h1 {
+    margin-bottom: 1.25rem;
+    text-align: left;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 3rem;
+  }
+
+  .away > .side {
+    display: block;
+  }
+
+  .side,
+  .play {
+    text-align: left;
+  }
+
+  .status {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .status .tree {
+    flex: none;
+    width: min(100%, 50vh);
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .card h3 {
+    font-size: 1.5rem;
+  }
+
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .options button {
+    min-height: 4.5rem;
+  }
+
+  /* The result takes the place of the answers. It names the right one. */
+  .answered .options {
+    display: none;
+  }
+
+  .gear {
+    right: 2rem;
+  }
+
+  .nav {
+    position: absolute;
+    top: 0.75rem;
+    right: 5.5rem;
+    margin: 0;
+  }
+
+  .nav button {
+    padding: 0.5rem 1.5rem;
+  }
+
+  .slots {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .eras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+
+  /* S1 and S6: the picture fills the left half. */
+  .welcome,
+  .settings {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding-left: 50%;
+  }
+
+  .welcome #screen {
+    width: 100%;
+  }
+
+  .settings {
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 32rem;
+    text-align: left;
+  }
+
+  .settings .back {
+    align-self: flex-start;
+  }
+
+  .welcome .tree,
+  .settings .tree-scene {
+    position: absolute;
+    top: 50%;
+    left: 25%;
+    width: min(42%, 75vh);
+    max-width: none;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
 }

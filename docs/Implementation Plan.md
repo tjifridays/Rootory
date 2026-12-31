@@ -201,11 +201,11 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] Turn off your Wi-Fi and answer a question. You see a message with **Try again**. Turn Wi-Fi on and press it. The answer counts once.
 - [X] Open the game in two tabs. Answer 2 questions in the first, then play in the second. The height includes every correct answer from both.
 - [X] Reset in one tab, then answer in the other. You return to the Welcome screen, with no error.
-- [ ] Press F12, open the **Network** tab, refresh and play 3 questions. Every address starts with your public link or your Supabase address.
-- [ ] Press **Credits and sources**. The README opens in a new tab and names the sources and AI tools.
+- [X] Press F12, open the **Network** tab, refresh and play 3 questions. Every address starts with your public link or your Supabase address.
+- [X] Press **Credits and sources**. The README opens in a new tab and names the sources and AI tools.
 - [X] Run `supabase/tests.sql` in Supabase once more. It passes.
 
-- [ ] **You check: approved**
+- [X] **You check: approved**
 
 ---
 
@@ -215,11 +215,11 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### Tasks: do these first
 
-- [ ] **Claude:** make every screen fit small phones and laptops, with buttons that are easy to tap (F11).
-- [ ] **Claude:** make everything work by keyboard: a visible outline on the selected button, Escape to go back, and focus on the result after answering.
-- [ ] **Claude:** make the browser's Back button close Collection, Eras and Settings instead of leaving the game.
-- [ ] **Claude:** check that text is easy to read on the dark background, and that right and wrong never depend on colour alone.
-- [ ] **Claude:** add the empty-state messages from App Flow section 5, such as "All eras open. Keep growing your tree."
+- [x] **Claude:** make every screen fit small phones and laptops, with buttons that are easy to tap (F11).
+- [x] **Claude:** make everything work by keyboard: a visible outline on the selected button, Escape to go back, and focus on the result after answering.
+- [x] **Claude:** make the browser's Back button close Collection, Eras and Settings instead of leaving the game.
+- [x] **Claude:** check that text is easy to read on the dark background, and that right and wrong never depend on colour alone.
+- [x] **Claude:** add the empty-state messages from App Flow section 5, such as "All eras open. Keep growing your tree."
 
 ### Tasks: only if there is time
 

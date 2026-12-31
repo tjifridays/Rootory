@@ -4,18 +4,23 @@ import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWe
 import { announcements, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
+  const browserHistory = globalThis.history;
   let backend;
   let game = null;
   let turn = null; // The question on screen: its option order, the player's choice and the result.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
-  let isAway = false; // True on S4, S5 and S6, where the answer keys must do nothing.
+  let away = null; // On S4, S5 and S6: draws the screen that they cover. The answer keys do nothing there.
+  let isWorking = false; // S5 or S7 is waiting for the backend, and must stay open.
+  let isConfirming = false; // S7 is open.
+  let popupButtons = null; // While S7 or S8 is open, Tab moves only between these.
   let isForgetful = false; // True until the player closes the message about it.
 
-  function show(nodes, isWelcome, focus) {
+  function show({ nodes, popup }, isWelcome, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
     const moveFocus = screen.contains(document.activeElement);
     pitch.hidden = !isWelcome;
     main.className = isWelcome ? 'welcome' : 'playing';
+    popupButtons = popup;
     screen.replaceChildren(...nodes);
     if (focus) focus.focus();
     else if (moveFocus) main.focus({ preventScroll: true });
@@ -25,10 +30,11 @@ export function run({ main, pitch, screen }, connectBackend) {
     lastWelcome = { step, error };
     const parts = drawWelcome({ step, game, error }, { load, start, play, openSettings });
     const isPlayable = !['opening', 'not-loaded', 'unreachable'].includes(step);
-    show(isPlayable ? withNotice(parts.nodes) : parts.nodes, true, parts[focusOn]);
+    show(isPlayable ? withNotice(parts) : parts, true, parts[focusOn]);
   }
 
-  const withNotice = (nodes) => (isForgetful ? [drawForgetful(closeNotice), ...nodes] : nodes);
+  const withNotice = ({ nodes }) => (
+    { nodes: isForgetful ? [drawForgetful(closeNotice), ...nodes] : nodes });
 
   function closeNotice() {
     isForgetful = false;
@@ -36,44 +42,79 @@ export function run({ main, pitch, screen }, connectBackend) {
     else welcome(lastWelcome.step, lastWelcome.error);
   }
 
-  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings' or nothing.
+  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
     const parts = drawGame({ game, turn },
       { choose, retry: send, next, openCollection, openEras, openSettings });
     // Not over a pop-up, which covers everything else.
-    show(turn.unlock ? parts.nodes : withNotice(parts.nodes), false, parts[focusOn]);
+    show(turn.unlock ? parts : withNotice(parts), false, parts[focusOn]);
+  }
+
+  // S4, S5 and S6 each add one step to the browser's history, so that its Back button closes them.
+  // Closing them in any other way takes that step out again. The browser does this a moment later.
+  let isStepLeaving = false;
+  const addStep = () => browserHistory.pushState({ isOpen: true }, '');
+
+  function removeStep() {
+    if (isStepLeaving) return;
+    isStepLeaving = true;
+    browserHistory.back();
+  }
+
+  function goAway(drawBelow) {
+    away = drawBelow;
+    if (!isStepLeaving) addStep();
+  }
+
+  function forgetAway() {
+    away = null;
+    isWorking = false;
+    isConfirming = false;
+  }
+
+  // `drawBelow` draws the same turn again, so the question, its option order and the answer stay as they were.
+  function close() {
+    const drawBelow = away;
+    forgetAway();
+    removeStep();
+    drawBelow();
+  }
+
+  function onHistory({ state }) {
+    if (isStepLeaving) {
+      isStepLeaving = false;
+      if (away) addStep(); // Another screen was opened in the meantime.
+    } else if (away && isWorking) {
+      addStep();
+    } else if (away) {
+      const drawBelow = away;
+      forgetAway();
+      drawBelow();
+    } else if (state?.isOpen) {
+      removeStep(); // The browser's Forward button. There is nothing to open again.
+    }
   }
 
   function openCollection() {
-    isAway = true;
-    const { nodes, focus } = drawCollection(game, closeCollection);
-    show(nodes, false, focus);
-  }
-
-  // Draws the same turn again, so the question, its option order and the answer stay as they were.
-  function closeCollection() {
-    isAway = false;
-    drawTurn('collection');
+    goAway(() => drawTurn('collection'));
+    const parts = drawCollection(game, close);
+    show(parts, false, parts.focus);
   }
 
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
   function eras(change) {
-    const { nodes, focus } = drawEras({ game, change }, { closeEras, playEra });
-    show(nodes, false, focus);
+    isWorking = change?.step === 'working';
+    const parts = drawEras({ game, change }, { close, playEra });
+    show(parts, false, parts.focus);
   }
 
   function openEras() {
-    isAway = true;
+    goAway(() => drawTurn('eras'));
     eras();
   }
 
-  function closeEras() {
-    isAway = false;
-    drawTurn('eras');
-  }
-
   async function playEra(era) {
-    if (era === game.save.current_era) return closeEras();
+    if (era === game.save.current_era) return close();
     eras({ era, step: 'working' });
     try {
       game = await backend.playEra(era);
@@ -81,7 +122,8 @@ export function run({ main, pitch, screen }, connectBackend) {
       console.error(error);
       return eras({ era, step: 'failed' });
     }
-    isAway = false;
+    forgetAway();
+    removeStep();
     if (hasSave(game)) return next(); // An unlock that was waiting comes before the new question.
     turn = null; // Another tab reset the game.
     return welcome('new');
@@ -89,22 +131,23 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   // `resetStep` is asking, working or failed while S7 is open.
   function settings(resetStep, focusOn = 'focus') {
+    isWorking = resetStep === 'working';
+    isConfirming = Boolean(resetStep);
     const isUnreachable = !turn && lastWelcome.step === 'unreachable';
     const parts = drawSettings({ game, isUnreachable, resetStep }, {
-      closeSettings, reset, askReset: () => settings('asking'), cancelReset: () => settings(undefined, 'reset'),
+      close, reset, askReset: () => settings('asking'), cancelReset,
     });
-    show(parts.nodes, false, parts[focusOn]);
+    show(parts, false, parts[focusOn]);
   }
+
+  const cancelReset = () => settings(undefined, 'reset');
 
   function openSettings() {
-    isAway = true;
+    goAway(() => {
+      if (turn) drawTurn('settings');
+      else welcome(lastWelcome.step, lastWelcome.error, 'settings');
+    });
     settings();
-  }
-
-  function closeSettings() {
-    isAway = false;
-    if (turn) drawTurn('settings');
-    else welcome(lastWelcome.step, lastWelcome.error, 'settings');
   }
 
   async function reset() {
@@ -115,7 +158,8 @@ export function run({ main, pitch, screen }, connectBackend) {
       console.error(error);
       return settings('failed');
     }
-    isAway = false;
+    forgetAway();
+    removeStep();
     turn = null;
     welcome('new');
   }
@@ -157,7 +201,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     } catch (error) {
       console.error(error);
       turn.step = 'failed';
-      drawTurn();
+      drawTurn('retry');
       return;
     }
     game = reply;
@@ -174,9 +218,30 @@ export function run({ main, pitch, screen }, connectBackend) {
     }
   }
 
+  // Keeps the keyboard inside a pop-up: after its last button comes its first.
+  function onTab(event) {
+    if (!popupButtons) return;
+    event.preventDefault();
+    const usable = popupButtons.filter((button) => !button.disabled);
+    const place = usable.indexOf(document.activeElement);
+    const isAtEnd = event.shiftKey ? place <= 0 : place === usable.length - 1;
+    if (isAtEnd) usable.at(event.shiftKey ? -1 : 0)?.focus();
+    else usable[place + (event.shiftKey ? -1 : 1)].focus();
+  }
+
+  // Escape does nothing on S8, so that no unlock is missed.
+  function onEscape() {
+    if (!away || isWorking) return;
+    if (isConfirming) cancelReset();
+    else close();
+  }
+
   function onKey(event) {
-    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return undefined;
-    if (isAway || turn?.step !== 'asking' || !/^[1-4]$/.test(event.key)) return undefined;
+    if (event.ctrlKey || event.altKey || event.metaKey) return undefined;
+    if (event.key === 'Tab') return onTab(event);
+    if (event.repeat) return undefined;
+    if (event.key === 'Escape') return onEscape();
+    if (away || turn?.step !== 'asking' || !/^[1-4]$/.test(event.key)) return undefined;
     const position = turn.order[event.key - 1];
     return position === undefined ? undefined : choose(position);
   }
@@ -214,6 +279,9 @@ export function run({ main, pitch, screen }, connectBackend) {
   }
 
   document.addEventListener('keydown', onKey);
+  globalThis.addEventListener('popstate', onHistory);
+  // After a refresh on S4, S5 or S6, the step is still there but the screen is not.
+  if (browserHistory.state?.isOpen) removeStep();
   return load();
 }
 

@@ -299,7 +299,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 ## Not drawn yet
 
-- **Other screen sizes.** On a small phone, keep the order and let the page scroll down, never sideways. Use the laptop layout when the window is at least 1000 pixels wide (proposed), and the phone layout in one centred column below that. Prompt 6A checks both.
+- **Other screen sizes.** On a small phone, keep the order and let the page scroll down, never sideways. Use the laptop layout when the window is at least 1000 pixels wide, and the phone layout in one centred column below that. Both are built (prompt 6A).
 - **The other laptop screens.** Only S2 is drawn. "6. Laptop" says how the rest follow it.
 - **Answer numbers.** App Flow gives each answer a number, which is also its key. Put it where the round dot is.
 - **P1 and P2 screens:** story puzzle, sound, Classic rules, second device and animal legends.

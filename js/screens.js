@@ -133,10 +133,9 @@ export function drawWelcome({ step, game, error }, actions) {
 const privacyNote = () =>
   element('p', 'note', 'No login. Your progress is saved online with an anonymous ID.');
 
-// S2, with S3 below the question once it is answered. `turn` is the question on screen:
-// its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
-// `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn }, actions) {
+// The left part of S2 to S5 on a laptop, and the top of S2 on a phone.
+function overview(game, era = currentEra(game)) {
+  const side = element('div', 'side');
   const status = element('div', 'status');
   const facts = element('div', 'facts');
   facts.append(
@@ -146,7 +145,14 @@ export function drawGame({ game, turn }, actions) {
     smallGuardian(game),
   );
   status.append(tree(game.save.height), facts);
+  side.append(element('h2', '', era.name), status);
+  return side;
+}
 
+// S2, with S3 below the question once it is answered. `turn` is the question on screen:
+// its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
+// `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
+export function drawGame({ game, turn }, actions) {
   const { question } = turn;
   const card = element('section', 'card');
   const prompt = element('h3', '', question.prompt);
@@ -159,22 +165,27 @@ export function drawGame({ game, turn }, actions) {
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
   const settings = gear(!isChecking && actions.openSettings);
-  const nodes = [settings, element('h2', '', currentEra(turn.game).name), status, card];
+  const play = element('div', 'play');
+  play.append(card);
+  const columns = element('div', `columns ${turn.step}`);
+  columns.append(overview(game, currentEra(turn.game)), play);
 
-  if (turn.step === 'failed') {
-    nodes.push(errorMessage(SEND_ERROR_TEXT), button('Try again', actions.retry));
-  }
   const collection = button('Collection', !isChecking && actions.openCollection);
   const eras = button('Eras', !isChecking && actions.openEras);
+  const buttons = { collection, eras, settings };
+  if (turn.step === 'failed') {
+    buttons.retry = button('Try again', actions.retry);
+    play.append(errorMessage(SEND_ERROR_TEXT), buttons.retry);
+  }
   const nav = element('div', 'nav');
   nav.append(collection, eras);
-  const buttons = { collection, eras, settings };
-  if (turn.step !== 'answered') return { nodes: [...nodes, nav], focus: prompt, ...buttons };
+  const nodes = [settings, columns, nav];
+  if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
-  nodes.push(panel, nav);
+  play.append(panel);
   if (!turn.unlock) return { nodes, focus: heading, ...buttons };
   const unlock = drawUnlock(turn.unlock, game, actions.next);
-  return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading };
+  return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
 }
 
 // The screen under a pop-up. Nothing in it can be pressed or reached by keyboard.
@@ -210,14 +221,15 @@ function drawUnlock({ animal, era }, game, onContinue) {
     : [regions('Asia', era.regions_asia), regions('The West', era.regions_west)];
   // A player who has just switched to another era is not entering this one.
   const isEntering = era && era.number === game.save.current_era;
+  const go = button(isEntering ? `Enter ${name}` : 'Continue', onContinue);
   box.append(
     scene,
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
     heading,
     ...details,
-    button(isEntering ? `Enter ${name}` : 'Continue', onContinue),
+    go,
   );
-  return { popup, heading };
+  return { popup, heading, buttons: [go] };
 }
 
 function regions(side, names) {
@@ -235,6 +247,15 @@ function backAndHeading(title, onBack) {
   return [back, heading];
 }
 
+// S4 and S5: beside the overview on a laptop, and alone on a phone.
+function besideOverview(game, nodes) {
+  const columns = element('div', 'columns away');
+  const play = element('div', 'play');
+  play.append(...nodes);
+  columns.append(overview(game), play);
+  return [columns];
+}
+
 // S4
 export function drawCollection(game, onBack) {
   const [back, heading] = backAndHeading('Collection', onBack);
@@ -249,13 +270,13 @@ export function drawCollection(game, onBack) {
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
     ...(hint ? [element('p', 'hint', hint)] : []),
   ];
-  return { nodes, focus: heading };
+  return { nodes: besideOverview(game, nodes), focus: heading };
 }
 
 // S5. `change` is { era, step } while a switch is working or has failed.
-export function drawEras({ game, change }, { closeEras, playEra }) {
+export function drawEras({ game, change }, { close, playEra }) {
   const isWorking = change?.step === 'working';
-  const [back, heading] = backAndHeading('Eras', !isWorking && closeEras);
+  const [back, heading] = backAndHeading('Eras', !isWorking && close);
   // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
   let focus = change ? undefined : heading;
   const cards = eraCards(game).map(({ era, state, needs }) => {
@@ -282,7 +303,9 @@ export function drawEras({ game, change }, { closeEras, playEra }) {
     card.append(play);
     return card;
   });
-  return { nodes: [back, heading, ...cards], focus };
+  const list = element('div', 'eras');
+  list.append(...cards);
+  return { nodes: besideOverview(game, [back, heading, list]), focus };
 }
 
 function lock() {
@@ -364,7 +387,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
 // S6, with S7 on top while `resetStep` is asking, working or failed.
 // `focus` is where the keyboard goes next, and `reset` is the button that opens S7.
 export function drawSettings({ game, isUnreachable, resetStep }, actions) {
-  const [back, heading] = backAndHeading('Settings', actions.closeSettings);
+  const [back, heading] = backAndHeading('Settings', actions.close);
   const canReset = hasSave(game);
   const reset = button('', canReset && actions.askReset);
   reset.className = 'row';
@@ -380,13 +403,15 @@ export function drawSettings({ game, isUnreachable, resetStep }, actions) {
   const height = game?.save?.height ?? 0;
   const scene = treeScene(height);
   scene.append(picture('./design/art/landmarks.svg', 'landmarks'));
-  const nodes = [
+  const page = element('div', 'settings');
+  page.append(
     back, heading, credits, reset, scene,
     element('p', 'note', 'Your progress is saved online with an anonymous ID.'),
-  ];
+  );
+  const nodes = [page];
   if (!resetStep) return { nodes, focus: heading, reset };
   const confirm = drawConfirmReset(game.save, resetStep, actions);
-  return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus };
+  return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus, popup: [confirm.remove, confirm.cancel] };
 }
 
 function treeScene(height) {
@@ -414,5 +439,5 @@ function drawConfirmReset(save, step, actions) {
     remove,
     cancel,
   );
-  return { popup, focus: isWorking ? heading : cancel };
+  return { popup, focus: isWorking ? heading : cancel, remove, cancel };
 }

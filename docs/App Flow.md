@@ -246,9 +246,10 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 ### Keyboard and browser controls
 
 - **Tab** and **Enter** reach every button. Keys **1–4** choose an answer.
-- When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link.
-- **Escape** acts as Back, Cancel, Close or Done. On S8 it does nothing, so no unlock is missed.
-- The browser's Back button closes S4, S5 or S6 instead of leaving the game.
+- When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link. If an answer could not be sent, focus moves to **Try again**.
+- On S7 and S8, Tab stays inside the pop-up. When a screen or S7 closes, focus returns to the button that opened it. After S8, it moves to the next question.
+- **Escape** acts as Back, Cancel, Close or Done. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
+- The browser's Back button closes S4, S5 or S6 instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing.
 
 ## 5. Empty, loading and error states
 
