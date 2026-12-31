@@ -57,6 +57,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in 
 
 - **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. They have the colour of the chosen look (D41): `fruit-peach-lotus.svg`, and for the close view `tree-tall/50-lotus.svg`, are the gold drawings in another colour, with a lighter tint for the leaves. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
 - The tree is gold with a black edge (`#04090c`), and each leaf has a thin one (D41). Older pictures show it without.
+- From 9 m, `tree-wide` is a simpler drawing (D43): four curled branches on each side of the trunk, and five from 12 m, with small leaves. The fruits hang from the curls. Up to 8 m, it is the first drawing. Older pictures show the crowded one.
 - `tree-wide` stays at `20.svg` above 20 m.
 - The dark tree behind the words of S1 is another drawing, `art/tree-welcome.svg`. It never changes with the height.
 

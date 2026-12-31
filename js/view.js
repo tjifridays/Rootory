@@ -242,7 +242,7 @@ export const fruitDrawing = (number, colour) => inColour(number % 2 ? 'fruit-pea
 export const branchDrawing = (number, colour) => inColour(`tree-tall/${number % 2 ? 50 : 100}`, colour);
 
 // Where the fruits hang: on the tips of branches, in the units of the tree's drawings. Until 20 m the branches still grow.
-const WIDE_SPOTS = [[371, 406], [86, 420], [380, 335], [104, 268], [268, 296], [150, 200], [330, 210], [205, 330]];
+const WIDE_SPOTS = [[364, 402], [115, 354], [348, 312], [98, 448], [326, 232], [136, 194], [125, 272], [297, 158]];
 const WIDE_FRUIT = { width: 50, height: 60 };
 export const WIDE_BOX = { width: 440, height: 570 };
 
