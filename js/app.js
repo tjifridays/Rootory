@@ -1,6 +1,6 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
-import { drawPicture, sharePicture } from './picture.js';
+import { drawPicture, savePicture, sharePicture } from './picture.js';
 import { remembered } from './remember.js';
 import {
   drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
@@ -14,6 +14,8 @@ import {
 const chosenLook = remembered('rootory.look');
 // The two guardians that the player put on display, also for this device. js/view.js reads and writes the value.
 const chosenPair = remembered('rootory.pair');
+
+const sharing = { share: sharePicture, save: savePicture };
 
 // The steps of S1 that show the slogan.
 const SLOGAN_STEPS = ['opening', 'new', 'starting', 'returning'];
@@ -67,7 +69,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   const turnParts = () => drawGame(
     { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), chosen: chosenPair.get(), isPhone: isPhone() },
-    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharePicture });
+    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharing });
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
@@ -142,7 +144,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     goAway(backTo('collection'));
     const pair = () => displayedGuardians(game, chosenPair.get());
     const parts = drawCollection(game, pair(), {
-      close, home, draw, share: sharePicture, look: chosenLook.get(), chooseLook: chosenLook.set, read,
+      close, home, draw, share: sharing, look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
 

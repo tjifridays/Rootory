@@ -1691,6 +1691,18 @@ h2 + .progress {
   color: var(--gold-light);
 }
 
+/* The picture itself, small enough to fit one screenshot */
+.shared-picture {
+  display: block;
+  width: min(100%, 48vh);
+  margin: 0.75rem auto 0;
+  border-radius: 0.75rem;
+}
+
+.share .told button {
+  margin-top: 0.75rem;
+}
+
 /* The story puzzle: one picture in parts, which join when it is complete. */
 /* F19: the looks that fruits unlock */
 .looks {

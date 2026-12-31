@@ -419,7 +419,7 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
     ...(share ? [share.area] : []),
     go,
   );
-  return { popup, heading, buttons: share ? [share.button, go] : [go] };
+  return { popup, heading, buttons: share ? [...share.buttons, go] : [go] };
 }
 
 // A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
@@ -445,7 +445,7 @@ function drawFruitUnlock(number, game, colour, onContinue, draw, hand) {
     share.area,
     go,
   );
-  return { popup, heading, buttons: [share.button, go] };
+  return { popup, heading, buttons: [...share.buttons, go] };
 }
 
 function drawStoryUnlock(piece, onContinue) {
@@ -492,9 +492,17 @@ function icon(shape) {
   return drawing;
 }
 
-// A button that shares a picture, for S4 and S8. `draw` gives the PNG and `share` hands it over. The picture is made
-// before the press, because a phone opens its share menu only right after one.
-function shareButton(name, hint, draw, share) {
+const SHARE_TEXTS = {
+  shared: 'This is your picture. If it did not arrive, press Save picture or take a screenshot of it.',
+  saved: 'The picture is in your downloads. Send it to a friend!',
+  shown: 'This is your picture. Press Save picture or take a screenshot of it, then send it to a friend.',
+};
+const PHONE_SAVED_TEXT = 'Look for the picture in your downloads. If it is not there, take a screenshot of it here.';
+
+// A button that shares a picture, for S4 and S8. `draw` gives the picture, `share` hands it over and `save` keeps it as
+// a file. The picture is made before the press, because a phone opens its share menu only right after one. After the
+// press it is also on the page, so that a player gets it even if the phone or the other app cannot take a file.
+function shareButton(name, hint, draw, { share, save }) {
   const node = button('', press);
   const area = element('div', 'share');
   const status = element('div', 'share-status');
@@ -511,21 +519,35 @@ function shareButton(name, hint, draw, share) {
     'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
       + 'A1.5 1.5 0 0 0 18.5 11H18');
 
-  function tell(text) {
+  function tell(text, ...more) {
     status.className = 'share-status told';
-    status.replaceChildren(element('p', '', text));
+    status.replaceChildren(element('p', '', text), ...more);
     status.scrollIntoView?.({ block: 'nearest' }); // On a small phone it may be below the edge.
   }
+
+  let shown;
+  const keep = button('Save picture', () => {
+    save(shown);
+    status.children[0].textContent = PHONE_SAVED_TEXT;
+  });
+  keep.disabled = true; // Until it is on the page.
 
   let isBusy = false;
   async function press() {
     if (isBusy) return;
     isBusy = true;
     try {
-      if (await share(await drawing) === 'saved') {
+      const drawn = await drawing;
+      const result = await share(drawn);
+      drawn.canvas.className = 'shared-picture';
+      drawn.canvas.setAttribute('role', 'img');
+      drawn.canvas.setAttribute('aria-label', 'The picture to share');
+      shown = drawn;
+      keep.disabled = result === 'saved';
+      tell(SHARE_TEXTS[result], drawn.canvas, ...(keep.disabled ? [] : [keep]));
+      if (result === 'saved') {
         clearTimeout(timer);
         label('Saved', TICK);
-        tell('The picture is in your downloads. Send it to a friend!');
         timer = setTimeout(ready, SAVED_SECONDS * 1000);
       }
     } catch (error) {
@@ -540,7 +562,7 @@ function shareButton(name, hint, draw, share) {
   prepare();
   status.append(element('p', '', hint));
   area.append(node, status);
-  return { area, button: node, prepare };
+  return { area, buttons: [node, keep], prepare };
 }
 
 // The story puzzle: one picture in parts. Pressing a part shows its text below the picture.
