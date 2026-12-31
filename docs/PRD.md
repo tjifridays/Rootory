@@ -63,6 +63,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D42 | The game has background music and a sound for every button (F23). The music is one original track for everyone, "Silk Road by Moonlight". Start, Continue and Next sound like a jade chime, the answers like a wood tap, and every other button like paper being cut. The music starts at the first press. Mute and the Sound switch cover everything, and it pauses while the player is in another tab or app. Decided on 1 January 2027 | tan's choice, after listening to samples. The song tan first wanted, from a TV clip, has no known title or permission, so an original piece takes its place. Everything is made in code, so there are no sound files and the security rule stays as it is | tan chose the track, the sounds, and one track for everyone; starting and pausing are proposed |
 | D43 | Eras open by questions, not by the tree. Completing 40% of an era's own questions opens the next era (F08). A question is completed once it is answered right. It then waits until every question of the open eras and every special card is completed, and only then a new round starts. A wrong one comes back at random until it is right. The Eras screen shows an era's progress bar only from 40%, and the bar moves only at 40, 70, 95 and 100%. Tree height still brings fruits and story pieces, and guardians still come from right answers. This replaces the height and guardian needs of eras, in Demo and Classic. Decided on 1 January 2027 | tan's choice. Players see every question, and learn the ones they missed | tan chose the rules. Proposed: special cards do not count towards an era, a finished era hands over to an open one with questions left, and eras that were already open stay open |
 | D44 | An era's progress bar still appears at 40%, and then moves with every completed question. This replaces the four steps of D43. Decided on 1 January 2027 | tan tested the game, and a bar that stood still at 40% looked broken | tan |
+| D45 | The bar on the Eras screen shows from 0% on and moves with every completed question. The steps 40, 70, 95 and 100% belong to the question page: the answer that reaches one shows a small note with the era's bar for 6 seconds (S3). This replaces the bar rules of D43 and D44. Decided on 1 January 2027 | tan explained that the four steps were meant for the question page | tan chose the rule. Proposed: showing the bar from 0%, and a note that needs no press |
 
 ## 3. Problem and target users
 
@@ -105,7 +106,7 @@ All three types count equally towards progress. About one question in four is a 
 | Story puzzle piece | every 5 m | every 10 m |
 | Era 2 opens at | 40% of Era 1's questions completed: 8 of 20 | The same |
 | Era 3 opens at | 40% of Era 2's questions completed: 9 of 21 | The same |
-| An era's progress bar appears at | 40%, and then moves with every completed question | The same |
+| The question page announces an era's progress at | 40, 70, 95 and 100% | The same |
 | Tree fruits grow at (F19) | Every 10 m up to 50 m, then every 20 m up to 100 m, then every 30 m, and 10 m more for each further 50 m: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210, 260 m… | The same (proposed) |
 | Guardian looks (F19) | Lotus pink at 3 fruits, Peacock blue at 4, Cinnabar at 5, Imperial purple at 6, Porcelain at 7 | The same (proposed) |
 
@@ -179,7 +180,7 @@ A wrong answer never shrinks the tree.
 2. **Game:** the tree and its height, the question, animal progress, and what opens the next era.
 3. **Answer:** right or wrong, the explanation, the source link and a Next button. This appears on the Game screen.
 4. **Collection:** 12 animal slots, each with a story on the back of its card once owned (F18), where the player can also put it on display (F22), plus Share my tree (F20) and the story puzzle (F14).
-5. **Eras:** each era shown as locked or open. An open one has its progress bar from 40% on, and a locked one says what opens it.
+5. **Eras:** each era shown as locked or open. An open one has its progress bar, and a locked one says what opens it.
 
 **Look:** dark background with glowing gold lines, and animals shown as mythic guardians in 剪纸 (Chinese paper-cut) style. [`design/`](../design/README.md) holds the approved wireframes, drawings and colours (D24).
 

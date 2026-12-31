@@ -8,7 +8,7 @@
 |---|---|---|
 | [`supabase/schema.sql`](../supabase/schema.sql) | Tables, rules, functions and access | Once, in a new project |
 | [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras, animals and story | After `schema.sql`, and after every change to it |
-| [`supabase/changes/`](../supabase/changes/) | Later changes to the live project, numbered. `001_fruits_and_looks.sql` adds F19, and `002_era_progress.sql` opens eras by questions completed (D43). `003_era_bar.sql` moves an era's bar with every question (D44) | Once each, in the live project only |
+| [`supabase/changes/`](../supabase/changes/) | Later changes to the live project, numbered. `001_fruits_and_looks.sql` adds F19, and `002_era_progress.sql` opens eras by questions completed (D43). `003_era_bar.sql` and `004_era_milestones.sql` move an era's bar with every question and announce its milestones (D44, D45) | Once each, in the live project only |
 | [`supabase/tests.sql`](../supabase/tests.sql) | Backend tests, undone at the end | After either file changes |
 
 **Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Anonymous sign-ins (step 5) are on. The limit in step 6 is for tan to confirm, because only the dashboard shows it.
@@ -60,7 +60,7 @@ erDiagram
 
 | Table | One row for each | Main columns | Features |
 |---|---|---|---|
-| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `fruit_section_metres`, `fruit_step_metres`, `progress_from`, `is_default` | F04, F05, F08, F14, F17, F19 |
+| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `fruit_section_metres`, `fruit_step_metres`, `progress_milestones`, `is_default` | F04, F05, F08, F14, F17, F19 |
 | `eras` | Era | `name`, `regions_asia`, `regions_west`, `is_released` | F08, F13 |
 | `era_requirements` | Era in a mode | `percent`, of the questions of the era before it | F08, F13, F17 |
 | `animals` | Guardian | `position`, `name`, `emoji`, and `legend` for F18 | F01, F05, F18 |
@@ -123,7 +123,7 @@ Every function returns the whole game, so the website never has to work anything
   animals: [{ id, name, emoji, legend, legend_source_url }],       // in zodiac order
   looks: [{ id, name, fruits_needed }],                            // F19
   eras: [{ number, name, regions_asia, regions_west, percent_needed,
-           progress }],   // released only. progress is a percent, or null below progress_from
+           progress }],   // released only. progress is a percent
   save: null, /* or */ {
     height, total_correct, animals: ['tiger'],
     animal_progress, animal_target,                                // "3 of 5"
@@ -134,7 +134,8 @@ Every function returns the whole game, so the website never has to work anything
   },
   result: { question_id, correct, choice, answer, explanation, source_url, credit,
             unlocks: [{ type: 'animal', id }, { type: 'story', number },
-                      { type: 'fruit', number }, { type: 'era', number }] }
+                      { type: 'fruit', number }, { type: 'era', number }],
+            progress: { era, percent } }   // only when this answer reached a milestone, otherwise null
 }
 ```
 

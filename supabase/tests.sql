@@ -196,27 +196,22 @@ begin
     if sqlerrm like 'FAILED%' then raise; end if;
   end;
 
-  -- F08: the progress of an era, and nothing before 40%
+  -- F08: the progress of an era on S5, and the milestones that S3 announces
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000006');
   g := public.start_game();
-  perform pg_temp.ok('F08 Era 2 needs 40% of Era 1', (g #>> '{eras,1,percent_needed}')::int = 40);
+  perform pg_temp.ok('F08 Era 2 needs 40% of Era 1, and a new game is at 0%',
+    (g #>> '{eras,1,percent_needed}')::int = 40 and (g #>> '{eras,0,progress}')::int = 0);
   n := 0;                                      -- Era 1 questions completed, of 20
-  while n < 8 loop
-    perform pg_temp.ok('F08 below 40% there is no progress to show, and Era 2 is closed',
-      g #> '{eras,0,progress}' = 'null' and (g #>> '{save,highest_era}')::int = 1);
+  while n < 20 loop
     kind := g #>> '{save,question,type}';
     g := pg_temp.play(kind = 'standard');      -- every special card wrong: only the era's own questions count
     if kind = 'standard' then n := n + 1; end if;
-  end loop;
-  perform pg_temp.ok('F08 at 40% the bar shows and Era 2 opens',
-    (g #>> '{eras,0,progress}')::int = 40 and (g #>> '{save,highest_era}')::int = 2);
-  g := public.play_era(1);
-  while n < 20 loop
-    kind := g #>> '{save,question,type}';
-    g := pg_temp.play(kind = 'standard');
-    if kind = 'standard' then n := n + 1; end if;
-    perform pg_temp.ok('F08 from 40% on, the bar moves with every completed question',
-      (g #>> '{eras,0,progress}')::int = 5 * n);
+    perform pg_temp.ok('F08 the progress moves with every completed question', (g #>> '{eras,0,progress}')::int = 5 * n);
+    perform pg_temp.ok('F08 Era 2 opens at 40% and not before', (g #>> '{save,highest_era}')::int = case when n < 8 then 1 else 2 end);
+    perform pg_temp.ok('F08 an answer announces 40, 70, 95 and 100% once, and nothing else', g #> '{result,progress}'
+      = case when kind = 'standard' and 5 * n in (40, 70, 95, 100)
+          then jsonb_build_object('era', 1, 'percent', 5 * n) else 'null' end);
+    if n = 8 and (g #>> '{save,current_era}')::int = 2 then g := public.play_era(1); end if;
   end loop;
 
   -- F02: with mistakes, a question answered right waits, and one answered wrong comes back until it is right

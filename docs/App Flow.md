@@ -179,7 +179,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S3 Answer
 
-**Shows:** a tick and "Correct", or a cross and "Not quite", so colour is never the only signal. Below it are the right answer, the explanation, the source link and what changed. The question stays visible, and the result takes the place of its answer buttons.
+**Shows:** a tick and "Correct", or a cross and "Not quite", so colour is never the only signal. Below it are the right answer, the explanation, the source link and what changed. The question stays visible, and the result takes the place of its answer buttons. When the answer brings its era to 40, 70, 95 or 100%, a small note with the era's name and its bar pops up at the top for 6 seconds, or until Next for a player who asked for reduced motion (D45). It needs no press and blocks no button.
 
 | Button | What it does | Goes to |
 |---|---|---|
@@ -206,7 +206,7 @@ Locked slots are not buttons, and neither is an owned guardian whose story the b
 
 ### S5 Eras
 
-**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". An open era has a bar, "Questions completed", once 40% of its questions are completed. It then moves with every completed question. Before 40% there is no bar. A locked era says "Opens when you complete 40% of Era 1". Era 3 appears only once it is released in the database (F13).
+**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". An open era has a bar, "Questions completed", from 0% on. It moves with every completed question. A locked era says "Opens when you complete 40% of Era 1". Era 3 appears only once it is released in the database (F13).
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -295,7 +295,7 @@ The website and the database are separate, so each answer takes one short trip o
 | S2 | No more eras to open | "All eras open. Keep growing your tree." |
 | S4 | Only the first guardian | 1 filled slot, 11 outlines, and "Get 5 right in a row to find your next guardian". After a mistake it counts what is left instead: "Get 7 more right to find your next guardian" |
 | S4 | No story pieces (P1) | Four blank pieces and "First piece at 5 m" |
-| S5 | Only Era 1 open | No bar on Era 1, because Era 2 opens when it reaches 40%. Era 2 is locked, with what opens it |
+| S5 | Only Era 1 open | Era 1 has its bar, from 0% on. Era 2 is locked, with what opens it |
 
 ### Loading states
 
