@@ -11,6 +11,9 @@ import { announcements, hasSave, optionOrder, startErrorText, wornColour } from 
 // The id of the look that the guardians wear. Like sound, it is a choice for this device.
 const chosenLook = remembered('rootory.look');
 
+// The steps of S1 that show the slogan.
+const SLOGAN_STEPS = ['opening', 'new', 'starting', 'returning'];
+
 export function run({ main, pitch, screen }, connectBackend) {
   const browserHistory = globalThis.history;
   // The laptop layout. style.css uses the same width.
@@ -31,7 +34,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   function show({ nodes, popup }, welcomeStep, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
     const moveFocus = screen.contains(document.activeElement);
-    pitch.hidden = !welcomeStep;
+    pitch.hidden = !SLOGAN_STEPS.includes(welcomeStep);
     main.className = welcomeStep ? `welcome ${welcomeStep}` : 'playing';
     popupButtons = popup;
     screen.replaceChildren(...nodes);

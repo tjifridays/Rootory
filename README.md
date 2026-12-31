@@ -1,6 +1,6 @@
 # Rootory
 
-**Grow a World Tree by exploring the history of Asia, the West and the world between them.**
+**Grow a World Tree through the stories of humanity**
 
 **Play it here:** https://rootory-topaz.vercel.app/
 

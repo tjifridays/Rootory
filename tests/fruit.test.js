@@ -87,7 +87,11 @@ test('the tree shows its fruits on its branches, and say how many', async () => 
       assert.equal(tree.attributes['aria-label'], 'World Tree: 41 m, 3 fruits');
     }
   };
-  check(['wide-tree']);
+  // S1 has the dark tree instead, without fruits. The player's own tree comes after Continue.
+  check([]);
+  assert.deepEqual(page.screen.all('img').filter(({ src }) => /tree|fruit/.test(src)).map(({ src }) => src),
+    ['./design/art/tree-welcome.svg']);
+  assert.ok(page.text().includes('41 m · 2 guardians'));
   page.press('Continue');
   check(['wide-tree']);
   for (let height = 0; height < 300; height += 1) {

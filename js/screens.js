@@ -196,12 +196,15 @@ function reloadLink() {
 // `settings` is the button that opens S6.
 // `look` is the id of the look that this device remembers.
 export function drawWelcome({ step, game, error, look }, actions) {
-  const base = element('div', 'base'); // On the front hill, near the thumb.
+  const base = element('div', 'base');
   const scene = element('div', 'scene');
-  scene.append(...skyline());
+  // style.css draws the landmarks: together on a phone, and apart on a laptop.
+  scene.append(picture('./design/art/globe.svg', 'globe'), element('div', 'landmarks'));
   const nodes = [scene, base];
+  // Always the same tree, behind the words. It does not follow the player's height.
+  const darkTree = () => picture('./design/art/tree-welcome.svg', 'dark-tree');
   const newPlayer = (...parts) => {
-    scene.append(element('div', 'shadow'), wideTree({ height: 0 })); // The seedling, and the tree that it can become.
+    scene.append(darkTree());
     base.append(element('p', 'note', 'No login. Your progress is saved online with an anonymous ID.'), ...parts);
   };
   const draw = {
@@ -234,12 +237,12 @@ export function drawWelcome({ step, game, error, look }, actions) {
       const reveal = element('div', 'reveal');
       reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
-      scene.append(wideTree(game.save));
+      scene.append(wideTree(game.save)); // On a phone. A laptop shows the globe with the guardian in it.
       base.append(button('Answer your first question', actions.play));
     },
     returning: () => {
       nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
-      scene.append(wideTree(game.save), newest(game, '', wornColour(game, look)));
+      scene.append(darkTree(), newest(game, '', wornColour(game, look)));
       base.append(button('Continue', actions.play));
     },
   };

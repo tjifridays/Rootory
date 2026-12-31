@@ -69,7 +69,7 @@ Cancelling S11 returns to the screen it was opened from.
 
 ### J1. First question, in under 30 seconds (P0)
 
-1. The player opens the link and sees **S1** with the title, pitch and **Start**.
+1. The player opens the link and sees **S1** with the title, slogan and **Start** in the middle.
 2. They press **Start**. The button shows "Starting…" while the backend signs them in without a name, creates a tree at 0 m, picks one random guardian and saves.
 3. The opening (P1, F21) plays here for about 12 seconds, unless the player skips it.
 4. S1 reveals the guardian: "The Tiger guards your tree."
@@ -142,7 +142,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S1 Welcome
 
-**Shows:** title and World Tree. New players see a one-line pitch, and a seedling in front of the shadow of a grown tree. Returning players see their own tree with their newest two guardians, and their height and guardian count in place of the pitch. New players see, near Start: "No login. Your progress is saved online with an anonymous ID."
+**Shows:** the title, the slogan "Grow a World Tree through the stories of humanity" and one button, in the middle on a phone and on a laptop. Behind them are the globe, the buildings and a dark tree. The tree is always the same drawing: it does not follow the player's height and shows no fruits. Returning players also see their height and guardian count, such as "59 m · 8 guardians", above **Continue**, and their newest two guardians on the front hill, one on each side of the trunk. New players see no guardians and, above Start: "No login. Your progress is saved online with an anonymous ID."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -153,7 +153,11 @@ Buttons without a label here (P1, P2) are P0.
 | Settings (gear) | As soon as the backend replies or cannot be reached. Cannot be pressed during "Starting…" | Opens settings | S6 |
 | I have a code (P2) | No saved game | Asks for the code | S11 |
 
-**The opening (P1, F21)** comes between "Starting…" and the guardian reveal, for a new game only. Four short scenes with one line each link the guardian legends to the World Tree, then to history and the game. The script is in [Opening Animation.md](Opening%20Animation.md). The pitch and the gear are hidden. After about 12 seconds the reveal opens by itself. **Skip to your guardian** and **Escape** open it at once. With reduced motion, all four lines stand still until the button is pressed. A refresh shows S1 with **Continue**.
+**The opening (P1, F21)** comes between "Starting…" and the guardian reveal, for a new game only. Four short scenes with one line each link the guardian legends to the World Tree, then to history and the game. The script is in [Opening Animation.md](Opening%20Animation.md). The slogan and the gear are hidden. After about 12 seconds the reveal opens by itself. **Skip to your guardian** and **Escape** open it at once. With reduced motion, all four lines stand still until the button is pressed. A refresh shows S1 with **Continue**.
+
+**The guardian reveal** hides the title and the slogan. On a laptop, the guardian is inside the globe in the middle. On a phone, the globe is at the top and the seedling stands on the hill.
+
+**If the game cannot load,** the message takes the place of the slogan, the globe and the buildings fade, and there is no tree.
 
 ### S2 Game
 

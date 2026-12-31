@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
 import { guardianCountText } from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
@@ -48,9 +49,46 @@ test('S1 shows a returning player their height, guardian and Continue', async ()
   assert.deepEqual(page.buttons(), ['Settings', 'Continue']);
   assert.ok(page.text().includes('4 m · 1 guardian'));
   assert.deepEqual(shown(page), ['Testosaurus']);
-  assert.ok(page.screen.all('image').some(({ attributes }) => attributes.href === './design/art/tree-wide/4.svg'));
+  assert.deepEqual(trees(page), [DARK_TREE]);
   assert.ok(!page.text().includes('1 guardians'));
   assert.ok(!page.text().includes(ANONYMOUS));
+  page.press('Continue');
+  assert.ok(trees(page).includes('./design/art/tree-wide/4.svg'), 'their own tree');
+  assert.ok(!trees(page).includes(DARK_TREE));
+});
+
+const DARK_TREE = './design/art/tree-welcome.svg';
+const trees = (page) => [
+  ...page.screen.all('img').map(({ src }) => src), ...page.screen.all('image').map(({ attributes }) => attributes.href),
+].filter((address) => /tree|fruit/.test(address));
+
+test('S1 shows the slogan to new and returning players, and not on the reveal or an error', async () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<p id="pitch">Grow a World Tree through the stories of humanity</p>'));
+  const { page } = await open({ load: [() => null], start: [makeGame()] });
+  assert.equal(page.pitch.hidden, false);
+  await page.press('Start');
+  assert.equal(page.pitch.hidden, true, 'the opening');
+  page.press('Skip to your guardian');
+  assert.equal(page.pitch.hidden, true, 'the reveal');
+  assert.equal((await open({ load: [makeGame()] })).page.pitch.hidden, false);
+  assert.equal((await open({ load: [new Error('offline')] })).page.pitch.hidden, true);
+});
+
+test('S1 always shows the same dark tree, without fruits, whatever the height', async () => {
+  assert.ok(existsSync(new URL(`../${DARK_TREE}`, import.meta.url)));
+  for (const game of [null, makeGame({ height: 0 }), makeGame({ height: 59, fruits: 5 })]) {
+    const { page } = await open({ load: [() => game] });
+    assert.deepEqual(trees(page), [DARK_TREE]);
+  }
+});
+
+test('S1 shows no tree when the game cannot load', async () => {
+  const { page } = await open({ load: [new Error('offline')] });
+  assert.deepEqual(trees(page), []);
+  const broken = openFakePage();
+  await run(broken, () => { throw new TypeError('supabase is undefined'); });
+  assert.deepEqual(trees(broken), []);
 });
 
 test('S1 counts every guardian, and shows the newest two', async () => {
