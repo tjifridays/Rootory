@@ -34,7 +34,7 @@ Steps 1 to 4 and 7 are done for the live project. They are here for anyone start
 
 1. Go to [supabase.com/dashboard](https://supabase.com/dashboard), choose **New project**, name it **Rootory**, and pick **Southeast Asia (Singapore)** on the free plan. Let it create a strong database password, and keep that password out of this repository. The region cannot be changed later.
 2. Open **SQL Editor**. Paste all of `supabase/schema.sql` and press **Run**. Supabase may warn that the script changes things; that is expected in a new project.
-3. Do the same with `supabase/seed.sql`. It should show 57 questions, 12 animals and 2 open eras.
+3. Do the same with `supabase/seed.sql`. It should show 57 questions, 12 animals, 2 open eras and 4 story pieces.
 4. Do the same with `supabase/tests.sql`. It should show **All backend tests passed**.
 5. Turn on **Allow anonymous sign-ins** under [Authentication > Sign In / Providers](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/providers).
 6. Raise the limit for anonymous sign-ins from 30 to **300 per hour** under [Authentication > Rate Limits](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/rate-limits). Judges on one network share this limit.
@@ -156,7 +156,7 @@ Every function returns the whole game, so the website never has to work anything
 
 | To change | Do this |
 |---|---|
-| A question, rule, era or animal | Edit `supabase/seed.sql`, run it in the SQL Editor, then run `supabase/tests.sql`. Players see it from their next question, with no push needed. Push as well, so that GitHub matches |
+| A question, rule, era, animal or story piece | Edit `supabase/seed.sql`, run it in the SQL Editor, then run `supabase/tests.sql`. Players see it from their next question, with no push needed. Push as well, so that GitHub matches |
 | A table or function, once people have played | Add a small numbered script in `supabase/changes/`, such as `001_link_codes.sql`, and run it once. Update `schema.sql` to match, for anyone starting fresh. Never run `schema.sql` again on the live project |
 
 Do not edit rows in Supabase's Table Editor. The next run of `seed.sql` would undo it, and the documents would not match.

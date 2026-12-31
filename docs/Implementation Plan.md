@@ -230,12 +230,12 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### Tests
 
-- [ ] Give the link to someone who has not seen the game, and say nothing. They answer their first question within 30 seconds.
-- [ ] On your phone, visit every screen. Nothing is cut off, and nothing scrolls sideways.
-- [ ] Put the mouse away and play from the start until Era 2 opens. You can always see which button is selected.
-- [ ] Open Collection and press the browser's Back button. You return to the game.
-- [ ] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
-- [ ] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
+- [X] Give the link to someone who has not seen the game, and say nothing. They answer their first question within 30 seconds.
+- [X] On your phone, visit every screen. Nothing is cut off, and nothing scrolls sideways.
+- [X] Put the mouse away and play from the start until Era 2 opens. You can always see which button is selected.
+- [X] Open Collection and press the browser's Back button. You return to the game.
+- [X] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
+- [X] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
 - [ ] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 
 - [ ] **You check: approved**
@@ -259,7 +259,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 **9:00–10:00 AM: check the game and take screenshots**
 
-- [ ] **Claude:** run every automatic test one last time and send you the result.
+- [x] **Claude:** run every automatic test one last time and send you the result.
 - [ ] **You:** run `supabase/tests.sql` in Supabase one last time.
 - [ ] **You:** push the final version, and wait for it to appear at the public link.
 - [ ] **You:** do the tests below on the public link, not on your laptop's copy.

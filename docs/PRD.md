@@ -15,7 +15,7 @@ The game is being built by one person in about 8 hours, with AI writing the code
 
 ## 2. Decisions log
 
-All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed" means it was added while writing this document and can still be changed.
+All decisions were made on 31 December 2026, unless the row gives another date. "tan" means tan chose it. "Proposed" means it was added while writing this document and can still be changed.
 
 | # | Decision | Reason | Source |
 |---|---|---|---|
@@ -138,7 +138,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 | Fact | Status |
 |---|---|
-| Qianlong (1711–1799) and George Washington (1732–1799) died in the same year | Widely documented; add a source link |
+| Qianlong (1711–1799) and George Washington (1732–1799) died in the same year | Checked: [Qianlong](https://en.wikipedia.org/wiki/Qianlong_Emperor), [Washington](https://en.wikipedia.org/wiki/George_Washington) |
 | Tang Xianzu (1550–1616) and Shakespeare (1564–1616) died in the same year | [Checked](https://en.wikipedia.org/wiki/Tang_Xianzu) |
 | Confucius (551–479 BC) and the Buddha may have been alive at the same time | Use "may": the Buddha's dates are [estimates](https://www.worldhistory.org/article/493/the-dates-of-the-buddha/) |
 | Confucius and Socrates lived at the same time | **False.** Socrates was born about 10 years after Confucius died. Works well as a trick question |
