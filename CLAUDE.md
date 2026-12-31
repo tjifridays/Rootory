@@ -39,8 +39,8 @@ Two limits: never tick a "You check: approved" line, and never rewrite tan's own
 | You need | Read |
 |---|---|
 | What to build now, and how tan will test it | `docs/Implementation Plan.md` |
-| What a feature (F01–F23) must do, its priority, and what is out of scope | `docs/PRD.md` |
-| Screens (S1–S11), buttons, messages, and empty and error states | `docs/App Flow.md` |
+| What a feature (F01–F24) must do, its priority, and what is out of scope | `docs/PRD.md` |
+| Screens (S1–S12), buttons, messages, and empty and error states | `docs/App Flow.md` |
 | How every screen looks: layout, colours, sizes, tree and guardian drawings | `design/README.md` |
 | Files, how the website uses the backend, security and tests | `docs/TRD.md` |
 | Tables, functions, access rules and how to change them | `docs/Backend Schema.md` |

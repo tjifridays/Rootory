@@ -25,6 +25,7 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | S9 | Guardian legend | Pop-up on S4 | One guardian's short story, on the back of its card, and its place beside the tree | F18, F22 | P2 |
 | S10 | Move to another device | Pop-up on S6 | Shows the one-time code | F16 | P2 |
 | S11 | Enter code | Pop-up on S6 or S1 | Brings progress to this device | F16 | P2 |
+| S12 | How to play | Full screen | The game in four short steps | F24 | P1 |
 
 ## 2. Navigation map
 
@@ -43,12 +44,13 @@ flowchart TD
     S5 -->|Play this era| S2
     S2 <-->|"Settings / Back"| S6["S6 Settings"]
     S1 <-->|"Settings / Back"| S6
+    S2 <-->|"How to play / Back"| S12["S12 How to play"]
     S6 -->|Reset progress| S7["S7 Confirm reset"]
     S7 -->|Cancel| S6
     S7 -->|Delete my progress| S1
 ```
 
-The game's name, and the Collection, Eras and Settings buttons, or the menu that holds them on a phone, also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
+The game's name, and the Collection, Eras, How to play and Settings buttons, or the menu that holds them on a phone, also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
 
 ### Additions for legends, Classic mode and a second device (P2)
 
@@ -172,9 +174,10 @@ Buttons without a label here (P1, P2) are P0.
 | Rumour / Real (Rumour or real?), under the card's label | Locks in the answer | S3 |
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list. Cannot be pressed while an answer is being checked | S5 |
+| How to play | Opens the tutorial. Cannot be pressed while an answer is being checked | S12 |
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
 | Rootory (the game's name, top left) | Opens the start page. Progress stays, and **Continue** returns to the same question or answer, with any unlock still to come. Cannot be pressed while an answer is being checked | S1 |
-| Menu (gear, on a phone) | Opens a short list under the gear: Collection, Eras and Settings. It takes the place of the three buttons above. The gear, a tap outside, **Escape** or the browser's Back button closes it. Cannot be pressed while an answer is being checked | Stays on S2, or S4, S5 or S6 |
+| Menu (gear, on a phone) | Opens a short list under the gear: Collection, Eras, How to play and Settings. It takes the place of the four buttons above. The gear, a tap outside, **Escape** or the browser's Back button closes it. Cannot be pressed while an answer is being checked | Stays on S2, or S4, S5, S6 or S12 |
 | Mute / Unmute (loudspeaker, left of the gear) | Turns all sound on or off, with the music (F23), and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
 
 ### S3 Answer
@@ -197,7 +200,7 @@ Buttons without a label here (P1, P2) are P0.
 | Button | What it does | Goes to |
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
-| Share my tree (P1) | Shares a PNG picture of the tree, its height and all 12 guardians, with locked ones as outlines. The picture is copied first, ready to paste into a chat. Then a phone opens its share menu. After it, a box shows the picture itself, with "Your picture is copied. If it did not arrive, paste it into the chat or press Save picture." and a **Save picture** button. If the phone cannot copy pictures, it saves the picture before the menu opens, and the box says "Your picture is in your downloads. If it did not arrive, send it from there or take a screenshot of it." A phone or an app's own browser that cannot share files shows the same box at once, with "Your picture is copied. Paste it into a chat, or press Save picture." or, if it cannot copy either, "This is your picture. Press Save picture or take a screenshot of it, then send it to a friend." After **Save picture**, the box says "Look for the picture in your downloads. If it is not there, take a screenshot of it here." A computer copies and saves the picture, the button says "Saved" for a few seconds, and the box shows it with "The picture is copied, and it is in your downloads. Paste it into a chat to send it to a friend!", or "The picture is in your downloads. Send it to a friend!" if it could not be copied. Before that, the line below the button says "Makes a picture of your tree and guardians." | Stays on S4 |
+| Share my tree (P1) | Shares a PNG picture of the tree, its height and all 12 guardians, with locked ones as outlines. A phone copies and saves the picture, and then opens its share menu. After it, a box shows the picture itself, with "Your picture is copied and in your downloads. If it did not arrive, add it to the chat as a photo." and a **Save picture** button. An iPhone or iPad only copies it, because its own question about the download would cover the share menu: "Your picture is copied. If it did not arrive, press Save picture or take a screenshot of it." A phone or an app's own browser that cannot share files shows the same box at once, with "Your picture is copied. Press Save picture or take a screenshot of it." If the picture could not be copied, the box says only what did work, or "This is your picture." After **Save picture**, the box says "Look for the picture in your downloads. If it is not there, take a screenshot of it here." A computer copies and saves the picture, the button says "Saved" for a few seconds, and the box shows it with "Your picture is copied and in your downloads. Send it to a friend!" Before that, the line below the button says "Makes a picture of your tree and guardians." | Stays on S4 |
 | Unlocked look (P1) | Changes the colour of all the player's guardians, and of the fruits on the tree, at once, here and on every other screen. This device remembers it | Stays on S4 |
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
 | Owned guardian (P2) | Zooms in its card and turns it over to show its legend. Its two places beside the tree are on the card too (P1, F22). A line below the guardians says "Tap a guardian to read its story or put it on display." | S9 |
@@ -254,6 +257,10 @@ Each unlock plays four short notes, unless sound is off, and its picture grows i
 
 Progress is saved before S8 appears, so refreshing here loses only the announcement.
 
+### S12 How to play (F24)
+
+Four short steps, each with a small drawing: Answer, Grow your tree, Collect guardians, and Open new eras. The number of right answers for a guardian and the percent that opens an era come from the backend. **Back** returns to the same question or answer.
+
 ### S9 to S11 (P2)
 
 **S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story, "See the source (opens in a new tab)", "Select a place beside the tree" with **Left** and **Right** (P1, F22), and **Close**. If a story is too tall for the screen, the card scrolls inside. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
@@ -277,7 +284,7 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 - When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link. If an answer could not be sent, focus moves to **Try again**.
 - On S7, S8, S9 (P2) and the phone's menu, Tab stays inside the pop-up, and keys 1–4 do nothing. When a screen, S7, S9 or the menu closes, focus returns to the button that opened it. On a phone, that is the gear. After S8, it moves to the next question.
 - **Escape** acts as Back, Cancel, Close or Done. During the opening it skips to the guardian. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
-- The browser's Back button closes S4, S5, S6 or the phone's menu instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
+- The browser's Back button closes S4, S5, S6, S12 or the phone's menu instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
 
 ## 5. Empty, loading and error states
 

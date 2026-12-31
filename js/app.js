@@ -3,7 +3,8 @@ import { connect } from './backend.js';
 import { drawPicture, savePicture, sharePicture } from './picture.js';
 import { remembered } from './remember.js';
 import {
-  drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
+  drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawTutorial,
+  drawWelcome,
 } from './screens.js';
 import { isSoundOn, pauseSound, playPress, playUnlock, toggleSound } from './sound.js';
 import {
@@ -29,7 +30,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   let turn = null; // The question on screen: its option order, the player's choice and the result.
   let paused = null; // The turn that the player left with the home button. Continue goes back to it.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
-  let away = null; // On S4, S5, S6 and the phone's menu: draws the screen that they cover. The answer keys do nothing there.
+  let away = null; // On S4, S5, S6, S12 and the phone's menu: draws the screen that they cover. The answer keys do nothing there.
   let isWorking = false; // S5 or S7 is waiting for the backend, and must stay open.
   let closePopup = null; // Closes S7 or S9 while it is open. S8 has only its own buttons.
   let popupButtons = null; // While S7, S8 or S9 is open, Tab moves only between these.
@@ -69,16 +70,16 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   const turnParts = () => drawGame(
     { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), chosen: chosenPair.get(), isPhone: isPhone() },
-    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharing });
+    { choose, retry: send, next, openCollection, openEras, openTutorial, openSettings, openMenu, home, toggleSound, draw, share: sharing });
 
-  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
+  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'tutorial', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
     const parts = turnParts();
     // Not over a pop-up, which covers everything else.
     show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
   }
 
-  // S4, S5 and S6 each add one step to the browser's history, so that its Back button closes them.
+  // S4, S5, S6 and S12 each add one step to the browser's history, so that its Back button closes them.
   // Closing them in any other way takes that step out again. The browser does this a moment later.
   let isStepLeaving = false;
   const addStep = () => browserHistory.pushState({ isOpen: true }, '');
@@ -130,13 +131,13 @@ export function run({ main, pitch, screen }, connectBackend) {
   const draw = ({ colour = wornColour(game, chosenLook.get()), ...subject }) =>
     drawPicture(game, colour, pitch.textContent, subject);
 
-  // The Collection and Eras buttons are hidden on a phone, so the keyboard goes back to the gear there.
+  // The Collection, Eras and How to play buttons are hidden on a phone, so the keyboard goes back to the gear there.
   const backTo = (name) => () => drawTurn(isPhone() ? 'settings' : name);
 
   function openMenu() {
     goAway(backTo('settings'));
     isMenuOpen = true;
-    const menu = drawMenu(withNotice(turnParts()).nodes, { close, openCollection, openEras, openSettings });
+    const menu = drawMenu(withNotice(turnParts()).nodes, { close, openCollection, openEras, openTutorial, openSettings });
     show(menu, undefined, menu.focus);
   }
 
@@ -175,6 +176,12 @@ export function run({ main, pitch, screen }, connectBackend) {
   function openEras() {
     goAway(backTo('eras'));
     eras();
+  }
+
+  function openTutorial() {
+    goAway(backTo('tutorial'));
+    const parts = drawTutorial({ game, look: chosenLook.get() }, { close, home });
+    show(parts, undefined, parts.focus);
   }
 
   async function playEra(era) {
@@ -386,7 +393,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     if (isMenuOpen) close();
     else if (turn && !away) drawTurn();
   });
-  // After a refresh on S4, S5 or S6, the step is still there but the screen is not.
+  // After a refresh on S4, S5, S6 or S12, the step is still there but the screen is not.
   if (browserHistory.state?.isOpen) removeStep();
   return load();
 }

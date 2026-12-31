@@ -15,7 +15,7 @@ const LOOKS = [{ id: 'plain', name: 'Plain', fruits_needed: 0 }, { id: 'porcelai
 // Stands in for the browser's canvas, share menu and downloads, and keeps what they were given.
 // `share` is what navigator.share does. Leave it out for a browser that cannot share files.
 // `copy` is what the clipboard does. Leave it out for a browser that cannot copy pictures.
-async function open(t, { isTouch = false, share, copy, missing = () => false, replies = {}, save } = {}) {
+async function open(t, { isTouch = false, vendor = 'Google Inc.', share, copy, missing = () => false, replies = {}, save } = {}) {
   const page = openFakePage();
   const seen = { texts: [], drawings: [], shared: [], saved: [], steps: [], isBroken: false };
   const pen = new Proxy({}, {
@@ -30,7 +30,7 @@ async function open(t, { isTouch = false, share, copy, missing = () => false, re
   document.createElement = (name) => {
     const node = create(name);
     if (name === 'canvas') Object.assign(node, { getContext: () => pen, toBlob: (done) => done(seen.isBroken ? null : new Blob(['png'])) });
-    if (name === 'a') node.click = () => { seen.saved.push(node.download); seen.steps.push('save'); };
+    if (name === 'a') node.click = () => { seen.saved.push(node.download.replace(/-\d+(?=\.png$)/, '')); seen.steps.push('save'); };
     return node;
   };
   const fakes = {
@@ -45,6 +45,7 @@ async function open(t, { isTouch = false, share, copy, missing = () => false, re
     matchMedia: (query) => ({ matches: query.includes('coarse') ? isTouch : true, addEventListener() {} }),
     ClipboardItem: class { constructor(kinds) { this.kinds = kinds; } },
     navigator: {
+      vendor,
       ...(share && { canShare: () => true, share: async (data) => { seen.shared.push(data); seen.steps.push('share'); return share(); } }),
       ...(copy && { clipboard: { write: async ([item]) => { seen.steps.push(`copy ${Object.keys(item.kinds)}`); return copy(); } } }),
     },
@@ -74,7 +75,7 @@ test('on a computer the button saves a PNG, and says so for 3 seconds', async (t
   assert.deepEqual(seen.saved, []);
   await page.press(SHARE);
   assert.deepEqual(seen.saved, ['rootory.png']);
-  has('The picture is in your downloads.');
+  has('Your picture is in your downloads. Send it to a friend!');
   assert.equal(document.activeElement.textContent.trim(), 'Saved'); // The keyboard keeps its place.
   t.mock.timers.tick(3000);
   assert.ok(page.button(SHARE));
@@ -85,25 +86,32 @@ test('on a phone the button opens the share menu with only the picture', async (
   const { page, seen } = await open(t, { isTouch: true, share: () => {}, copy: () => {} });
   page.press('Collection');
   await page.press(SHARE);
-  assert.deepEqual(seen.saved, []);
   assert.deepEqual(Object.keys(seen.shared[0]), ['files']); // No message and no link.
   const [file] = seen.shared[0].files;
   assert.equal(file.name, 'rootory.png');
   assert.equal(file.type, 'image/png');
 });
 
-test('the picture is copied before the share menu opens, or saved if it cannot be copied', async (t) => {
+test('a phone copies and saves the picture before the share menu opens', async (t) => {
   let isAllowed = true;
   const { page, seen, has } = await open(t, { isTouch: true, share: () => {}, copy: () => { if (!isAllowed) throw new Error('no'); } });
   page.press('Collection');
   await page.press(SHARE);
-  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
-  has('Your picture is copied. If it did not arrive, paste it');
+  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
+  has('Your picture is copied and in your downloads. If it did not arrive, add it to the chat as a photo.');
   isAllowed = false;
   seen.steps.length = 0;
   await page.press(SHARE);
   assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
-  has('Your picture is in your downloads.');
+  has('Your picture is in your downloads. If it did not arrive');
+});
+
+test('an iPhone copies the picture but does not ask about a download over the share menu', async (t) => {
+  const { page, seen, has } = await open(t, { isTouch: true, vendor: 'Apple Computer, Inc.', share: () => {}, copy: () => {} });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
+  has('Your picture is copied. If it did not arrive, press Save picture');
 });
 
 test('a clipboard that never answers does not hold up the share menu', async (t) => {
@@ -122,22 +130,22 @@ test('a computer copies the picture as well as saving it', async (t) => {
   page.press('Collection');
   await page.press(SHARE);
   assert.deepEqual(seen.steps, ['copy image/png', 'save']);
-  has('The picture is copied, and it is in your downloads.');
+  has('Your picture is copied and in your downloads.');
 });
 
 const shownPictures = (page) => page.screen.all('canvas').filter((node) => node.className === 'shared-picture').length;
 
 test('after the share menu the picture is on the page, also if the menu was closed or failed', async (t) => {
   const errors = [undefined, Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
-  const { page, seen, has } = await open(t, { isTouch: true, copy: () => {}, share: () => { const error = errors.shift(); if (error) throw error; } });
+  const { page, seen, has } = await open(t, { isTouch: true, vendor: 'Apple Computer, Inc.', copy: () => {}, share: () => { const error = errors.shift(); if (error) throw error; } });
   page.press('Collection');
   assert.equal(shownPictures(page), 0);
-  for (const text of ['If it did not arrive', 'If it did not arrive', 'Paste it into a chat, or press Save picture']) {
+  for (const text of ['If it did not arrive', 'If it did not arrive', 'Your picture is copied. Press Save picture']) {
     await page.press(SHARE);
     assert.equal(shownPictures(page), 1);
     has(text);
   }
-  assert.deepEqual(seen.saved, []); // Only its own button saves on a phone.
+  assert.deepEqual(seen.saved, []); // Only its own button saves on an iPhone.
   page.press('Save picture');
   assert.deepEqual(seen.saved, ['rootory.png']);
   has('take a screenshot of it here');

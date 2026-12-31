@@ -120,7 +120,7 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 - The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D39), with the era, what opens the next era and the height below it. On a phone 690 pixels tall or less, the height is beside the name. What opens the next era is then on one line, or two even ones, above the hill.
 - The question and its answers are below, as wide as the screen. Two answers sit side by side.
-- The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
+- The gear opens the menu: Collection, Eras, How to play and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
 - On S3 the tree is smaller, and **Next** stays in view.
 
 The other pictures below still show the colours, the labels and the states.
@@ -327,7 +327,7 @@ The other pictures below still show the colours, the labels and the states.
 - Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
 - The game's name is at the top left, above the era (D39). The picture is older and does not show it.
-- Collection, Eras, Mute and Settings move to the top right, as on most websites.
+- Collection, Eras, How to play, Mute and Settings move to the top right, as on most websites.
 - The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
 - S1 is the exception: everything is in the middle, as in its own laptop pictures (D35).
@@ -358,6 +358,10 @@ The other pictures below still show the colours, the labels and the states.
 - After the press, the picture also shows in the box below the button, small enough for one screenshot. On a phone, **Save picture** is below it. The words above it say if the picture is copied or saved (D46).
 - Each has the game's name and slogan at the bottom, and no address.
 - On S8, the new fruit has the same outline **Share with friends** button as a new guardian.
+
+### 8. How to play (F24)
+
+Not drawn first: it follows the Eras screen. Four dark cards with a gold edge, each with a small drawing on a teal square at the left: the lantern, the tree, the player's first guardian and the pagoda. On a laptop the tree stays at the left.
 
 ## Not drawn yet
 

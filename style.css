@@ -1878,6 +1878,50 @@ h2 + .progress {
   font-size: 1.25rem;
 }
 
+/* S12 How to play */
+.steps {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border: 1.5px solid var(--gold-line);
+  border-radius: 1.625rem;
+  background: var(--hill-front);
+}
+
+.step-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.5rem;
+  border-radius: 1rem;
+  background: var(--sea);
+}
+
+.step-picture img {
+  display: block;
+  width: 4.75rem;
+  height: 4.75rem;
+  object-fit: contain;
+}
+
+.steps h3 {
+  margin: 0 0 0.125rem;
+}
+
+.steps p {
+  margin: 0;
+}
+
 /* S5 Eras */
 .era {
   position: relative;
@@ -2787,6 +2831,7 @@ h2 + .progress {
     position: absolute;
     top: 1rem;
     right: calc(var(--edge) + 6rem);
+    grid-template-columns: repeat(3, auto);
     margin: 0;
     padding: 0;
     background: none;

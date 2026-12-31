@@ -195,6 +195,17 @@ export function eraCards(game) {
   });
 }
 
+// S12. An era that opens says how much of the one before it is needed.
+export function tutorialSteps({ mode, eras }) {
+  const percent = eras.find((era) => era.percent_needed)?.percent_needed;
+  return [
+    { title: 'Answer', text: 'Pick an answer. You then see a short explanation and its source.' },
+    { title: 'Grow your tree', text: 'Right answers make it taller, and fruits grow on it. A wrong answer never makes it smaller.' },
+    { title: 'Collect guardians', text: `Get ${mode.animal_target} right in a row to find a new one. After a mistake it takes longer.` },
+    { title: 'Open new eras', text: percent ? `Complete ${percent}% of an era to open the next one.` : 'Keep answering to open the next one.' },
+  ];
+}
+
 // S5, S6 and S7
 
 export const resetText = (save) =>

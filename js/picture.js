@@ -5,7 +5,7 @@ import {
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
-const NAME = 'rootory.png';
+const NAME = 'rootory';
 const GROUND = 1010; // Where the tree and the landmarks stand.
 
 function load(address) {
@@ -180,35 +180,37 @@ async function copyPicture(blob) {
   }
 }
 
-// Keeps the picture first, then opens the share menu of a phone or tablet. A phone copies the picture, or saves it if it
-// cannot copy. A computer copies and saves it. Gives `way`: 'shared' after the menu, 'saved' on a computer, or 'shown'
-// on a phone that cannot share the file. Some apps have a browser of their own that cannot. Saving there could replace
-// the game with the picture, so that takes its own press. `isCopied` says if the picture is on the clipboard.
+// Keeps the picture first, copied and saved, then opens the share menu of a phone or tablet. A computer has no menu.
+// An iPhone or iPad only copies it: it would ask about the download on top of the share menu, which can save it too.
+// Gives `way`: 'shared' after the menu, 'saved' on a computer, or 'shown' on a phone that cannot share the file. Some apps
+// have a browser of their own that cannot. Saving there could replace the game with the picture, so that takes its own
+// press. `isCopied` and `isSaved` say where the picture is.
 export async function sharePicture({ blob }) {
   const { navigator, matchMedia } = globalThis;
   const isCopied = await copyPicture(blob);
   if (!matchMedia?.('(pointer: coarse)').matches) {
     savePicture({ blob });
-    return { way: 'saved', isCopied };
+    return { way: 'saved', isCopied, isSaved: true };
   }
-  const file = new File([blob], NAME, { type: 'image/png' });
-  if (!navigator?.canShare?.({ files: [file] })) return { way: 'shown', isCopied };
-  if (!isCopied) savePicture({ blob });
+  const file = new File([blob], `${NAME}.png`, { type: 'image/png' });
+  if (!navigator?.canShare?.({ files: [file] })) return { way: 'shown', isCopied, isSaved: false };
+  const isSaved = !navigator.vendor?.startsWith('Apple');
+  if (isSaved) savePicture({ blob });
   try {
     await navigator.share({ files: [file] });
   } catch (error) {
     if (error.name !== 'AbortError') { // The player closed the menu.
       console.error(error);
-      return { way: 'shown', isCopied };
+      return { way: 'shown', isCopied, isSaved };
     }
   }
-  return { way: 'shared', isCopied };
+  return { way: 'shared', isCopied, isSaved };
 }
 
 export function savePicture({ blob }) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = NAME;
+  link.download = `${NAME}-${Date.now()}.png`; // A phone would ask about a second file with the same name.
   link.target = '_blank'; // A browser that cannot save opens it beside the game.
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
