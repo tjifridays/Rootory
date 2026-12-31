@@ -199,7 +199,7 @@ test('after an answer, the source and then Next follow the result', async () => 
   await page.press('Option C');
   assert.equal(selected(), '✓ Correct');
   const panel = page.screen.all('section').find((node) => node.className === 'answer');
-  assert.deepEqual(panel.children.map((node) => node.name), ['h3', 'p', 'p', 'p', 'p', 'button']);
+  assert.deepEqual(panel.children.map((node) => node.name), ['h3', 'p', 'p', 'p', 'div', 'p', 'button']);
   assert.equal(panel.children[3].children[0].name, 'a');
 });
 

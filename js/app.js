@@ -15,11 +15,12 @@ export function run({ main, pitch, screen }, connectBackend) {
   let popupButtons = null; // While S7 or S8 is open, Tab moves only between these.
   let isForgetful = false; // True until the player closes the message about it.
 
-  function show({ nodes, popup }, isWelcome, focus) {
+  // `welcomeStep` is the step of S1, or nothing on every other screen.
+  function show({ nodes, popup }, welcomeStep, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
     const moveFocus = screen.contains(document.activeElement);
-    pitch.hidden = !isWelcome;
-    main.className = isWelcome ? 'welcome' : 'playing';
+    pitch.hidden = !welcomeStep;
+    main.className = welcomeStep ? `welcome ${welcomeStep}` : 'playing';
     popupButtons = popup;
     screen.replaceChildren(...nodes);
     if (focus) focus.focus();
@@ -30,7 +31,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     lastWelcome = { step, error };
     const parts = drawWelcome({ step, game, error }, { load, start, play, openSettings });
     const isPlayable = !['opening', 'not-loaded', 'unreachable'].includes(step);
-    show(isPlayable ? withNotice(parts) : parts, true, parts[focusOn]);
+    show(isPlayable ? withNotice(parts) : parts, step, parts[focusOn]);
   }
 
   const withNotice = ({ nodes }) => (
@@ -47,7 +48,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     const parts = drawGame({ game, turn },
       { choose, retry: send, next, openCollection, openEras, openSettings });
     // Not over a pop-up, which covers everything else.
-    show(turn.unlock ? parts : withNotice(parts), false, parts[focusOn]);
+    show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
   }
 
   // S4, S5 and S6 each add one step to the browser's history, so that its Back button closes them.
@@ -98,14 +99,14 @@ export function run({ main, pitch, screen }, connectBackend) {
   function openCollection() {
     goAway(() => drawTurn('collection'));
     const parts = drawCollection(game, close);
-    show(parts, false, parts.focus);
+    show(parts, undefined, parts.focus);
   }
 
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
   function eras(change) {
     isWorking = change?.step === 'working';
     const parts = drawEras({ game, change }, { close, playEra });
-    show(parts, false, parts.focus);
+    show(parts, undefined, parts.focus);
   }
 
   function openEras() {
@@ -137,7 +138,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     const parts = drawSettings({ game, isUnreachable, resetStep }, {
       close, reset, askReset: () => settings('asking'), cancelReset,
     });
-    show(parts, false, parts[focusOn]);
+    show(parts, undefined, parts[focusOn]);
   }
 
   const cancelReset = () => settings(undefined, 'reset');

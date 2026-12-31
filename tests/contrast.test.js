@@ -21,27 +21,30 @@ const faded = (color, behind, opacity) =>
 
 // Text colour, background, where. All use the limit for normal text, even the large text.
 const pairs = [
-  ['text', 'background', 'most text'],
-  ['gold', 'background', 'titles, labels, progress, links, option numbers'],
-  ['background', 'gold', 'buttons'],
-  ['text', '#24523f', 'the right answer'],
-  ['gold', '#24523f', 'the number of the right answer'],
-  ['text', '#232a3d', 'an option under the mouse'],
-  ['gold', '#232a3d', 'the number of that option'],
-  ['text', 'ink', 'messages in S5, S7 and the notice'],
-  ['gold-light', 'background', 'Back, headings, gear'],
-  ['locked-text', 'background', 'gear that cannot be pressed'],
-  ['gold-light', 'ink', 'Collection, Eras and Settings rows'],
+  ['text', 'sea', 'most text, on the lightest part of the sky'],
+  ['gold-light', 'sea', 'titles, headings, links, gear, Back, the next era'],
+  ['text-soft', 'sea', 'guardian progress and the top of the ruler'],
+  ['text', 'hill-back', 'text on the back hill'],
+  ['gold-light', 'hill-back', 'headings on the back hill'],
+  ['text-soft', 'hill-back', 'small text on the back hill'],
+  ['text-soft', 'hill-front', 'the anonymous ID line, and progress in S3'],
+  ['text', 'hill-front', 'S3, era cards, and "could not be sent"'],
+  ['gold-light', 'hill-front', 'Correct, links and era names'],
+  ['warn-text', 'hill-front', 'Not quite'],
+  ['ink', 'lantern-edge', 'the question, on the darkest part of the lantern'],
+  ['gold-light', 'sea', 'the label of a question'],
+  ['ink', 'paper', 'answers'],
+  ['ink', 'paper-off', 'answers that cannot be pressed'],
+  ['ink', '#fff3d0', 'an answer under the mouse'],
+  ['ink', 'gold-button', 'Checking…, Playing now and Open'],
+  ['#fff3d0', 'sea', 'the number of an answer'],
+  ['text', 'ink', 'messages on S1, S5 and S7, and the notice'],
+  ['gold-light', 'ink', 'Collection and Eras buttons, and Settings rows'],
   ['text-soft', 'ink', 'small text in Settings rows'],
-  ['locked-text', 'ink', 'locked guardians'],
+  ['locked-text', 'ink', 'locked guardians, and buttons that cannot be pressed'],
+  ['locked-text', 'night', 'the gear, when it cannot be pressed'],
   ['gold-light', 'globe-dark', 'owned guardians'],
-  ['ink', 'gold-button', 'Playing now and Open'],
-  ['text', 'hill-front', 'era cards'],
-  ['gold-light', 'hill-front', 'era names'],
-  ['button-text', 'gold-button', 'buttons in pop-ups and era cards'],
-  ['text', 'sea', 'pop-ups'],
-  ['gold-light', 'sea', 'pop-up headings'],
-  ['text-soft', 'sea', 'New guardian'],
+  ['button-text', 'gold-button', 'main buttons'],
   ['warn-text', 'sea', 'Delete my progress'],
   ['text', 'night', 'the bottom of a pop-up'],
 ];
@@ -68,14 +71,20 @@ test('"Working…" can be read on the faded buttons', (t) => {
 });
 
 test('the list above names every text colour in style.css', () => {
-  const used = [...css.matchAll(/(?:^|[\s;{])color:\s*(?:var\(--([a-z-]+)\)|([^;]+));/g)].map(([, name, other]) => name ?? other);
+  const used = [...css.matchAll(/(?:^|[\s;{])(?:color|(?<=height \{[^}]*)fill|(?<=ruler-top \{[^}]*)fill):\s*(?:var\(--([a-z-]+)\)|([^;]+));/g)].map(([, name, other]) => name ?? other);
   const known = new Set(pairs.map(([front]) => front));
   assert.ok(used.length > 10);
   assert.deepEqual([...new Set(used)].filter((name) => !known.has(name)), []);
 });
 
+test('the height on a laptop can be read on the globe, as large text', (t) => {
+  const ratio = contrast(rgb('gold-light'), rgb('globe-dark'));
+  t.diagnostic(`${ratio.toFixed(1)} to 1, or ${contrast(rgb('gold-light'), rgb('globe-light')).toFixed(1)} at its lightest`);
+  assert.ok(contrast(rgb('gold-light'), rgb('globe-light')) >= 3);
+});
+
 test('the selection outline is clear on every background', () => {
-  for (const back of ['background', 'ink', 'sea', 'hill-front', 'night']) {
+  for (const back of ['ink', 'sea', 'hill-back', 'hill-front', 'night']) {
     assert.ok(contrast(rgb('text'), rgb(back)) >= 3, back);
   }
 });

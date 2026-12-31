@@ -1,20 +1,23 @@
+/* The approved look: see design/README.md. The colours are copied from design/tokens.css. */
 :root {
   color-scheme: dark;
-  --background: #10141f;
-  --text: #f2eee3;
-  --gold: #e8b94a;
-
-  /* From design/tokens.css, for S4 to S8 */
   --night: #0a2530;
   --sea: #175563;
+  --globe-light: #2f8389;
   --globe-dark: #1d626d;
+  --hill-back: #1b5c66;
   --hill-front: #061a22;
   --ink: #0a2a34;
+  --gold: #f3bd4e;
   --gold-light: #ffe2a0;
   --gold-button: #f3c667;
   --gold-line: #d9b266;
-  --button-text: #10262c;
+  --text: #fbf1da;
   --text-soft: #e4dcc0;
+  --button-text: #10262c;
+  --paper: #f7e6bf;
+  --paper-off: #8fa39c;
+  --lantern-edge: #d9a95c;
   --locked-line: #3c636c;
   --locked-text: #b4c8c6;
   --warn-line: #f2a88f;
@@ -29,118 +32,121 @@
 
 body {
   margin: 0;
-  background: var(--background);
+  background: var(--night);
   color: var(--text);
-  font-family: system-ui, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
 }
 
+/* On a phone: one column, centred in a wider window. --front is how high the front hill stands. */
 main {
+  --edge: max(0.875rem, 50% - 14.5rem);
+  --front: 4.25rem;
   position: relative;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0.25rem var(--edge) 0.75rem;
+  background: linear-gradient(var(--night), var(--sea) 60%, var(--night));
   text-align: center;
 }
 
-h1 {
-  margin: 0 0 1rem;
-  color: var(--gold);
-  font-size: 3rem;
-  line-height: 1.1;
+main:focus,
+h2:focus,
+h3:focus {
+  outline: none;
 }
 
+/* Both hold the parts of a screen. .behind is the screen under a pop-up. */
+#screen,
+.behind {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+h1,
 h2 {
   margin: 0;
-  font-size: 1.5rem;
+  color: var(--gold-light);
+  font-family: var(--heading-font);
+}
+
+h1 {
+  margin-top: 4.25rem;
+  font-size: 3.5rem;
+  line-height: 1.15;
 }
 
 p {
   margin: 0 0 1rem;
 }
 
-main:focus {
-  outline: none;
+/* The title is on S1 only. Elsewhere, only screen readers get it. */
+.playing h1,
+.revealed h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+  clip-path: inset(50%);
 }
 
-.playing {
-  padding-top: 1.5rem;
-}
-
-.playing h1 {
-  font-size: 1.5rem;
-}
-
+/* The main button of a screen, and a link that looks the same */
 button,
 .button {
-  min-height: 3rem;
-  margin: 0.5rem 0 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
   padding: 0.5rem 1.5rem;
-  border: 2px solid var(--gold);
-  border-radius: 0.5rem;
-  background: var(--gold);
-  color: var(--background);
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--gold-button);
+  color: var(--button-text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
-/* A link that looks like a button */
 .button {
-  display: inline-block;
+  display: grid;
+  place-items: center;
   text-decoration: none;
 }
 
-button:focus-visible {
+button:focus-visible,
+a:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
 button:disabled {
-  background: transparent;
-  color: var(--text);
   cursor: default;
 }
 
-.tree {
-  display: block;
-  width: 12rem;
-  max-width: 100%;
-  margin: 0 auto 1rem;
-}
-
-.wood {
-  fill: none;
-  stroke: var(--gold);
-  stroke-linecap: round;
-}
-
-.leaves {
-  fill: #24523f;
-  stroke: var(--gold);
-  stroke-width: 2;
-}
-
-.guardian {
-  margin: 0;
-  font-size: 4rem;
-  line-height: 1.2;
+a {
+  color: var(--gold-light);
 }
 
 .progress {
-  color: var(--gold);
-  font-weight: 600;
+  color: var(--gold-light);
+  font-weight: 700;
 }
 
 .note {
+  color: var(--text-soft);
   font-size: 1rem;
 }
 
 .error {
-  padding: 0.75rem;
-  border: 2px solid var(--text);
-  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid var(--warn-line);
+  border-radius: 1.1rem;
+  background: var(--ink);
 }
 
 /* In index.html, for when the scripts do not load. Never switch this animation off, not even for
@@ -156,10 +162,12 @@ button:disabled {
   }
 }
 
-/* The browser cannot remember the player */
+/* The browser cannot remember the player. Beside the gear. */
 .notice {
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
+  position: relative;
+  z-index: 4;
+  margin: 0.25rem 3rem 0.25rem 0;
+  padding: 0.5rem 1rem;
   border: 1.5px solid var(--gold-line);
   border-radius: 1.1rem;
   background: var(--ink);
@@ -171,173 +179,630 @@ button:disabled {
 }
 
 .notice button {
-  margin: 0.5rem 0 0;
-  border: 0;
+  width: auto;
+  min-height: 2.75rem;
   background: transparent;
   color: var(--gold-light);
 }
 
-/* S4 and S5 have room for S2's left part only on a laptop. */
-.away > .side {
+/* The hills, from back to front: globe and skyline, back hill, tree, front hill, text and buttons.
+   The front hill's edge is 158px above the bottom of its drawing. */
+.hill {
+  position: absolute;
+  bottom: calc(var(--front) - 158px);
+  left: 0;
+  width: 100%;
+  height: 260px;
+  fill: var(--hill-front);
+}
+
+.back-hill {
+  z-index: 1;
+  fill: var(--hill-back);
+}
+
+.front-hill {
+  z-index: 3;
+}
+
+.hill .edge {
+  fill: none;
+  stroke: var(--gold-line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.clouds {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 146px;
+  background: url("./design/art/clouds.svg") bottom / 390px 146px repeat-x;
+}
+
+/* S1 and S6: the globe, the skyline and the tree, standing on the front hill */
+.scene {
+  position: relative;
+  flex: 1;
+  width: calc(100% + 1.75rem);
+  min-height: 15rem;
+  max-height: 34rem;
+  margin: auto -0.875rem 0;
+}
+
+.scene img,
+.shadow,
+.scene .newest {
+  position: absolute;
+}
+
+.scene .globe {
+  bottom: 14%;
+  left: 50%;
+  width: auto;
+  height: min(66%, 20rem);
+  transform: translateX(-50%);
+}
+
+.scene .landmarks {
+  bottom: 3.5rem;
+  left: 0;
+  width: 100%;
+}
+
+.scene .wide-tree,
+.shadow {
+  z-index: 2;
+  bottom: -5%;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 440 / 570;
+  transform: translateX(-50%);
+  filter: var(--glow);
+}
+
+.shadow {
+  height: 84%;
+  bottom: -4%;
+  background: var(--globe-light);
+  mask: url("./design/art/tree-wide/20.svg") center / contain no-repeat;
+  filter: none;
+}
+
+.scene .newest {
+  z-index: 2;
+  bottom: 0;
+  left: 0.25rem;
+  right: 0.25rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.scene .newest .drawing {
+  position: relative;
+  width: 29%;
+  font-size: 4rem;
+  filter: var(--glow);
+}
+
+.newest .drawing img {
+  position: static;
+}
+
+/* The second guardian looks at the first. */
+.scene .newest .drawing + .drawing {
+  transform: scaleX(-1);
+}
+
+/* S1 Welcome */
+.welcome {
+  --front: 9.375rem;
+}
+
+#pitch {
+  max-width: 19rem;
+  margin: 0.5rem auto 0;
+  text-wrap: balance;
+}
+
+.returning #pitch,
+.revealed #pitch,
+.unreachable #pitch,
+.not-loaded #pitch {
   display: none;
 }
 
-/* S2 Game */
-.status {
+.returning .progress {
+  margin: 0.25rem 0 0;
+  font-size: 1.1875rem;
+}
+
+.base {
+  position: relative;
+  z-index: 4;
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0.5rem 0 1rem;
-  text-align: left;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(var(--front) - 0.75rem);
+  padding: 1.25rem 0.625rem 1rem;
 }
 
-.status .tree {
-  flex: 0 0 40%;
-  width: 40%;
-  max-width: 14rem;
-  margin: 0;
+.base .note {
+  max-width: 17rem;
+  margin: 0 auto 0.875rem;
 }
 
-.facts {
-  min-width: 0;
+/* On top of the globe, which fades. */
+.welcome .error {
+  position: absolute;
+  z-index: 4;
+  top: 45%;
+  right: var(--edge);
+  left: var(--edge);
+  font-family: var(--heading-font);
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
-.facts p {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
+.welcome.unreachable .scene,
+.welcome.not-loaded .scene {
+  opacity: 0.35;
 }
 
-.facts .height {
-  font-size: 1.75rem;
+.reveal {
+  position: relative;
+  width: min(90%, 40vh);
+  margin: 3.75rem auto 0;
+}
+
+.reveal .drawing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 9rem;
+  filter: var(--glow);
+}
+
+.announcement {
+  position: relative;
+  z-index: 4;
+  max-width: 19rem;
+  margin: 0.75rem auto 0;
+  text-wrap: balance;
+  font-family: var(--heading-font);
+  font-size: 1.875rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 
-.emoji {
-  margin-right: 0.4rem;
+.revealed .scene {
+  min-height: 9rem;
 }
 
-h3 {
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
+.revealed .scene .globe {
+  display: none;
+}
+
+.revealed .scene .wide-tree {
+  height: 33rem;
+}
+
+/* S2 Game: the tree on the left, the question and answers on the right */
+.columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 32% 68%;
+}
+
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 3.125rem;
+  text-align: left;
+}
+
+.side h2 {
+  position: absolute;
+  top: 0;
+  left: 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 2.75rem;
+  white-space: nowrap;
+}
+
+.next-era {
+  position: relative;
+  z-index: 4;
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.35;
 }
 
-h3:focus {
-  outline: none;
+/* S4 and S5 have room for this part only on a laptop, and only a laptop has a globe here. */
+.away > .side,
+.side .globe,
+.side .landmarks {
+  display: none;
+}
+
+.tall-tree {
+  z-index: 2;
+  overflow: visible;
+  width: calc(100% + 0.875rem);
+  margin: auto 0 0 -0.875rem;
+}
+
+.ruler-mark {
+  stroke: var(--gold-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.plant {
+  filter: var(--glow);
+}
+
+.ruler-top {
+  fill: var(--text-soft);
+  font-size: 16px;
+}
+
+.height {
+  fill: var(--gold-light);
+  font-family: var(--heading-font);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* The line from which the lantern hangs */
+.play {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card {
+  position: relative;
+  margin: 3.375rem 0 1.75rem;
+}
+
+.columns:not(.away) > .play::before {
+  position: absolute;
+  top: -0.25rem;
+  left: calc(50% - 1px);
+  height: 3.75rem;
+  border-left: 2px solid var(--gold);
+  content: "";
+}
+
+.lantern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  min-height: clamp(15rem, 39vh, 20.5rem);
+  padding: 2.125rem 1.5rem 0;
+  border-radius: 20% / 50%;
+  background: radial-gradient(circle at 50% 42%, #fff3d0, #f6dca0 55%, var(--lantern-edge));
+  box-shadow: 0 0 2rem rgb(255 210 122 / 35%);
+  color: var(--ink);
+}
+
+/* The lantern's two wooden bars */
+.card::before,
+.card::after {
+  position: absolute;
+  z-index: 1;
+  top: -0.25rem;
+  right: 15%;
+  left: 15%;
+  height: 0.9375rem;
+  border: 1.5px solid var(--gold);
+  border-radius: 0.5rem;
+  background: radial-gradient(circle, var(--gold) 2.2px, transparent 2.7px) center / 18px 100% round, var(--ink);
+  content: "";
+}
+
+.card::after {
+  top: auto;
+  bottom: -0.25rem;
+}
+
+h3 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 1.1875rem;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+h3.long {
+  font-size: 1.0625rem;
 }
 
 .label {
-  margin: 0 0 0.25rem;
-  color: var(--gold);
+  margin: 0 0 0.375rem;
+  padding: 0.1rem 0.875rem;
+  border-radius: 1rem;
+  background: var(--sea);
+  color: var(--gold-light);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* The dark floor of the lantern, with the guardians standing on it */
+.lantern .newest {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  width: calc(100% + 3rem);
+  margin-top: auto;
+  padding: 0.5rem 0 3.75rem;
+}
+
+.lantern .newest::after {
+  position: absolute;
+  bottom: 0;
+  left: -10%;
+  width: 120%;
+  height: 4rem;
+  border-radius: 50% 50% 0 0 / 0.75rem 0.75rem 0 0;
+  background: var(--ink);
+  content: "";
+}
+
+.lantern .drawing {
+  position: relative;
+  z-index: 1;
+  width: 37%;
+}
+
+/* The lantern's tassel is above this line. */
+.towards {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.play > .towards::before {
+  position: absolute;
+  top: -1.5rem;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 1.125rem;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 5px);
+  content: "";
+}
+
+.towards p {
+  flex: none;
+  margin: 0;
   font-weight: 600;
 }
 
+.spots {
+  display: flex;
+  flex: 1 0 min-content;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.spots span {
+  flex: 0 1 0.75rem;
+  min-width: 0.5rem;
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--globe-light);
+  opacity: 0.6;
+}
+
+.spots .lit {
+  background: var(--gold-button);
+  opacity: 1;
+}
+
+.answers,
 .options {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5625rem;
   counter-reset: option;
 }
 
 .options button {
-  width: 100%;
-  margin: 0;
-  padding: 0.6rem 1rem;
-  background: transparent;
-  color: var(--text);
+  position: relative;
+  min-height: 3.875rem;
+  padding: 0.5rem 1rem 0.5rem 3.125rem;
+  border-radius: 1.9375rem 1.375rem 1.375rem 1.9375rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 /* The number is the key that chooses this option. */
 .options button::before {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--sea);
+  color: #fff3d0;
   counter-increment: option;
   content: counter(option);
-  display: inline-block;
-  width: 1.5rem;
-  color: var(--gold);
+  line-height: 1.75rem;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.options.two button {
+  min-height: 5rem;
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
 }
 
 .options button:hover:enabled {
-  background: #232a3d;
+  background: #fff3d0;
 }
 
 .options button:disabled {
-  border-color: #6b7080;
+  background: var(--paper-off);
 }
 
-.options .right:disabled,
-.options .chosen:disabled {
-  border-color: var(--gold);
+.options .checking:disabled {
+  outline: 3px solid var(--text);
+  background: var(--gold-button);
 }
 
-.options .right:disabled {
-  background: #24523f;
-}
-
+/* "Your answer", below the option's text */
 .mark {
   display: block;
-  padding-left: 1.5rem;
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: 0.875rem;
 }
 
-/* S3 Answer */
-.answer {
-  margin-top: 1rem;
+/* The answer could not be sent: the message covers the answers. */
+.sorry {
+  z-index: 1;
   padding: 1rem;
-  border: 2px solid var(--gold);
-  border-radius: 0.5rem;
+  border: 1.5px solid var(--gold-line);
+  border-radius: 1.625rem;
+  background: var(--hill-front);
+}
+
+.failed .options,
+.sorry {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.sorry .error {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--heading-font);
+  font-weight: 700;
+}
+
+/* S3 Answer: it slides over the answers and the tree. The panel names the right answer. */
+.answered .answers,
+.answered .newest {
+  display: none;
+}
+
+.answered .lantern {
+  justify-content: center;
+  min-height: clamp(12rem, 31.5vh, 16.75rem);
+  padding-bottom: 2.125rem;
+}
+
+.answered .card {
+  margin-bottom: 0.875rem;
+}
+
+/* As wide as both columns */
+.answer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: calc(100% / 0.68 + 1.75rem);
+  margin: 0 -0.875rem 0 calc(-32% / 0.68 - 0.875rem);
+  padding: 1rem 1.25rem 0.875rem;
+  border-top: 1.5px solid var(--gold-line);
+  border-radius: 2rem 2rem 0 0;
+  background: var(--hill-front);
   text-align: left;
 }
 
 .answer p {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.625rem;
   overflow-wrap: anywhere;
 }
 
 .answer h3 {
   margin-bottom: 0.5rem;
-  color: var(--gold);
+  color: var(--gold-light);
+  font-size: 1.75rem;
+}
+
+.answer.wrong h3 {
+  color: var(--warn-text);
+}
+
+.answer h3 + p {
+  font-weight: 700;
+}
+
+.answer .towards {
+  margin-top: auto;
+}
+
+.answer .towards p {
+  margin: 0;
 }
 
 .answer button {
-  width: 100%;
-  margin: 0.25rem 0 0;
-}
-
-a {
-  color: var(--gold);
+  flex: none;
 }
 
 /* Easy to tap */
 .answer a {
   display: inline-block;
-  padding: 0.6rem 0;
-}
-
-a:focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 3px;
-}
-
-.play > .error {
-  margin-top: 1rem;
+  padding: 0.7rem 0;
 }
 
 .nav {
+  position: relative;
+  z-index: 4;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
-  margin-top: 1rem;
+  margin-top: 0.625rem;
 }
 
 .nav button {
-  margin: 0;
-  padding: 0.5rem;
+  min-height: 2.875rem;
+  padding: 0.25rem 0.5rem;
   border: 1.5px solid var(--gold-line);
-  border-radius: 1.5rem;
   background: var(--ink);
   color: var(--gold-light);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.nav button:disabled {
+  color: var(--locked-text);
+}
+
+/* The answer panel reaches the bottom. */
+.answered ~ .nav {
+  margin: 0 -0.875rem -0.75rem;
+  padding: 0 0.875rem 0.75rem;
+  background: var(--hill-front);
 }
 
 .drawing {
@@ -352,9 +817,38 @@ a:focus-visible {
   height: auto;
 }
 
+/* S4 and S5 on a phone */
+.columns.away {
+  grid-template-columns: 100%;
+}
+
+.away .play {
+  padding-bottom: 9.5rem;
+}
+
+.away .play:has(.hint) {
+  padding-bottom: 0.75rem;
+}
+
+.settings {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  text-align: left;
+}
+
+.settings .note {
+  position: relative;
+  z-index: 4;
+  max-width: 15rem;
+  margin: 1.5rem auto 0.375rem;
+  text-align: center;
+}
+
 /* Pop-ups: S7 Confirm reset and S8 Unlock */
 .popup {
   position: fixed;
+  z-index: 10;
   inset: 0;
   display: flex;
   overflow-y: auto;
@@ -375,7 +869,7 @@ a:focus-visible {
   background: linear-gradient(var(--sea), var(--night));
 }
 
-.scene {
+.picture {
   position: relative;
   max-width: 16rem;
   margin: 0 auto 1rem;
@@ -386,7 +880,7 @@ a:focus-visible {
   width: 100%;
 }
 
-.scene .drawing {
+.picture .drawing {
   position: absolute;
   inset: 0 -1rem;
   display: grid;
@@ -407,7 +901,7 @@ a:focus-visible {
 }
 
 /* The skyline reaches both edges of the pop-up. */
-.new-era .scene {
+.new-era .picture {
   max-width: none;
   margin: 0 -1.5rem 1rem;
 }
@@ -452,6 +946,9 @@ h2:focus {
 /* S4 Collection, S5 Eras and S6 Settings */
 .back {
   display: block;
+  align-self: flex-start;
+  width: auto;
+  min-height: 2.75rem;
   margin: 0;
   padding: 0.5rem 0.75rem 0.5rem 0;
   border: 0;
@@ -514,7 +1011,9 @@ h2 + .progress {
 }
 
 .hint {
-  margin: 1.25rem 0 0;
+  margin: auto 0 0;
+  padding-top: 9rem;
+  text-align: center;
 }
 
 /* S5 Eras */
@@ -618,6 +1117,8 @@ h2 + .progress {
 }
 
 .era button:disabled {
+  background: var(--gold-button);
+  color: var(--button-text);
   opacity: 0.7;
 }
 
@@ -644,12 +1145,13 @@ h2 + .progress {
 /* S6 Settings */
 .gear {
   position: absolute;
-  top: 0.75rem;
-  right: 0.5rem;
-  width: 3rem;
+  z-index: 4;
+  top: 0.25rem;
+  right: calc(var(--edge) - 0.25rem);
+  width: 2.75rem;
+  min-height: 2.75rem;
   margin: 0;
-  padding: 0.6rem;
-  border: 0;
+  padding: 0.625rem;
   background: transparent;
   color: var(--gold-light);
 }
@@ -662,6 +1164,7 @@ h2 + .progress {
 }
 
 .gear:disabled {
+  background: transparent;
   color: var(--locked-text);
 }
 
@@ -677,9 +1180,11 @@ h2 + .progress {
 
 /* A button, or a link that looks the same */
 .row {
+  position: relative;
+  z-index: 4;
   display: block;
   width: 100%;
-  margin: 1rem 0;
+  margin: 0.75rem 0 0;
   padding: 0.9rem 1.4rem;
   border: 1.5px solid var(--gold-line);
   border-radius: 1.6rem;
@@ -710,17 +1215,22 @@ h2 + .progress {
   color: var(--locked-text);
 }
 
-.tree-scene {
-  max-width: 20rem;
-  margin-top: 2rem;
+.back + h2 + .row {
+  margin-top: 1.25rem;
 }
 
-.tree-scene .globe {
-  width: 80%;
-  margin: 0 auto;
+.outside {
+  position: absolute;
+  top: 50%;
+  right: 1.4rem;
+  width: 1.375rem;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
 }
 
-.wide-tree {
+.tree-scene .wide-tree {
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -734,13 +1244,8 @@ h2 + .progress {
   background: var(--sea);
 }
 
-.confirm .tree-scene {
+.tree-scene {
   max-width: 9rem;
-  margin-top: 0;
-}
-
-.confirm .tree-scene .globe {
-  width: 100%;
 }
 
 .confirm h2 {
@@ -779,79 +1284,256 @@ h2 + .progress {
   opacity: 1;
 }
 
+/* A very small phone: keep the main button of S1 in view. */
+@media (max-width: 999px) and (max-height: 640px) {
+  .welcome {
+    --front: 8.75rem;
+  }
+
+  h1 {
+    margin-top: 2.75rem;
+    font-size: 3rem;
+  }
+
+  .welcome .scene {
+    min-height: 10.5rem;
+  }
+
+  .welcome .scene .landmarks {
+    bottom: 2rem;
+  }
+
+  .reveal {
+    margin-top: 2.75rem;
+  }
+
+  .revealed .scene {
+    min-height: 6.5rem;
+  }
+
+  .revealed .scene .landmarks {
+    display: none;
+  }
+
+  .revealed .scene .wide-tree {
+    height: 22rem;
+  }
+}
+
 /* Laptop: the tree on the left, and what changes on the right. See "6. Laptop" in design/README.md. */
 @media (min-width: 1000px) {
   main {
-    max-width: 80rem;
-    padding: 1.25rem 2.5rem;
+    --edge: max(2rem, 50% - 38rem);
+    --front: 2.875rem;
+    padding: 1rem var(--edge) 1.875rem;
   }
 
-  .playing h1 {
-    margin-bottom: 1.25rem;
-    text-align: left;
+  .gear {
+    top: 1rem;
   }
 
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 3rem;
+  .notice {
+    margin: 0 23rem 0.5rem 0;
+  }
+
+  .welcome .notice {
+    margin: 0 0 1rem;
+  }
+
+  .columns,
+  .columns.away {
+    grid-template-columns: 34% 66%;
   }
 
   .away > .side {
+    display: flex;
+  }
+
+  .side {
+    padding-top: 3.125rem;
+  }
+
+  .side h2 {
+    left: 0;
+    font-size: 1.375rem;
+  }
+
+  .next-era {
+    font-size: 0.9375rem;
+  }
+
+  .side .globe,
+  .side .landmarks {
+    position: absolute;
     display: block;
+    left: 0;
+    width: 92%;
+    max-width: 27rem;
+    opacity: 0.75;
   }
 
-  .side,
+  .side .globe {
+    bottom: 8.5rem;
+  }
+
+  .side .landmarks {
+    bottom: 6.5rem;
+  }
+
+  /* Far below the clouds */
+  .clouds ~ .columns .landmarks {
+    display: none;
+  }
+
+  .tall-tree {
+    align-self: flex-start;
+    width: auto;
+    height: min(100vh - 9rem, 44rem);
+    margin: auto 0 0.375rem;
+  }
+
+  .plant {
+    transform: translateX(90px);
+  }
+
   .play {
-    text-align: left;
+    padding-left: 1.5rem;
   }
 
-  .status {
-    flex-direction: column-reverse;
-    align-items: flex-start;
+  .card {
+    width: min(100%, 43.75rem);
+    margin: 4.75rem auto 1.75rem;
   }
 
-  .status .tree {
+  .columns:not(.away) > .play::before {
+    top: -1rem;
+    left: calc(50% + 0.75rem - 1px);
+    height: 5.75rem;
+  }
+
+  .lantern {
+    position: relative;
+    justify-content: center;
+    min-height: clamp(13rem, 40vh, 18.5rem);
+    padding: 1.75rem 21% 4rem;
+    border-radius: 16% / 50%;
+  }
+
+  h3,
+  h3.long {
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    line-height: 1.28;
+  }
+
+  .lantern .newest {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: space-between;
+    width: auto;
+    padding: 0 5% 3.25rem;
+  }
+
+  .lantern .newest::after {
+    height: 3.5rem;
+  }
+
+  .lantern .drawing {
+    width: 16%;
+  }
+
+  .lantern .drawing + .drawing {
+    transform: scaleX(-1);
+  }
+
+  .towards {
+    justify-content: flex-start;
+    gap: 1rem;
+    font-size: 1rem;
+  }
+
+  .spots {
     flex: none;
-    width: min(100%, 50vh);
-    max-width: none;
-    margin: 0 auto;
+    justify-content: flex-start;
   }
 
-  .card h3 {
-    font-size: 1.5rem;
+  .spots span {
+    flex: none;
+    width: 0.75rem;
   }
 
   .options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
   }
 
-  .options button {
-    min-height: 4.5rem;
+  .options button,
+  .options.two button {
+    min-height: 4.75rem;
+    padding-left: 4.375rem;
+    border-radius: 2.375rem 1.625rem 1.625rem 2.375rem;
+    font-size: 1.1875rem;
   }
 
-  /* The result takes the place of the answers. It names the right one. */
-  .answered .options {
-    display: none;
+  .options button::before {
+    left: 1.125rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    line-height: 2.25rem;
   }
 
-  .gear {
-    right: 2rem;
+  .sorry {
+    justify-self: center;
+    width: min(100%, 30rem);
   }
 
-  .nav {
-    position: absolute;
-    top: 0.75rem;
-    right: 5.5rem;
+  /* The result takes the place of the answers. */
+  .answered .lantern {
+    min-height: 8.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .answered h3 {
+    font-size: 1.375rem;
+  }
+
+  .answer {
+    flex: none;
+    width: 100%;
     margin: 0;
+    padding: 0.75rem 1.5rem 1rem;
+    border: 1.5px solid var(--gold-line);
+    border-radius: 1.625rem;
+  }
+
+  .nav,
+  .answered ~ .nav {
+    position: absolute;
+    top: 1rem;
+    right: calc(var(--edge) + 3.25rem);
+    margin: 0;
+    padding: 0;
+    background: none;
   }
 
   .nav button {
-    padding: 0.5rem 1.5rem;
+    padding: 0.25rem 1.5rem;
   }
 
   .slots {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .hint {
+    margin-top: 0;
+    padding-top: 1.25rem;
+  }
+
+  .away .play,
+  .away .play:has(.hint) {
+    padding-bottom: 3.5rem;
   }
 
   .eras {
@@ -862,39 +1544,67 @@ h2 + .progress {
   }
 
   /* S1 and S6: the picture fills the left half. */
-  .welcome,
-  .settings {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .welcome {
+    --front: 4.5rem;
     justify-content: center;
-    min-height: 100vh;
-    padding-left: 50%;
+    padding-left: 52%;
+  }
+
+  .welcome h1 {
+    margin-top: 0;
   }
 
   .welcome #screen {
-    width: 100%;
+    flex: none;
+  }
+
+  .welcome .error,
+  .revealed .announcement {
+    position: static;
+    margin: 1rem auto 0;
+  }
+
+  .base {
+    min-height: 0;
+    width: min(100%, 24rem);
+    margin: 0 auto;
+  }
+
+  .scene,
+  .revealed .scene {
+    position: absolute;
+    bottom: var(--front);
+    left: calc((52% - min(52%, 34rem)) / 2);
+    width: min(52%, 34rem);
+    height: calc(100% - 5.5rem);
+    max-height: 40rem;
+    margin: 0;
+  }
+
+  .scene .globe {
+    height: min(74%, 27rem);
+  }
+
+  .reveal {
+    position: absolute;
+    top: 3rem;
+    left: 26%;
+    width: min(44%, 62vh);
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  .revealed .scene .wide-tree {
+    height: 30rem;
   }
 
   .settings {
-    align-items: stretch;
-    justify-content: flex-start;
-    min-height: 32rem;
-    text-align: left;
+    padding-left: 52%;
   }
 
-  .settings .back {
-    align-self: flex-start;
-  }
-
-  .welcome .tree,
-  .settings .tree-scene {
-    position: absolute;
-    top: 50%;
-    left: 25%;
-    width: min(42%, 75vh);
+  .settings .note {
     max-width: none;
-    margin: 0;
-    transform: translate(-50%, -50%);
+    margin: 1rem 0 0;
+    text-align: left;
   }
 }

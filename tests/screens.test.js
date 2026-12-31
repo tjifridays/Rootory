@@ -40,20 +40,26 @@ test('S1 shows no button until the backend replies', async () => {
   assert.deepEqual(page.buttons(), ['Settings', 'Start']);
 });
 
+// The names of the guardians that are shown as drawings.
+const shown = (page) => page.screen.all('img').map(({ alt }) => alt).filter(Boolean);
+
 test('S1 shows a returning player their height, guardian and Continue', async () => {
   const { page } = await open({ load: [makeGame({ height: 4 })] });
   assert.deepEqual(page.buttons(), ['Settings', 'Continue']);
-  for (const text of ['4 m', '1 guardian', '🧪', 'The Testosaurus guards your tree.']) {
-    assert.ok(page.text().includes(text), text);
-  }
+  assert.ok(page.text().includes('4 m · 1 guardian'));
+  assert.deepEqual(shown(page), ['Testosaurus']);
+  assert.ok(page.screen.all('img').some(({ src }) => src === './design/art/tree-wide/4.svg'));
   assert.ok(!page.text().includes('1 guardians'));
   assert.ok(!page.text().includes(ANONYMOUS));
 });
 
-test('S1 says "2 guardians", and keeps showing the first one', async () => {
-  const { page } = await open({ load: [makeGame({ height: 9, animals: ['testosaurus', 'fakeling'] })] });
-  assert.ok(page.text().includes('9 m · 2 guardians'));
-  assert.ok(page.text().includes('The Testosaurus guards your tree.'));
+test('S1 counts every guardian, and shows the newest two', async () => {
+  const two = await open({ load: [makeGame({ height: 9, animals: ['testosaurus', 'fakeling'] })] });
+  assert.ok(two.page.text().includes('9 m · 2 guardians'));
+  assert.deepEqual(shown(two.page), ['Testosaurus', 'Fakeling']);
+  const three = await open({ load: [makeGame({ animals: ['testosaurus', 'fakeling', 'mockingbird'] })] });
+  assert.ok(three.page.text().includes('3 guardians'));
+  assert.deepEqual(shown(three.page), ['Fakeling', 'Mockingbird']);
 });
 
 test('the guardian count uses the right word', () => {
@@ -74,7 +80,7 @@ test('Start shows "Starting…", then the guardian, then S2', async () => {
   reply(makeGame());
   await started;
   assert.equal(backend.calls.filter(([name]) => name === 'start').length, 1);
-  assert.ok(page.text().includes('🧪'));
+  assert.ok(page.screen.all('img').some(({ src }) => src === './design/guardians/testosaurus.svg'));
   assert.ok(page.text().includes('The Testosaurus guards your tree.'));
   assert.deepEqual(page.buttons(), ['Settings', 'Answer your first question']);
 
@@ -87,7 +93,8 @@ test('Continue opens S2 with the current era, height and guardian, without anoth
     load: [makeGame({ height: 14, animals: ['fakeling', 'testosaurus'], highest_era: 2, current_era: 2 })],
   });
   page.press('Continue');
-  for (const text of ['Age of Stand-ins', '14 m', '🧦', 'The Fakeling guards your tree.']) {
+  assert.deepEqual(shown(page), ['Fakeling', 'Testosaurus']);
+  for (const text of ['Era 2: Age of Stand-ins', '14 m']) {
     assert.ok(page.text().includes(text), text);
   }
   assert.ok(!page.text().includes('Age of Tests'));

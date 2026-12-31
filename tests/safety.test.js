@@ -157,24 +157,29 @@ test('text from the database that looks like HTML stays text on every screen', a
     choice: 0, answer: 0, unlocks: [{ type: 'animal', id: 'fakeling' }, { type: 'era', number: 2 }] }));
   const { page, has } = await openTab(fakeBackend({ load: [infect(makeGame())], answer: [reply] }));
   const check = () => {
-    has(attack);
     assert.deepEqual(page.screen.all('script'), []);
     assert.deepEqual(page.screen.all('a'), []);
     // The only pictures are the game's own drawings.
     page.screen.all('img').forEach(({ src }) => assert.match(src, /^\.\/design\//));
   };
   check();
+  assert.ok(page.screen.all('img').some(({ alt }) => alt === attack)); // S1 names a guardian only here.
   page.press('Continue');
+  has(attack);
   check();
   for (const screen of ['Collection', 'Eras']) {
     page.press(screen);
+    has(attack);
     check();
     page.press('Back');
   }
   await page.press(attack);
+  has(attack);
   check();
   page.press('Next');
+  has(attack);
   check();
   page.press('Continue');
+  has(attack);
   check();
 });

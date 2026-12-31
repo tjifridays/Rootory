@@ -141,7 +141,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S1 Welcome
 
-**Shows:** title, one-line pitch and World Tree. New players see a seedling in front of the shadow of a grown tree, and returning players see their own. Returning players also see their height and guardian count. New players see, near Start: "No login. Your progress is saved online with an anonymous ID."
+**Shows:** title and World Tree. New players see a one-line pitch, and a seedling in front of the shadow of a grown tree. Returning players see their own tree with their newest two guardians, and their height and guardian count in place of the pitch. New players see, near Start: "No login. Your progress is saved online with an anonymous ID."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S3 Answer
 
-**Shows:** a tick and "Correct", or a cross and "Not quite", so colour is never the only signal. Below it are the right answer, the explanation, the source link and what changed. The question stays visible, and its answer buttons no longer work.
+**Shows:** a tick and "Correct", or a cross and "Not quite", so colour is never the only signal. Below it are the right answer, the explanation, the source link and what changed. The question stays visible, and the result takes the place of its answer buttons.
 
 | Button | What it does | Goes to |
 |---|---|---|

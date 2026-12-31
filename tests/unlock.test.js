@@ -108,7 +108,8 @@ test('S4 shows one slot for each animal, and slots are not buttons', async () =>
   assert.ok(page.text().includes('2 of 3 guardians'));
   assert.deepEqual(page.screen.all('li').map((slot) => [slot.className, slot.children[1].textContent]),
     [['locked', 'Locked'], ['owned', 'Testosaurus'], ['owned', 'Mockingbird']]);
-  assert.deepEqual(page.screen.all('img').map((image) => image.src), [
+  const slots = page.screen.all('ul')[0];
+  assert.deepEqual(slots.all('img').map((image) => image.src), [
     './design/guardians/fakeling-locked.svg', './design/guardians/testosaurus.svg',
     './design/guardians/mockingbird.svg']);
   assert.deepEqual(page.buttons(), ['Back']);
@@ -162,20 +163,23 @@ test('Back returns to an answer that could not be sent, and Try again still work
 
 test('a guardian without a drawing shows its emoji', async () => {
   const { page } = await openGame();
+  const dark = page.screen.all('img').find(({ src }) => src === guardianDrawing({ id: 'testosaurus' }, 'dark'));
+  dark.listeners.error();
+  assert.ok(page.text().includes('🧪'));
   page.press('Collection');
   const image = page.screen.all('img').find(({ src }) => src === guardianDrawing({ id: 'testosaurus' }));
   image.listeners.error();
   assert.ok(page.text().includes('🧪'));
 });
 
-test('every animal in seed.sql has both drawings, and the art of S8 exists', () => {
+test('every animal in seed.sql has its three drawings, and the art of S8 exists', () => {
   const root = new URL('../', import.meta.url);
   const seed = readFileSync(new URL('supabase/seed.sql', root), 'utf8');
   const rows = seed.match(/^insert into public\.animals [\s\S]*?^on conflict/m)[0];
   const ids = [...rows.matchAll(/\('([^']+)', \d+/g)].map(([, id]) => id);
   assert.ok(ids.length > 0);
-  const files = ids.flatMap((id) => [guardianDrawing({ id }), guardianDrawing({ id }, true)]);
-  for (const file of [...files, './design/art/globe.svg', './design/art/landmarks.svg']) {
+  const files = ids.flatMap((id) => ['', 'locked', 'dark'].map((look) => guardianDrawing({ id }, look)));
+  for (const file of [...files, './design/art/globe.svg', './design/art/landmarks.svg', './design/art/clouds.svg']) {
     assert.ok(existsSync(new URL(file, root)), file);
   }
 });

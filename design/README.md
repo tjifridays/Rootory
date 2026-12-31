@@ -42,7 +42,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 | `art/tree-wide/` | S1, S6 and S7, as the main picture | 440 by 570 | Middle, 30 above the bottom |
 
 - On S2 the ruler shows 0 to 10 m, at 56 pixels a metre.
-- **Proposed, not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
+- **Built, but not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
 - **From 30 m** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
 - **The fruits** (F19, built later) are already in the drawings: `50.svg` has the peach, and `100.svg` has the peach and the golden apple. Until F19 is built, use `30.svg` at every height from 30 m. The heights 50 and 100 must come from the database.
 - `tree-wide` stays at `20.svg` above 20 m.
@@ -301,7 +301,9 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 - **Other screen sizes.** On a small phone, keep the order and let the page scroll down, never sideways. Use the laptop layout when the window is at least 1000 pixels wide, and the phone layout in one centred column below that. Both are built (prompt 6A).
 - **The other laptop screens.** Only S2 is drawn. "6. Laptop" says how the rest follow it.
-- **Answer numbers.** App Flow gives each answer a number, which is also its key. Put it where the round dot is.
+- **Answer numbers.** App Flow gives each answer a number, which is also its key. It is where the round dot is, as on the laptop picture.
+- **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
+- **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **P1 and P2 screens:** story puzzle, sound, Classic rules, second device and animal legends.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
 

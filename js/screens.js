@@ -1,9 +1,10 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import { CREDITS_URL } from './config.js';
 import {
-  CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint,
-  currentEra, eraCards, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
-  guardianTotalText, hasSave, heightText, isAllowedLink, nextEraText, resetText, treeShape, wideTreeDrawing,
+  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, changeTexts,
+  collectionHint, currentEra, eraCards, eraTitle, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText,
+  guardianSlots, guardianText, guardianTotalText, hasSave, heightText, isAllowedLink, newestGuardians, nextEraText,
+  resetText, rulerMarks, tallTree, wideTreeDrawing,
 } from './view.js';
 
 function element(name, className, text) {
@@ -27,20 +28,28 @@ function errorMessage(text) {
   return node;
 }
 
-function picture(address, className) {
+// Without a `name`, the drawing is decoration, or its name is written beside it.
+function picture(address, className, name = '') {
   const node = element('img', className);
   node.src = address;
-  node.alt = ''; // The name is always written beside it.
+  node.alt = name;
   return node;
 }
 
-// The guardian's drawing, or its emoji if there is no drawing.
-function guardianPicture(animal, isLocked) {
+// The guardian's drawing, or its emoji if there is no drawing. `look` is nothing for gold, or locked or dark.
+// Give it a `name` where no text says which guardian it is.
+function guardianPicture(animal, look, name) {
   const holder = element('span', 'drawing');
-  const drawing = picture(guardianDrawing(animal, isLocked));
+  const drawing = picture(guardianDrawing(animal, look), '', name);
   drawing.addEventListener('error', () => { holder.textContent = animal.emoji; });
-  holder.setAttribute('aria-hidden', 'true');
+  if (!name) holder.setAttribute('aria-hidden', 'true');
   holder.append(drawing);
+  return holder;
+}
+
+function newest(game, look) {
+  const holder = element('div', 'newest');
+  holder.append(...newestGuardians(game).map((animal) => guardianPicture(animal, look, animal.name)));
   return holder;
 }
 
@@ -50,28 +59,43 @@ function svg(name, attributes) {
   return node;
 }
 
-// Decoration only: the height is always written as text next to it. Without a height the space stays empty.
-function tree(height) {
-  const drawing = svg('svg',
-    { class: 'tree', viewBox: `0 0 ${TREE_AREA} ${TREE_AREA}`, 'aria-hidden': 'true' });
-  if (height === undefined) return drawing;
-  const { trunk, trunkWidth, branches, roots, leaves } = treeShape(height);
-  const line = (from, to, width) => svg('path',
-    { class: 'wood', d: `M${from.join(' ')} L${to.join(' ')}`, 'stroke-width': width });
-  drawing.append(
-    ...leaves.map(({ x, y, r }) => svg('circle', { class: 'leaves', cx: x, cy: y, r })),
-    line([trunk.x, trunk.bottom], [trunk.x, trunk.top], trunkWidth),
-    ...[...branches, ...roots].map(({ fromX, fromY, toX, toY }) =>
-      line([fromX, fromY], [toX, toY], trunkWidth / 2)),
-  );
-  return drawing;
+// The bottom of every screen: the two hills of design/art/hills.svg, or clouds around a very tall tree.
+// They are drawn here because a picture would not stretch to the width of the window.
+function ground(isCloudy) {
+  if (isCloudy) return [element('div', 'clouds')];
+  const hill = (className, line) => {
+    const node = svg('svg',
+      { class: `hill ${className}`, viewBox: '0 0 390 260', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    node.append(svg('path', { d: `${line}V265H-5Z` }), svg('path', { class: 'edge', d: line }));
+    return node;
+  };
+  return [
+    hill('back-hill', 'M-5 10C70.2 36 132.6 10 202.8 24S327.6 36 395 10'),
+    hill('front-hill', 'M-5 102C70.2 76 132.6 102 202.8 90S327.6 76 395 102'),
+  ];
 }
 
-function guardian(game) {
-  const animal = firstGuardian(game);
-  const picture = element('p', 'guardian', animal.emoji);
-  picture.setAttribute('aria-hidden', 'true');
-  return [picture, element('p', '', guardianText(animal))];
+// The skyline, with the globe behind it.
+const skyline = () => [
+  picture('./design/art/globe.svg', 'globe'), picture('./design/art/landmarks.svg', 'landmarks')];
+
+// The tree of S2 beside its ruler, with the height at its top.
+function tallTreeScene(height) {
+  const { drawing, box, labelY, rulerTop } = tallTree(height);
+  const scene = svg('svg',
+    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': `World Tree: ${height} m` });
+  const text = (className, y, metres) => {
+    const node = svg('text', { class: className, x: className === 'height' ? 36 : 50, y });
+    node.textContent = `${metres} m`;
+    return node;
+  };
+  scene.append(
+    ...rulerMarks.map(({ y, isLong }) => svg('path', { class: 'ruler-mark', d: `M30 ${y}h${isLong ? 15 : 8}` })),
+    ...(rulerTop ? [text('ruler-top', rulerMarks.at(-1).y + 5, rulerTop)] : []),
+    svg('image', { class: 'plant', href: drawing, ...box }),
+    text('height', labelY, height),
+  );
+  return scene;
 }
 
 // The button that opens S6. Its name is hidden, but screen readers read it.
@@ -104,69 +128,102 @@ function reloadLink() {
 // S1. `step` is opening, not-loaded, unreachable, new, starting, revealed or returning.
 // `settings` is the button that opens S6.
 export function drawWelcome({ step, game, error }, actions) {
-  const parts = {
-    opening: () => [],
-    'not-loaded': () => [errorMessage(NOT_LOADED_TEXT), reloadLink()],
-    unreachable: () => [errorMessage(UNREACHABLE_TEXT), button('Try again', actions.load)],
-    new: () => [
-      ...(error ? [errorMessage(error)] : []),
-      button('Start', actions.start),
-      privacyNote(),
-    ],
-    starting: () => [button('Starting…'), privacyNote()],
-    revealed: () => [...guardian(game), button('Answer your first question', actions.play)],
-    returning: () => [
-      ...guardian(game),
-      element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`),
-      button('Continue', actions.play),
-    ],
+  const base = element('div', 'base'); // On the front hill, near the thumb.
+  const scene = element('div', 'scene');
+  scene.append(...skyline());
+  const plant = (height) => picture(wideTreeDrawing(height), 'wide-tree');
+  const nodes = [scene, base];
+  const newPlayer = (...parts) => {
+    scene.append(element('div', 'shadow'), plant(0)); // The seedling, and the tree that it can become.
+    base.append(element('p', 'note', 'No login. Your progress is saved online with an anonymous ID.'), ...parts);
   };
-  // Before a player has a tree, a grown one shows what the game is about.
-  const heights = { new: 20, starting: 20, revealed: game?.save?.height, returning: game?.save?.height };
-  const nodes = [tree(heights[step]), ...parts[step]()];
+  const draw = {
+    opening: () => {},
+    'not-loaded': () => {
+      nodes.unshift(errorMessage(NOT_LOADED_TEXT));
+      base.append(reloadLink());
+    },
+    unreachable: () => {
+      nodes.unshift(errorMessage(UNREACHABLE_TEXT));
+      base.append(button('Try again', actions.load));
+    },
+    new: () => {
+      if (error) nodes.unshift(errorMessage(error));
+      newPlayer(button('Start', actions.start));
+    },
+    starting: () => newPlayer(button('Starting…')),
+    revealed: () => {
+      const animal = firstGuardian(game);
+      const reveal = element('div', 'reveal');
+      reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal));
+      nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
+      scene.append(plant(game.save.height));
+      base.append(button('Answer your first question', actions.play));
+    },
+    returning: () => {
+      nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
+      scene.append(plant(game.save.height), newest(game));
+      base.append(button('Continue', actions.play));
+    },
+  };
+  draw[step]();
+  nodes.unshift(...ground());
   if (step === 'opening' || step === 'not-loaded') return { nodes };
   // Not while starting: the reply would close Settings again.
   const settings = gear(step !== 'starting' && actions.openSettings);
   return { nodes: [settings, ...nodes], settings };
 }
 
-const privacyNote = () =>
-  element('p', 'note', 'No login. Your progress is saved online with an anonymous ID.');
-
-// The left part of S2 to S5 on a laptop, and the top of S2 on a phone.
+// The left part of S2 to S5 on a laptop, and of S2 and S3 on a phone.
 function overview(game, era = currentEra(game)) {
   const side = element('div', 'side');
-  const status = element('div', 'status');
-  const facts = element('div', 'facts');
-  facts.append(
-    element('p', 'progress height', heightText(game.save)),
-    element('p', '', guardianProgressText(game)),
-    element('p', '', nextEraText(game)),
-    smallGuardian(game),
+  side.append(
+    element('h2', '', eraTitle(era)),
+    element('p', 'next-era', nextEraText(game)),
+    ...skyline(),
+    tallTreeScene(game.save.height),
   );
-  status.append(tree(game.save.height), facts);
-  side.append(element('h2', '', era.name), status);
   return side;
+}
+
+const groundOf = (game) => ground(game.save.height >= CLOUD_HEIGHT);
+
+// Progress towards the next guardian, also as one spot for each right answer that it needs.
+function guardianProgress(game) {
+  const { animal_progress: have, animal_target: target, animals } = game.save;
+  const holder = element('div', 'towards');
+  holder.append(element('p', '', guardianProgressText(game)));
+  if (animals.length >= game.animals.length) return holder;
+  const spots = element('div', 'spots');
+  spots.setAttribute('aria-hidden', 'true');
+  spots.append(...Array.from({ length: target }, (_, index) => element('span', index < have ? 'lit' : '')));
+  holder.append(spots);
+  return holder;
+}
+
+// The question, on a paper lantern with the newest guardians inside.
+function lantern(question, game) {
+  const card = element('section', 'card');
+  const paper = element('div', 'lantern');
+  const prompt = element('h3', question.prompt.length > 90 ? 'long' : '', question.prompt);
+  prompt.tabIndex = -1;
+  paper.append(...(question.label ? [element('p', 'label', question.label)] : []), prompt, newest(game, 'dark'));
+  card.append(paper);
+  return { card, prompt };
 }
 
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
 export function drawGame({ game, turn }, actions) {
-  const { question } = turn;
-  const card = element('section', 'card');
-  const prompt = element('h3', '', question.prompt);
-  prompt.tabIndex = -1;
-  card.append(
-    ...(question.label ? [element('p', 'label', question.label)] : []),
-    prompt,
-    options(turn, actions.choose),
-  );
+  const { card, prompt } = lantern(turn.question, turn.game);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
   const settings = gear(!isChecking && actions.openSettings);
   const play = element('div', 'play');
-  play.append(card);
+  const answers = element('div', 'answers');
+  answers.append(options(turn, actions.choose));
+  play.append(card, ...(turn.step === 'answered' ? [] : [guardianProgress(game)]), answers);
   const columns = element('div', `columns ${turn.step}`);
   columns.append(overview(game, currentEra(turn.game)), play);
 
@@ -175,11 +232,13 @@ export function drawGame({ game, turn }, actions) {
   const buttons = { collection, eras, settings };
   if (turn.step === 'failed') {
     buttons.retry = button('Try again', actions.retry);
-    play.append(errorMessage(SEND_ERROR_TEXT), buttons.retry);
+    const sorry = element('div', 'sorry');
+    sorry.append(errorMessage(SEND_ERROR_TEXT), buttons.retry);
+    answers.append(sorry);
   }
   const nav = element('div', 'nav');
   nav.append(collection, eras);
-  const nodes = [settings, columns, nav];
+  const nodes = [...groundOf(game), settings, columns, nav];
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
@@ -210,7 +269,7 @@ function dialog(name, className) {
 function drawUnlock({ animal, era }, game, onContinue) {
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
-  const scene = element('div', 'scene');
+  const scene = element('div', 'picture');
   scene.append(
     picture('./design/art/globe.svg', 'globe'),
     animal ? guardianPicture(animal) : picture('./design/art/landmarks.svg', 'landmarks'),
@@ -253,7 +312,7 @@ function besideOverview(game, nodes) {
   const play = element('div', 'play');
   play.append(...nodes);
   columns.append(overview(game), play);
-  return [columns];
+  return [...groundOf(game), columns];
 }
 
 // S4
@@ -262,7 +321,7 @@ export function drawCollection(game, onBack) {
   const slots = element('ul', 'slots');
   slots.append(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
-    slot.append(guardianPicture(animal, !owned), element('span', '', owned ? animal.name : 'Locked'));
+    slot.append(guardianPicture(animal, owned ? '' : 'locked'), element('span', '', owned ? animal.name : 'Locked'));
     return slot;
   }));
   const hint = collectionHint(game);
@@ -281,11 +340,10 @@ export function drawEras({ game, change }, { close, playEra }) {
   let focus = change ? undefined : heading;
   const cards = eraCards(game).map(({ era, state, needs }) => {
     const card = element('section', `era ${state}`);
-    const title = `Era ${era.number}: ${era.name}`;
+    const title = eraTitle(era);
     card.setAttribute('aria-label', title);
     const scene = element('div', 'era-scene');
-    scene.append(picture('./design/art/globe.svg', 'globe'),
-      picture('./design/art/landmarks.svg', 'landmarks'));
+    scene.append(...skyline());
     const badge = element('p', 'badge');
     if (state === 'locked') badge.append(lock());
     badge.append(element('span', '', { current: 'Playing now', open: 'Open', locked: 'Locked' }[state]));
@@ -328,20 +386,15 @@ function need({ name, text, percent }) {
   return holder;
 }
 
-function smallGuardian(game) {
-  const animal = firstGuardian(game);
-  const line = element('p', '');
-  const picture = element('span', 'emoji', animal.emoji);
-  picture.setAttribute('aria-hidden', 'true');
-  line.append(picture, element('span', '', guardianText(animal)));
-  return line;
-}
-
 function options({ question, order, step, choice, result }, choose) {
-  const list = element('div', 'options');
+  const list = element('div', order.length === 2 ? 'options two' : 'options');
   list.append(...order.map((position) => {
     const chosen = step !== 'asking' && position === choice;
-    if (chosen && step === 'checking') return button('Checking…');
+    if (chosen && step === 'checking') {
+      const pressed = button('Checking…');
+      pressed.className = 'checking';
+      return pressed;
+    }
     const node = button(question.options[position], step === 'asking' && (() => choose(position)));
     const right = result && position === result.answer;
     if (right) node.className = 'right';
@@ -361,7 +414,7 @@ function openInNewTab(link, address) {
 
 // S3
 function answerPanel({ question, result, game: before }, game, onNext) {
-  const panel = element('section', 'answer');
+  const panel = element('section', result.correct ? 'answer' : 'answer wrong');
   const heading = element('h3', '', result.correct ? '✓ Correct' : '✗ Not quite');
   heading.tabIndex = -1;
   panel.append(
@@ -378,6 +431,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
   }
   if (result.credit) panel.append(element('p', 'note', result.credit));
   panel.append(
+    guardianProgress(game),
     ...changeTexts(before.save, game.save).map((text) => element('p', 'progress', text)),
     button('Next', onNext),
   );
@@ -398,24 +452,31 @@ export function drawSettings({ game, isUnreachable, resetStep }, actions) {
     element('span', '', canReset ? 'Delete your tree and guardians' : noReset),
   );
   const credits = element('a', 'row');
-  credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'));
+  credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'), outside());
   openInNewTab(credits, CREDITS_URL);
   const height = game?.save?.height ?? 0;
-  const scene = treeScene(height);
-  scene.append(picture('./design/art/landmarks.svg', 'landmarks'));
+  const scene = element('div', 'scene');
+  scene.append(...skyline(), picture(wideTreeDrawing(height), 'wide-tree'));
   const page = element('div', 'settings');
   page.append(
     back, heading, credits, reset, scene,
     element('p', 'note', 'Your progress is saved online with an anonymous ID.'),
   );
-  const nodes = [page];
+  const nodes = [...ground(), page];
   if (!resetStep) return { nodes, focus: heading, reset };
   const confirm = drawConfirmReset(game.save, resetStep, actions);
   return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus, popup: [confirm.remove, confirm.cancel] };
 }
 
-function treeScene(height) {
-  const scene = element('div', 'scene tree-scene');
+// An arrow leaving a box: this opens another tab.
+function outside() {
+  const icon = svg('svg', { class: 'outside', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  icon.append(svg('path', { d: 'M14 4h6v6M20 4l-9 9M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4' }));
+  return icon;
+}
+
+function smallTreeScene(height) {
+  const scene = element('div', 'picture tree-scene');
   scene.append(picture('./design/art/globe.svg', 'globe'), picture(wideTreeDrawing(height), 'wide-tree'));
   return scene;
 }
@@ -432,7 +493,7 @@ function drawConfirmReset(save, step, actions) {
   remove.className = 'delete';
   const cancel = button('Cancel', !isWorking && actions.cancelReset);
   box.append(
-    treeScene(save.height),
+    smallTreeScene(save.height),
     heading,
     message,
     ...(step === 'failed' ? [errorMessage(CHANGE_ERROR_TEXT)] : []),
