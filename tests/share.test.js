@@ -14,9 +14,10 @@ const LOOKS = [{ id: 'plain', name: 'Plain', fruits_needed: 0 }, { id: 'porcelai
 
 // Stands in for the browser's canvas, share menu and downloads, and keeps what they were given.
 // `share` is what navigator.share does. Leave it out for a browser that cannot share files.
-async function open(t, { isTouch = false, share, missing = () => false, replies = {}, save } = {}) {
+// `copy` is what the clipboard does. Leave it out for a browser that cannot copy pictures.
+async function open(t, { isTouch = false, share, copy, missing = () => false, replies = {}, save } = {}) {
   const page = openFakePage();
-  const seen = { texts: [], drawings: [], shared: [], saved: [], isBroken: false };
+  const seen = { texts: [], drawings: [], shared: [], saved: [], steps: [], isBroken: false };
   const pen = new Proxy({}, {
     get: (own, name) => own[name] ?? ({
       measureText: () => ({ width: 1 }),
@@ -29,7 +30,7 @@ async function open(t, { isTouch = false, share, missing = () => false, replies 
   document.createElement = (name) => {
     const node = create(name);
     if (name === 'canvas') Object.assign(node, { getContext: () => pen, toBlob: (done) => done(seen.isBroken ? null : new Blob(['png'])) });
-    if (name === 'a') node.click = () => seen.saved.push(node.download);
+    if (name === 'a') node.click = () => { seen.saved.push(node.download); seen.steps.push('save'); };
     return node;
   };
   const fakes = {
@@ -42,7 +43,11 @@ async function open(t, { isTouch = false, share, missing = () => false, replies 
     },
     getComputedStyle: () => ({ getPropertyValue: () => '#000', fontFamily: 'sans' }),
     matchMedia: (query) => ({ matches: query.includes('coarse') ? isTouch : true, addEventListener() {} }),
-    navigator: share && { canShare: () => true, share: async (data) => { seen.shared.push(data); return share(); } },
+    ClipboardItem: class { constructor(kinds) { this.kinds = kinds; } },
+    navigator: {
+      ...(share && { canShare: () => true, share: async (data) => { seen.shared.push(data); seen.steps.push('share'); return share(); } }),
+      ...(copy && { clipboard: { write: async ([item]) => { seen.steps.push(`copy ${Object.keys(item.kinds)}`); return copy(); } } }),
+    },
   };
   for (const [name, value] of Object.entries(fakes)) {
     const old = Object.getOwnPropertyDescriptor(globalThis, name);
@@ -77,7 +82,7 @@ test('on a computer the button saves a PNG, and says so for 3 seconds', async (t
 });
 
 test('on a phone the button opens the share menu with only the picture', async (t) => {
-  const { page, seen } = await open(t, { isTouch: true, share: () => {} });
+  const { page, seen } = await open(t, { isTouch: true, share: () => {}, copy: () => {} });
   page.press('Collection');
   await page.press(SHARE);
   assert.deepEqual(seen.saved, []);
@@ -87,14 +92,47 @@ test('on a phone the button opens the share menu with only the picture', async (
   assert.equal(file.type, 'image/png');
 });
 
+test('the picture is copied before the share menu opens, or saved if it cannot be copied', async (t) => {
+  let isAllowed = true;
+  const { page, seen, has } = await open(t, { isTouch: true, share: () => {}, copy: () => { if (!isAllowed) throw new Error('no'); } });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'share']);
+  has('Your picture is copied. If it did not arrive, paste it');
+  isAllowed = false;
+  seen.steps.length = 0;
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
+  has('Your picture is in your downloads.');
+});
+
+test('a clipboard that never answers does not hold up the share menu', async (t) => {
+  const { page, seen } = await open(t, { isTouch: true, share: () => {}, copy: () => new Promise(() => {}) });
+  page.press('Collection');
+  const pressed = page.press(SHARE);
+  await new Promise(setImmediate); // The picture is drawn, and the copy has started.
+  assert.deepEqual(seen.steps, ['copy image/png']);
+  t.mock.timers.tick(1000);
+  await pressed;
+  assert.deepEqual(seen.steps, ['copy image/png', 'save', 'share']);
+});
+
+test('a computer copies the picture as well as saving it', async (t) => {
+  const { page, seen, has } = await open(t, { copy: () => {} });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.steps, ['copy image/png', 'save']);
+  has('The picture is copied, and it is in your downloads.');
+});
+
 const shownPictures = (page) => page.screen.all('canvas').filter((node) => node.className === 'shared-picture').length;
 
 test('after the share menu the picture is on the page, also if the menu was closed or failed', async (t) => {
   const errors = [undefined, Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
-  const { page, seen, has } = await open(t, { isTouch: true, share: () => { const error = errors.shift(); if (error) throw error; } });
+  const { page, seen, has } = await open(t, { isTouch: true, copy: () => {}, share: () => { const error = errors.shift(); if (error) throw error; } });
   page.press('Collection');
   assert.equal(shownPictures(page), 0);
-  for (const text of ['If it did not arrive', 'If it did not arrive', 'Press Save picture or take a screenshot']) {
+  for (const text of ['If it did not arrive', 'If it did not arrive', 'Paste it into a chat, or press Save picture']) {
     await page.press(SHARE);
     assert.equal(shownPictures(page), 1);
     has(text);

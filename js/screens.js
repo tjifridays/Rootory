@@ -492,8 +492,14 @@ function icon(shape) {
   return drawing;
 }
 
+const COPIED_TEXTS = {
+  shared: 'Your picture is copied. If it did not arrive, paste it into the chat or press Save picture.',
+  saved: 'The picture is copied, and it is in your downloads. Paste it into a chat to send it to a friend!',
+  shown: 'Your picture is copied. Paste it into a chat, or press Save picture.',
+};
+// When the browser cannot copy a picture
 const SHARE_TEXTS = {
-  shared: 'This is your picture. If it did not arrive, press Save picture or take a screenshot of it.',
+  shared: 'Your picture is in your downloads. If it did not arrive, send it from there or take a screenshot of it.',
   saved: 'The picture is in your downloads. Send it to a friend!',
   shown: 'This is your picture. Press Save picture or take a screenshot of it, then send it to a friend.',
 };
@@ -538,14 +544,14 @@ function shareButton(name, hint, draw, { share, save }) {
     isBusy = true;
     try {
       const drawn = await drawing;
-      const result = await share(drawn);
+      const { way, isCopied } = await share(drawn);
       drawn.canvas.className = 'shared-picture';
       drawn.canvas.setAttribute('role', 'img');
       drawn.canvas.setAttribute('aria-label', 'The picture to share');
       shown = drawn;
-      keep.disabled = result === 'saved';
-      tell(SHARE_TEXTS[result], drawn.canvas, ...(keep.disabled ? [] : [keep]));
-      if (result === 'saved') {
+      keep.disabled = way === 'saved';
+      tell((isCopied ? COPIED_TEXTS : SHARE_TEXTS)[way], drawn.canvas, ...(keep.disabled ? [] : [keep]));
+      if (way === 'saved') {
         clearTimeout(timer);
         label('Saved', TICK);
         timer = setTimeout(ready, SAVED_SECONDS * 1000);
