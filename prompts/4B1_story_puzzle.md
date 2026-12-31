@@ -9,7 +9,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 1. `CLAUDE.md`, all of it. Its rules apply to every step below.
 2. `docs/Implementation Plan.md`: "Phase 6: Polish" ("Tasks: only if there is time" and the F14 test)
 3. `docs/PRD.md`: "Rules"; "5. Feature list" (row F14)
-4. `docs/App Flow.md`: "J8. Finish the story and open Era 3 (P1)"; "S4 Collection"; "S8 Unlock"; "Empty states"
+4. `docs/App Flow.md`: "J8. Finish the story and open Era 3 (P1, Era 3 is P2)"; "S4 Collection"; "S8 Unlock"; "Empty states"
 5. `docs/Backend Schema.md`: "3. Tables" (`story_pieces`); "6. Changing things"
 
 ## Build

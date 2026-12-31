@@ -128,7 +128,7 @@ The 4th and 8th questions are special cards, so ten right answers complete 8 of 
 2. **S7** says what will be lost: "Your 12 m tree and 3 guardians will be deleted. This cannot be undone."
 3. They press **Delete my progress**. Once the backend confirms, they return to S1 as a new player.
 
-### J8. Finish the story and open Era 3 (P1)
+### J8. Finish the story and open Era 3 (P1, Era 3 is P2)
 
 1. A story piece unlocks at 5, 10, 15 and 20 m. The fourth completes "The Silk Road", which S4 shows in full.
 2. Era 3 opens when 40% of Era 2's questions are completed.
