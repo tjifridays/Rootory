@@ -5,7 +5,7 @@ import {
   branchDrawing, changeTexts, collectionHint, colourOf, currentEra, displayedGuardians, eraCards, eraTitle, firstGuardian,
   fruitCountText, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, nextEraText, nextFruitText, openingLines,
-  resetText, storyDrawing, storyProgress, wideTreeDrawing,
+  resetText, storyDrawing, storyProgress, tutorialSteps, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
 
@@ -308,7 +308,7 @@ function lantern(question, game, chosen, colour) {
 
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
-// `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
+// `focus` is where the keyboard goes next. `collection`, `eras`, `settings` and `tutorial` are the buttons that open S4 to S6 and S12.
 // On a phone, `isPhone`, the gear opens a menu instead of S6.
 export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actions) {
   const colour = wornColour(game, look);
@@ -327,7 +327,8 @@ export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actio
 
   const collection = button('Collection', !isChecking && actions.openCollection);
   const eras = button('Eras', !isChecking && actions.openEras);
-  const buttons = { collection, eras, settings };
+  const tutorial = button('How to play', !isChecking && actions.openTutorial);
+  const buttons = { collection, eras, tutorial, settings };
   if (turn.step === 'failed') {
     buttons.retry = mainButton('Try again', actions.retry);
     const sorry = element('div', 'sorry');
@@ -335,7 +336,7 @@ export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actio
     answers.append(sorry);
   }
   const nav = element('div', 'nav');
-  nav.append(collection, eras);
+  nav.append(collection, eras, tutorial);
   const mute = muteButton(isSoundOn, !isChecking && actions.toggleSound);
   const nodes = [...ground(), settings, mute, columns, nav];
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
@@ -350,6 +351,7 @@ export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actio
 const MENU = [
   ['Collection', 'openCollection', 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'],
   ['Eras', 'openEras', 'M6 3.5h12M6 20.5h12M7.5 3.5c0 5 9 6 9 8.5s-9 3.5-9 8.5M16.5 3.5c0 5-9 6-9 8.5s9 3.5 9 8.5'],
+  ['How to play', 'openTutorial', 'M12 6.5C10 5 7 4.5 4 4.5v13c3 0 6 .5 8 2 2-1.5 5-2 8-2v-13c-3 0-6 .5-8 2zM12 6.5v13'],
   ['Settings', 'openSettings', 'M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3'
     + 'M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'],
 ];
@@ -465,7 +467,7 @@ function regions(side, names) {
   return line;
 }
 
-// The top of S4, S5 and S6
+// The top of S4, S5, S6 and S12
 function backAndHeading(title, onBack) {
   const back = button('Back', onBack);
   back.className = 'back';
@@ -474,7 +476,7 @@ function backAndHeading(title, onBack) {
   return [back, heading];
 }
 
-// S4 and S5: beside the overview on a laptop, and alone on a phone.
+// S4, S5 and S12: beside the overview on a laptop, and alone on a phone.
 function besideOverview(game, nodes, home, tree) {
   const columns = element('div', 'columns away');
   const play = element('div', 'play');
@@ -492,17 +494,14 @@ function icon(shape) {
   return drawing;
 }
 
-const COPIED_TEXTS = {
-  shared: 'Your picture is copied. If it did not arrive, paste it into the chat or press Save picture.',
-  saved: 'The picture is copied, and it is in your downloads. Paste it into a chat to send it to a friend!',
-  shown: 'Your picture is copied. Paste it into a chat, or press Save picture.',
-};
-// When the browser cannot copy a picture
-const SHARE_TEXTS = {
-  shared: 'Your picture is in your downloads. If it did not arrive, send it from there or take a screenshot of it.',
-  saved: 'The picture is in your downloads. Send it to a friend!',
-  shown: 'This is your picture. Press Save picture or take a screenshot of it, then send it to a friend.',
-};
+// What the player has after the press, and what they can do with it.
+function shareText({ way, isCopied, isSaved }) {
+  const places = [isCopied && 'copied', isSaved && 'in your downloads'].filter(Boolean).join(' and ');
+  const kept = places ? `Your picture is ${places}.` : 'This is your picture.';
+  if (way === 'saved') return `${kept} Send it to a friend!`;
+  if (isSaved) return `${kept} If it did not arrive, add it to the chat as a photo.`;
+  return `${kept} ${way === 'shared' ? 'If it did not arrive, press' : 'Press'} Save picture or take a screenshot of it.`;
+}
 const PHONE_SAVED_TEXT = 'Look for the picture in your downloads. If it is not there, take a screenshot of it here.';
 
 // A button that shares a picture, for S4 and S8. `draw` gives the picture, `share` hands it over and `save` keeps it as
@@ -544,14 +543,14 @@ function shareButton(name, hint, draw, { share, save }) {
     isBusy = true;
     try {
       const drawn = await drawing;
-      const { way, isCopied } = await share(drawn);
+      const result = await share(drawn);
       drawn.canvas.className = 'shared-picture';
       drawn.canvas.setAttribute('role', 'img');
       drawn.canvas.setAttribute('aria-label', 'The picture to share');
       shown = drawn;
-      keep.disabled = way === 'saved';
-      tell((isCopied ? COPIED_TEXTS : SHARE_TEXTS)[way], drawn.canvas, ...(keep.disabled ? [] : [keep]));
-      if (way === 'saved') {
+      keep.disabled = result.way === 'saved';
+      tell(shareText(result), drawn.canvas, ...(keep.disabled ? [] : [keep]));
+      if (result.way === 'saved') {
         clearTimeout(timer);
         label('Saved', TICK);
         timer = setTimeout(ready, SAVED_SECONDS * 1000);
@@ -793,6 +792,27 @@ export function drawEras({ game, change, look }, { close, home, playEra }) {
   list.append(...cards);
   return { nodes: besideOverview(game, [back, heading, list], !isWorking && home,
     wideTree(game.save, wornColour(game, look))), focus };
+}
+
+// S12, F24: the game in four short steps. The numbers are the backend's.
+export function drawTutorial({ game, look }, { close, home }) {
+  const [back, heading] = backAndHeading('How to play', close);
+  const colour = wornColour(game, look);
+  const drawings = [
+    picture('./design/art/lantern.svg'), picture(wideTreeDrawing(12)),
+    guardianPicture(firstGuardian(game), '', colour), picture('./design/art/pagoda.svg'),
+  ];
+  const list = element('ol', 'steps');
+  list.append(...tutorialSteps(game).map(({ title, text }, index) => {
+    const step = element('li', '');
+    const words = element('div', '');
+    words.append(element('h3', '', title), element('p', '', text));
+    const frame = element('div', 'step-picture');
+    frame.append(drawings[index]);
+    step.append(frame, words);
+    return step;
+  }));
+  return { nodes: besideOverview(game, [back, heading, list], home, wideTree(game.save, colour)), focus: heading };
 }
 
 function lock() {

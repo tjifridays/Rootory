@@ -97,7 +97,7 @@ test('S2 shows the question, its options and what comes next', async () => {
   const { page, has, lacks } = await openGame([], { animal_progress: 3 });
   has('Age of Tests', 'Test question', 'Which of these is made up?', '0 m', 'Next guardian: 3 of 7',
     'Era 2 opens at 35% of Era 1');
-  assert.deepEqual(page.buttons().sort(), ['Collection', 'Eras', 'Mute', 'Option A', 'Option B', 'Option C', 'Option D', 'Rootory home', 'Settings']);
+  assert.deepEqual(page.buttons().sort(), ['Collection', 'Eras', 'How to play', 'Mute', 'Option A', 'Option B', 'Option C', 'Option D', 'Rootory home', 'Settings']);
   lacks('Correct', 'Not quite', 'Next\n');
 });
 
@@ -167,7 +167,7 @@ test('Next shows the question that came with the result, under its label and in 
   page.press('Next');
   has('Special test', NEXT_QUESTION.prompt);
   lacks('Correct', 'Option A');
-  assert.deepEqual(page.buttons(), ['Settings', 'Mute', 'Rootory home', 'Yes', 'No', 'Collection', 'Eras']);
+  assert.deepEqual(page.buttons(), ['Settings', 'Mute', 'Rootory home', 'Yes', 'No', 'Collection', 'Eras', 'How to play']);
   assert.equal(document.activeElement.textContent, NEXT_QUESTION.prompt);
   assert.equal(sent().length, 1);
 });
@@ -229,7 +229,7 @@ test('a reply without a result draws the question that came back', async () => {
   await page.press('Option C');
   has(NEXT_QUESTION.prompt, '6 m');
   lacks('Correct', 'Not quite');
-  assert.deepEqual(page.buttons(), ['Settings', 'Mute', 'Rootory home', 'Yes', 'No', 'Collection', 'Eras']);
+  assert.deepEqual(page.buttons(), ['Settings', 'Mute', 'Rootory home', 'Yes', 'No', 'Collection', 'Eras', 'How to play']);
 });
 
 test('a reply without a save goes to S1 as a new player', async () => {

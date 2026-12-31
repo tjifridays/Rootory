@@ -234,6 +234,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** let the player choose the two guardians on display (F22, P1). The prompt is `prompts/6G_choose_guardians.md`.
 - [x] **Claude:** give phones a roomier question screen and a menu under the gear (D37), change the guardian looks (D38), make the game's name the home button (D39), share pictures instead of a link (D40), and give the tree a black edge and fruits in the guardians' colour (D41). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
 - [x] **Claude:** add background music and a sound for every button (F23, D42).
+- [x] **Claude:** add **How to play** above Settings (F24, D47).
 
 ### Tests
 
@@ -247,12 +248,13 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
 - [ ] After 6F: open the link on your laptop and on your phone. The title, slogan and button are in the middle with a dark tree behind them, and every word is easy to read. Your two newest guardians stand on the hill and face each other.
 - [ ] If F22 was built: with at least 3 guardians, open Collection, tap one that is not on display and press **Left**. It is on the left in the lantern and, after a refresh, on the Welcome screen. Unlock another guardian: only the one on the right changes.
-- [ ] If D37 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras and Settings in turn, and press **Back** each time. The same question is still there.
-- [ ] If D40 was built: open Collection on your phone and press **Share my tree**. The share menu opens with a picture of your tree and guardians. After it closes, the same picture is on the page, with **Save picture**. Paste into a chat: the picture is there too. On your laptop, the picture is copied and saved in your downloads.
+- [ ] If D37 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras, How to play and Settings in turn, and press **Back** each time. The same question is still there.
+- [ ] If D40 was built: open Collection on your phone and press **Share my tree**. The share menu opens with a picture of your tree and guardians. After it closes, the same picture is on the page, with **Save picture**. The picture is also in your phone's downloads (on an iPhone, only copied). On your laptop, the picture is copied and saved in your downloads.
 - [ ] If D41 was built: open Collection and choose another look. The guardians and the fruits change colour together. The tree stays gold, with a black edge.
 - [ ] If D39 was built: answer a question, then press **Rootory** at the top left. The start page opens with your height and guardians. Press **Continue**, and the same answer is still there.
 - [ ] If D38 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
 - [ ] If F23 was built: press **Continue** and the music starts. Continue, an answer and Settings each have their own sound. Press the loudspeaker and everything is silent. Try it on your phone too, with its silent switch off.
+- [ ] If F24 was built: press the gear on your phone, then **How to play**. You see four short steps. Press **Back**, and the same question is still there. On your laptop, the button is beside **Eras**.
 
 - [X] **You check: approved**
 
@@ -336,4 +338,4 @@ Do not build these before submitting.
 | F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | Built early, on 1 January 2027 |
 | F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |
 | F21 Opening animation | 6, optional | F22 Choose two guardians | 6, optional |
-| F23 Music and button sounds | 6, optional | | |
+| F23 Music and button sounds | 6, optional | F24 How to play | 6, optional |

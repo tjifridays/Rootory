@@ -4,7 +4,7 @@ import { run } from '../js/app.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
-const ROWS = ['Collection', 'Eras', 'Settings'];
+const ROWS = ['Collection', 'Eras', 'How to play', 'Settings'];
 
 // The gear and the rows of the menu. The hidden buttons of a laptop come after them on the page.
 async function open(t, { isWide = false, replies = {} } = {}) {
@@ -23,7 +23,7 @@ async function open(t, { isWide = false, replies = {} } = {}) {
   return { page, backend, width, menu, gear, pressGear, pressRow, selected };
 }
 
-test('on a phone the gear opens a menu with Collection, Eras and Settings', async (t) => {
+test('on a phone the gear opens a menu with Collection, Eras, How to play and Settings', async (t) => {
   const { menu, gear, pressGear, selected } = await open(t);
   assert.equal(menu(), undefined);
   assert.equal(gear().attributes['aria-expanded'], 'false');
@@ -74,14 +74,29 @@ test('while the menu is open, no key answers and Tab stays inside it', async (t)
   pressGear();
   page.key('1');
   assert.deepEqual(backend.calls, [['load']]);
-  const seen = ['Eras', 'Settings', 'Menu', 'Collection'].map(() => { page.key('Tab'); return selected(); });
-  assert.deepEqual(seen, ['Eras', 'Settings', 'Menu', 'Collection']);
+  const seen = Array.from({ length: 5 }, () => { page.key('Tab'); return selected(); });
+  assert.deepEqual(seen, [...ROWS.slice(1), 'Menu', ROWS[0]]);
 });
 
 test('the gear cannot be pressed while an answer is checked', async (t) => {
   const { page, gear } = await open(t, { replies: { answer: [() => new Promise(() => {})] } });
   page.press('Option A');
   assert.equal(gear().disabled, true);
+});
+
+test('S12 explains the game in four steps, with the numbers of the backend', async (t) => {
+  const game = makeGame();
+  game.mode.animal_target = 7;
+  game.eras[1].percent_needed = 35;
+  const { page } = await open(t, { isWide: true, replies: { load: [game] } });
+  page.press('How to play');
+  assert.equal(page.screen.all('ol')[0].all('li').length, 4);
+  assert.ok(page.text().includes('Get 7 right in a row'));
+  assert.ok(page.text().includes('Complete 35% of an era'));
+  assert.equal(document.activeElement.textContent, 'How to play');
+  page.press('Back');
+  assert.equal(document.activeElement.textContent, 'How to play'); // The button that opened it.
+  assert.ok(page.button('Option A'));
 });
 
 test('a laptop keeps its separate buttons, and a window that becomes wide closes the menu', async (t) => {
