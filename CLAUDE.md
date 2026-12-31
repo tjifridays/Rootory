@@ -76,7 +76,7 @@ tests/                    frontend tests
 | Test the frontend | `npm test` |
 | Test the backend | Paste `supabase/tests.sql` into the Supabase SQL Editor and press **Run**. It should show "All backend tests passed", and it changes no data |
 
-`npm test` works once prompt 00 has created `package.json`. Opening `index.html` by double-clicking does not work. The laptop copy uses the same online database as the public game, so it needs the internet.
+Opening `index.html` by double-clicking does not work. The laptop copy uses the same online database as the public game, so it needs the internet.
 
 ## Rules that must never break
 

@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+  --background: #10141f;
+  --text: #f2eee3;
+  --gold: #e8b94a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  color: var(--gold);
+  font-size: 3rem;
+  line-height: 1.1;
+}

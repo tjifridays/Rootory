@@ -54,9 +54,9 @@ The times up to 9:00 AM are proposed. The rest come from the PRD.
 - [ ] **You:** open [Sign In / Providers](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/providers) in Supabase, turn on **Allow anonymous sign-ins** and save.
 - [ ] **You:** open [Rate Limits](https://supabase.com/dashboard/project/jxjnyqpjbwawoxqvewap/auth/rate-limits), change the limit for anonymous sign-ins from 30 to **300** and save.
 - [ ] **You:** sign in to [Devpost](https://evensonarisnord.devpost.com/), join the hackathon, and read the rules. The submission form needs a video, the live game link, and screenshots with captions. Write down any limit on the video's length, where to upload it, and any limit on the number or size of screenshots. Check that you meet the age rule: above the legal age of majority where you live.
-- [ ] **Claude:** create `index.html`, `style.css`, `.gitignore`, `package.json` and `js/app.js`, as listed in TRD section 3.
-- [ ] **Claude:** add the security rule from TRD section 7 to `index.html` now, so that everything later is built to work with it.
-- [ ] **Claude:** show the title "Rootory" and a one-line pitch on a dark background.
+- [x] **Claude:** create `index.html`, `style.css`, `.gitignore`, `package.json` and `js/app.js`, as listed in TRD section 3.
+- [x] **Claude:** add the security rule from TRD section 7 to `index.html` now, so that everything later is built to work with it.
+- [x] **Claude:** show the title "Rootory" and a one-line pitch on a dark background.
 - [ ] **Claude:** connect the page to the backend, and check that it answers.
 - [ ] **You:** push, then put the page online with Vercel's free plan:
   1. Go to [vercel.com](https://vercel.com/) and sign up, or log in, with **Continue with GitHub** as **tjifridays**. If it asks for a plan, choose **Hobby**, the free one for personal use.

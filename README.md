@@ -28,6 +28,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 |---|---|
 | `js/` | The website's code |
 | `supabase/` | The database, its content and its tests |
+| `tests/` | The website's automatic tests, run with `npm test` |
 | `docs/` | [Requirements](docs/PRD.md), [screens](docs/App%20Flow.md), [technical design](docs/TRD.md), [backend](docs/Backend%20Schema.md) and [build plan](docs/Implementation%20Plan.md) |
 | `prompts/` | The [prompts](prompts/README.md) used to build it with AI |
 
