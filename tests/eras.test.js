@@ -47,20 +47,33 @@ test('a locked era has the rule that opens it, and an open one has the progress 
   assert.deepEqual([second.progress, second.rule], [undefined, 'Opens when you complete 35% of Era 1']);
 });
 
-test('the progress bar is on S5 only, and only once the backend sends progress', async () => {
-  const bars = (page) => page.screen.all('div').filter((node) => node.className === 'era-progress');
-  const { page } = await openGame();
-  page.press('Eras');
-  assert.equal(bars(page).length, 0);
-  assert.ok(!page.text().includes('Questions completed'));
+const withClass = (page, name) => page.screen.all('div').filter((node) => node.className === name);
 
+test('S5 shows the progress of each open era, from 0% on, and S2 does not', async () => {
   const game = makeGame(both);
   game.eras[0].progress = 45;
-  const later = await openGame({ load: [game] });
-  assert.ok(!later.page.text().includes('45%'));
-  later.page.press('Eras');
-  assert.equal(bars(later.page).length, 1);
-  for (const text of ['Questions completed', '45%']) assert.ok(later.card(FIRST).textContent.includes(text), text);
+  const { page, card } = await openGame({ load: [game] });
+  assert.equal(withClass(page, 'era-progress').length, 0);
+  page.press('Eras');
+  for (const text of ['Questions completed', '45%']) assert.ok(card(FIRST).textContent.includes(text), text);
+  assert.ok(card(SECOND).textContent.includes('0%'));
+  const locked = await openGame({}, {});
+  locked.page.press('Eras');
+  assert.equal(withClass(locked.page, 'era-progress').length, 1);
+});
+
+test('S3 announces a milestone of the answered era, and only when the backend sends one', async () => {
+  const reached = answered([]);
+  reached.result.progress = { era: 1, percent: 70 };
+  const { page } = await openGame({ answer: [reached, answered([])] });
+  await page.press('Option C');
+  const [note] = withClass(page, 'milestone');
+  assert.equal(note.attributes.role, 'status');
+  for (const text of ['Era 1: Age of Tests', '70%']) assert.ok(note.textContent.includes(text), text);
+  page.press('Next');
+  assert.equal(withClass(page, 'milestone').length, 0);
+  await page.press('Option C');
+  assert.equal(withClass(page, 'milestone').length, 0);
 });
 
 test('S5 shows every era, and a locked one has its rule and no button', async () => {

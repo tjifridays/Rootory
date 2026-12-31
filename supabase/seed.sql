@@ -7,9 +7,9 @@ begin;
 
 insert into public.modes (id, name, is_default, correct_per_metre, metres_per_piece,
   animal_target, animal_target_after_mistake, special_every, fruit_section_metres,
-  fruit_step_metres, progress_from) values
-  ('demo',    'Demo',    true,  1, 5,  5, 10, 4, 50, 10, 40),
-  ('classic', 'Classic', false, 3, 10, 5, 10, 4, 50, 10, 40)
+  fruit_step_metres, progress_milestones) values
+  ('demo',    'Demo',    true,  1, 5,  5, 10, 4, 50, 10, '{40,70,95,100}'),
+  ('classic', 'Classic', false, 3, 10, 5, 10, 4, 50, 10, '{40,70,95,100}')
 on conflict (id) do update set name = excluded.name, is_default = excluded.is_default,
   correct_per_metre = excluded.correct_per_metre, metres_per_piece = excluded.metres_per_piece,
   animal_target = excluded.animal_target,
@@ -17,7 +17,7 @@ on conflict (id) do update set name = excluded.name, is_default = excluded.is_de
   special_every = excluded.special_every,
   fruit_section_metres = excluded.fruit_section_metres,
   fruit_step_metres = excluded.fruit_step_metres,
-  progress_from = excluded.progress_from;
+  progress_milestones = excluded.progress_milestones;
 
 -- Set is_released to true for Era 3 only when its 15 checked questions are below (F13).
 insert into public.eras (number, name, regions_asia, regions_west, is_released) values

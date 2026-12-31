@@ -145,7 +145,8 @@ If a player refreshes on S3 or S8, they see the next question. Only the announce
 | "3 of 5" | `save.animal_progress`, `save.animal_target` |
 | "3 of 12 guardians" | `save.animals.length`, `animals.length` |
 | "Era 2 opens at 40% of Era 1" | `percent_needed` of the entry in `eras` after `save.highest_era` |
-| The bar on S5, "Questions completed 70%" | `progress` of the era. Without one there is no bar |
+| The bar on S5, "Questions completed 70%" | `progress` of the era |
+| The note on S3, "Era 1: … 70%" | `result.progress`, when the answer reached a milestone |
 | "All eras open" | No entry in `eras` after `save.highest_era` |
 | "Your 3 correct answers still count. This guardian now needs 10." | Shown when `animal_target` rises after an answer |
 | "The Tiger guards your tree." | The `animals` entry for `save.animals[0]` |
@@ -219,7 +220,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F04 | P0 | Backend, Hand | The tree grows from 0 m to 1 m, and a wrong answer never shrinks it |
 | F05 | P0 | Backend | 3 right, 1 wrong, 6 right unlocks nothing and the target is 10. One more right unlocks one guardian, and the target returns to 5 |
 | F06, F07 | P0 | Backend | Every fourth question is special until an era's questions run out, with at least 6 different "Same time?" and 4 different "Rumour or real?" cards |
-| F08 | P0 | Backend | Era 2 opens at 8 of the 20 Era 1 questions, with a mistake and 2 guardians too, and wrong special cards do not matter. No progress is sent before 40%. No question answered right repeats before all are done, and a wrong one comes back until it is right. `tests/eras.test.js` checks that the bar is on S5 only |
+| F08 | P0 | Backend | Era 2 opens at 8 of the 20 Era 1 questions, with a mistake and 2 guardians too, and wrong special cards do not matter. The progress moves with every completed question, and an answer announces 40, 70, 95 and 100% once. No question answered right repeats before all are done, and a wrong one comes back until it is right. `tests/eras.test.js` checks the bar on S5 and the note on S3 |
 | F09 | P0 | Backend | At least 15 standard questions per released era, from Asia and the West, each complete. A withdrawn question is replaced |
 | F10 | P0 | Backend, Hand | Progress survives a refresh. After a reset, S1 shows Start |
 | F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |

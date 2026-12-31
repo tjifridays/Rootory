@@ -20,7 +20,7 @@ create table public.modes (
   special_every               integer not null check (special_every > 1),
   fruit_section_metres        integer not null check (fruit_section_metres > 0),
   fruit_step_metres           integer not null check (fruit_step_metres > 0),
-  progress_from               integer not null check (progress_from between 1 and 100)  -- the percent at which S5 first shows an era's bar
+  progress_milestones         integer[] not null  -- the percents of an era that S3 announces
 );
 create unique index one_default_mode on public.modes (is_default) where is_default;
 
@@ -245,8 +245,7 @@ begin
     'eras', (select jsonb_agg(jsonb_build_object('number', e.number, 'name', e.name,
         'regions_asia', e.regions_asia, 'regions_west', e.regions_west,
         'percent_needed', coalesce(r.percent, 0),
-        -- Null until there is enough to show.
-        'progress', (select x from private.era_percent(s, e.number) x where x >= m.progress_from))
+        'progress', private.era_percent(s, e.number))
         order by e.number)
       from public.eras e
       left join public.era_requirements r on r.era = e.number and r.mode = m.id
@@ -309,6 +308,8 @@ declare
   new_height integer;
   new_animal text;
   need       public.era_requirements;
+  old_percent integer;
+  milestone  integer;
   unlocks    jsonb := '[]';
 begin
   select * into s from public.game_saves where user_id = who and mode = m.id for update;
@@ -349,7 +350,10 @@ begin
 
   if correct then
     s.seen_question_ids := array_remove(s.seen_question_ids, q.id) || q.id;
+    old_percent := private.era_percent(s, q.era);
     s.completed_question_ids := array_remove(s.completed_question_ids, q.id) || q.id;
+    select max(x) into milestone from unnest(m.progress_milestones) x
+    where x > old_percent and x <= private.era_percent(s, q.era);
     s.total_correct := s.total_correct + 1;
     new_height := s.total_correct / m.correct_per_metre;
 
@@ -375,7 +379,10 @@ begin
 
   s.last_result := jsonb_build_object('question_id', q.id, 'correct', correct,
     'choice', p_choice, 'answer', q.answer, 'explanation', q.explanation,
-    'source_url', q.source_url, 'credit', q.credit, 'unlocks', unlocks);
+    'source_url', q.source_url, 'credit', q.credit, 'unlocks', unlocks,
+    -- The milestone that this answer reached in the question's own era, or null.
+    'progress', case when milestone is not null
+      then jsonb_build_object('era', q.era, 'percent', milestone) end);
   s.since_special := case when special then 0 else s.since_special + 1 end;
   s := private.choose_question(s, m);
 

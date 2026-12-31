@@ -341,7 +341,7 @@ export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actio
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
-  if (!turn.unlock) return { nodes, focus: heading, ...buttons };
+  if (!turn.unlock) return { nodes: [...nodes, ...milestone(turn.result, game)], focus: heading, ...buttons };
   const unlock = drawUnlock(turn.unlock, game, colour, actions);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
 }
@@ -770,7 +770,7 @@ export function drawEras({ game, change, look }, { close, home, playEra }) {
     badge.append(element('span', '', { current: 'Playing now', open: 'Open', locked: 'Locked' }[state]));
     card.append(scene, badge, element('h3', '', title),
       regions('Asia', era.regions_asia), regions('The West', era.regions_west),
-      ...(progress ? [progressBar(progress)] : []), ...(rule ? [element('p', 'rule', rule)] : []));
+      ...(progress === undefined ? [] : [progressBar('Questions completed', progress)]), ...(rule ? [element('p', 'rule', rule)] : []));
     if (state === 'locked') return card;
 
     const isChanging = change?.era === era.number;
@@ -799,10 +799,10 @@ function lock() {
 }
 
 // How much of an era is completed. The bar is decoration: the number is written above it.
-function progressBar(percent) {
+function progressBar(name, percent) {
   const holder = element('div', 'era-progress');
   const line = element('p', '');
-  line.append(element('span', '', 'Questions completed'), element('strong', '', `${percent}%`));
+  line.append(element('span', '', name), element('strong', '', `${percent}%`));
   const bar = svg('svg', { class: 'bar', 'aria-hidden': 'true' });
   bar.append(svg('rect', { width: `${percent}%`, height: '100%', rx: 5 }));
   holder.append(line, bar);
@@ -843,6 +843,16 @@ function sourceLine(address, text = 'Read the source (opens in a new tab)') {
   openInNewTab(link, address);
   line.append(link);
   return [line];
+}
+
+// S3: a short note at the top when the answer reached a milestone of its era. It fades by itself.
+function milestone({ progress }, { eras }) {
+  const era = progress && eras.find(({ number }) => number === progress.era);
+  if (!era) return [];
+  const note = element('div', 'milestone');
+  note.setAttribute('role', 'status');
+  note.append(element('p', 'milestone-era', eraTitle(era)), progressBar('Questions completed', progress.percent));
+  return [note];
 }
 
 // S3

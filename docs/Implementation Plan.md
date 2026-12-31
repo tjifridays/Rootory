@@ -137,7 +137,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] Start fresh. Get 5 right in a row. A new guardian is announced, and the Collection shows "2 of 12 guardians".
 - [X] Start fresh. Get 3 right, then 1 wrong. Progress shows **3 of 10**, not 0. Get 7 more right, and a guardian unlocks. You are at 10 m with only 2 guardians, so Era 2 stays closed, and the screen says what is missing. *(Old rule. D43 replaced it: see the next line.)*
 - [X] Get 5 more right in a row. Era 2 opens. *(Old rule, as above.)*
-- [ ] After D43 is online: start fresh and answer a question wrong. It comes back later, and the ones you got right do not. Get 10 right in a row in a new game: Era 2 opens, and **Eras** shows Era 1 at 40%.
+- [ ] After D43 is online: start fresh and answer a question wrong. It comes back later, and the ones you got right do not. Get 10 right in a row in a new game: Era 2 opens, and a note shows 40%, and so does **Eras**.
 - [X] Start fresh and get 10 right in a row. "Classical Empires" is announced. Press **Enter Classical Empires**. The next standard question is about that era, such as Greece, Rome, Persia, Maurya India, or Qin and Han China.
 - [X] Refresh halfway through. Your height, guardians and progress are unchanged.
 - [X] **No hardcoding:** ask Claude for the steps to change one guardian's name for a moment. The game shows the new name after a refresh, without a push. Then change it back.
@@ -157,7 +157,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [x] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
 - [x] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
-- [x] **Claude:** open eras by questions completed, with a progress bar on S5 from 40% on, and repeat no question before all are done (D43, D44). Changes 2 and 3 in `supabase/changes/` put it online.
+- [x] **Claude:** open eras by questions completed, with a progress bar on S5 and a note on S3 at 40, 70, 95 and 100%, and repeat no question before all are done (D43 to D45). Changes 2 to 4 in `supabase/changes/` put it online.
 
 ### 4A tests
 
