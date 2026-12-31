@@ -8,6 +8,7 @@
 |---|---|---|
 | [`supabase/schema.sql`](../supabase/schema.sql) | Tables, rules, functions and access | Once, in a new project |
 | [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras, animals and story | After `schema.sql`, and after every change to it |
+| [`supabase/changes/`](../supabase/changes/) | Later changes to the live project, numbered. `001_fruits_and_looks.sql` adds F19 | Once each, in the live project only |
 | [`supabase/tests.sql`](../supabase/tests.sql) | Backend tests, undone at the end | After either file changes |
 
 **Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Anonymous sign-ins (step 5) are on. The limit in step 6 is for tan to confirm, because only the dashboard shows it.
@@ -59,10 +60,11 @@ erDiagram
 
 | Table | One row for each | Main columns | Features |
 |---|---|---|---|
-| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `is_default` | F04, F05, F14, F17 |
+| `modes` | Set of rules (Demo, Classic) | `correct_per_metre`, `metres_per_piece`, `animal_target`, `animal_target_after_mistake`, `special_every`, `fruit_section_metres`, `fruit_step_metres`, `is_default` | F04, F05, F14, F17, F19 |
 | `eras` | Era | `name`, `regions_asia`, `regions_west`, `is_released` | F08, F13 |
 | `era_requirements` | Era in a mode | `metres`, `animals` | F08, F13, F17 |
 | `animals` | Guardian | `position`, `name`, `emoji`, and `legend` for F18 | F01, F05, F18 |
+| `guardian_looks` | Look that fruits unlock. Its drawings are `design/guardians/<animal>-<look>.svg` and `<animal>-dark-<look>.svg` | `position`, `name`, `fruits_needed` (0 for the original gold) | F19 |
 | `question_types` | Kind of question | `label`, `is_special`, `shuffle_options` | F02, F06, F07 |
 | `questions` | Question | See below | F02, F03, F06, F07, F09 |
 | `story_pieces` | Piece of the story puzzle, "The Silk Road". Its part of the picture is `design/story/<number>.svg` | `title`, `body`, `source_url`, `checked_on` | F14 |
@@ -98,7 +100,7 @@ One row per player and mode. Only the functions can write to it.
 | `question_id` | The question waiting for an answer, so a refresh cannot skip it |
 | `last_result` | The last reply, sent again if the connection dropped before it arrived |
 
-**Calculated, never stored:** tree height, the next guardian's target and the number of story pieces.
+**Calculated, never stored:** tree height, the next guardian's target, the number of story pieces and the number of fruits.
 
 ## 4. The five functions
 
@@ -118,16 +120,19 @@ Every function returns the whole game, so the website never has to work anything
 {
   mode: { id, name, metres_per_piece, animal_target, story_piece_count },
   animals: [{ id, name, emoji, legend, legend_source_url }],       // in zodiac order
+  looks: [{ id, name, fruits_needed }],                            // F19
   eras: [{ number, name, regions_asia, regions_west, metres_needed, animals_needed }], // released only
   save: null, /* or */ {
     height, total_correct, animals: ['tiger'],
     animal_progress, animal_target,                                // "3 of 5"
     highest_era, current_era,
+    fruits, next_fruit,                                            // how many, and the height of the next
     story_pieces: [{ number, title, body, source_url }],
     question: { id, type, label, era, prompt, options, shuffle_options }  // no answer
   },
   result: { question_id, correct, choice, answer, explanation, source_url, credit,
-            unlocks: [{ type: 'animal', id }, { type: 'story', number }, { type: 'era', number }] }
+            unlocks: [{ type: 'animal', id }, { type: 'story', number },
+                      { type: 'fruit', number }, { type: 'era', number }] }
 }
 ```
 
@@ -138,7 +143,8 @@ Every function returns the whole game, so the website never has to work anything
 - Sending the same answer twice counts once and returns the same result. **Try again** is therefore always safe.
 - Every `special_every`th question is a special card. Questions repeat only after all in their group were seen, and never twice in a row.
 - An era opens when its height **and** guardian needs are met and it is released. The current era switches at once.
-- Unlocks come in the order the screens show them: guardian, story piece, era.
+- Unlocks come in the order the screens show them: guardian, story piece, fruit, era.
+- After a fruit at height `h`, the next one grows `fruit_step_metres` × (1 + `h` ÷ `fruit_section_metres`, rounded down) higher. With 10 and 50: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210 m, and so on.
 
 ## 5. Who can do what
 

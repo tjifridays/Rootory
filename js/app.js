@@ -1,8 +1,12 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
+import { remembered } from './remember.js';
 import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWelcome } from './screens.js';
 import { isSoundOn, playUnlock, toggleSound } from './sound.js';
 import { announcements, gameLink, hasSave, optionOrder, startErrorText } from './view.js';
+
+// The id of the look that the guardians wear. Like sound, it is a choice for this device.
+const chosenLook = remembered('rootory.look');
 
 export function run({ main, pitch, screen }, connectBackend) {
   const browserHistory = globalThis.history;
@@ -30,7 +34,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function welcome(step, error, focusOn) {
     lastWelcome = { step, error };
-    const parts = drawWelcome({ step, game, error }, { load, start, play, openSettings });
+    const parts = drawWelcome({ step, game, error, look: chosenLook.get() }, { load, start, play, openSettings });
     const isPlayable = !['opening', 'not-loaded', 'unreachable'].includes(step);
     show(isPlayable ? withNotice(parts) : parts, step, parts[focusOn]);
   }
@@ -46,7 +50,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
-    const parts = drawGame({ game, turn, isSoundOn: isSoundOn() },
+    const parts = drawGame({ game, turn, isSoundOn: isSoundOn(), look: chosenLook.get() },
       { choose, retry: send, next, openCollection, openEras, openSettings, toggleSound });
     // Not over a pop-up, which covers everything else.
     show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
@@ -102,7 +106,9 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function openCollection() {
     goAway(() => drawTurn('collection'));
-    const parts = drawCollection(game, { close, copy, link: gameLink(globalThis.location.href) });
+    const parts = drawCollection(game, {
+      close, copy, link: gameLink(globalThis.location.href), look: chosenLook.get(), chooseLook: chosenLook.set,
+    });
     show(parts, undefined, parts.focus);
   }
 
@@ -166,6 +172,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     forgetAway();
     removeStep();
     turn = null;
+    chosenLook.set(''); // The next game starts in gold.
     welcome('new');
   }
 

@@ -40,6 +40,7 @@ do $$
 declare
   g jsonb; g2 jsonb; first_id text; last_id text; this_id text;
   same_seen text[] := '{}'; rumour_seen text[] := '{}'; kind text; n integer;
+  fruit_heights integer[];
 begin
   -- F09: the question bank
   perform pg_temp.ok('F09 at least 15 standard questions in each released era, from Asia and the West',
@@ -125,8 +126,8 @@ begin
       jsonb_path_query_array(g, '$.save.story_pieces[*].number')
         = (select coalesce(jsonb_agg(x order by x), '[]') from generate_series(1, i / 5) x));
     if i = 10 then
-      perform pg_temp.ok('F14 at 10 m the order is guardian, piece, era',
-        jsonb_path_query_array(g, '$.result.unlocks[*].type') = '["animal", "story", "era"]');
+      perform pg_temp.ok('F14, F19 at 10 m the order is guardian, piece, fruit, era',
+        jsonb_path_query_array(g, '$.result.unlocks[*].type') = '["animal", "story", "fruit", "era"]');
     end if;
   end loop;
   perform pg_temp.ok('F14 a piece comes with its title, text and source',
@@ -139,7 +140,37 @@ begin
       and not jsonb_path_exists(g, '$.result.unlocks[*] ? (@.type == "story")'));
   end loop;
 
+  -- F19: fruits and guardian looks
+  perform pg_temp.ok('F19 a new game has no fruit, and the first grows at 10 m',
+    (select (f.grown, f.next_at) = (0, 10) from public.modes m, private.fruits(0, m) f where m.is_default));
+  perform pg_temp.ok('F19 the first look needs no fruit, and the others need more and more',
+    (select array_agg(l.fruits_needed order by l.position) from public.guardian_looks l) = array[0, 3, 5, 7]);
+  perform pg_temp.ok('F19 the looks come with the game', jsonb_array_length(g -> 'looks') = 4
+    and g #> '{looks,1}' = '{"id": "jade", "name": "Jade", "fruits_needed": 3}');
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000005');
+  perform public.start_game();
+  fruit_heights := '{}';
+  for i in 1..215 loop
+    g := pg_temp.play(true);
+    if jsonb_path_exists(g, '$.result.unlocks[*] ? (@.type == "fruit")') then
+      fruit_heights := fruit_heights || i;
+      perform pg_temp.ok('F19 fruits are numbered in order, one at a time',
+        jsonb_path_query_array(g, '$.result.unlocks[*] ? (@.type == "fruit").number')
+          = jsonb_build_array(cardinality(fruit_heights)));
+    end if;
+    perform pg_temp.ok('F19 the save counts the fruits, and the next one is higher',
+      (g #>> '{save,fruits}')::int = cardinality(fruit_heights) and (g #>> '{save,next_fruit}')::int > i);
+  end loop;
+  perform pg_temp.ok('F19 every 10 m up to 50, then every 20 m, then 30, then 40',
+    fruit_heights = array[10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210]
+    and (g #>> '{save,next_fruit}')::int = 260);
+  g := pg_temp.play(false);
+  perform pg_temp.ok('F19 a wrong answer grows no fruit and takes none away',
+    (g #>> '{save,fruits}')::int = 11 and g #> '{result,unlocks}' = '[]');
+
   -- S5: switching eras
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000004');
+  g := public.get_game();
   g := public.play_era(1);
   perform pg_temp.ok('S5 an open era can be played again', (g #>> '{save,current_era}')::int = 1
     and coalesce((g #>> '{save,question,era}')::int, 1) = 1);
@@ -213,7 +244,8 @@ declare t text; f text; r text;
 begin
   foreach r in array array['anon', 'authenticated'] loop
     foreach t in array array['modes', 'eras', 'era_requirements', 'animals', 'question_types',
-                             'questions', 'story_pieces', 'game_saves'] loop
+                             'questions', 'story_pieces', 'guardian_looks',
+                             'game_saves'] loop
       if has_table_privilege(r, 'public.' || t, 'select, insert, update, delete, truncate') then
         raise exception 'FAILED: % can reach the table %', r, t;
       end if;

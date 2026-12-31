@@ -171,8 +171,8 @@ To start fresh, close any private windows and open the link in a new one.
 **Leave these for now and go to Phase 5.** The story puzzle (F14) is now in Phase 6, under "only if there is time". Come back only if Phases 5 and 6 are approved and it is before 9:00 AM. Add one at a time, in this order, and push each one separately so that it is easy to undo. Each one adds rows to `supabase/seed.sql`, which you then run.
 
 - [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
-- [ ] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
-- [ ] **Claude:** tree fruits (F19). Do this only after everything above it, because it takes 50 right answers to see one. *Test: `supabase/tests.sql` shows a fruit unlocking at 50 m and at 100 m.*
+- [x] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
+- [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Jade can be chosen at 30 m.*
 
 - [ ] **You check: approved (4B, only if built)**
 

@@ -6,14 +6,17 @@
 begin;
 
 insert into public.modes (id, name, is_default, correct_per_metre, metres_per_piece,
-  animal_target, animal_target_after_mistake, special_every) values
-  ('demo',    'Demo',    true,  1, 5,  5, 10, 4),
-  ('classic', 'Classic', false, 3, 10, 5, 10, 4)
+  animal_target, animal_target_after_mistake, special_every, fruit_section_metres,
+  fruit_step_metres) values
+  ('demo',    'Demo',    true,  1, 5,  5, 10, 4, 50, 10),
+  ('classic', 'Classic', false, 3, 10, 5, 10, 4, 50, 10)
 on conflict (id) do update set name = excluded.name, is_default = excluded.is_default,
   correct_per_metre = excluded.correct_per_metre, metres_per_piece = excluded.metres_per_piece,
   animal_target = excluded.animal_target,
   animal_target_after_mistake = excluded.animal_target_after_mistake,
-  special_every = excluded.special_every;
+  special_every = excluded.special_every,
+  fruit_section_metres = excluded.fruit_section_metres,
+  fruit_step_metres = excluded.fruit_step_metres;
 
 -- Set is_released to true for Era 3 only when its 15 checked questions are below (F13).
 insert into public.eras (number, name, regions_asia, regions_west, is_released) values
@@ -35,6 +38,14 @@ insert into public.animals (id, position, name, emoji) values
   ('rooster', 10, 'Rooster', '🐓'), ('dog', 11, 'Dog', '🐕'), ('pig', 12, 'Pig', '🐖')
 on conflict (id) do update set position = excluded.position, name = excluded.name,
   emoji = excluded.emoji;
+
+-- F19: every guardian can wear a look once enough fruits have grown. Fruits are never used up.
+-- Each look needs its drawings in design/guardians/, such as tiger-jade.svg and tiger-dark-jade.svg.
+insert into public.guardian_looks (id, position, name, fruits_needed) values
+  ('gold', 1, 'Gold', 0), ('jade', 2, 'Jade', 3), ('cinnabar', 3, 'Cinnabar', 5),
+  ('porcelain', 4, 'Porcelain', 7)
+on conflict (id) do update set position = excluded.position, name = excluded.name,
+  fruits_needed = excluded.fruits_needed;
 
 insert into public.question_types (id, label, is_special, shuffle_options) values
   ('standard',  'Question',         false, true),

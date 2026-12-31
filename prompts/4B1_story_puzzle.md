@@ -30,7 +30,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 
 ## Tests
 
-1. Add F14 tests to `supabase/tests.sql`: 20 right in a row unlocks pieces at 5, 10, 15 and 20 m, there is never a fifth, and the order at 10 m is guardian, piece, era.
+1. Add F14 tests to `supabase/tests.sql`: 20 right in a row unlocks pieces at 5, 10, 15 and 20 m, there is never a fifth, and the order at 10 m is guardian, piece, fruit (F19), era.
 2. Test in the frontend that S4 draws the pieces it is given, and that an unknown piece number causes no error.
 3. Run `npm test` and show the full output. Every test must pass, including the older ones.
 4. Open the game and try this yourself: after tan has run the seed, get 5 right in a row and see piece 1. At 20 m the picture is complete. If you have no way to open a browser here, say "not tested in a browser" in the report and put these steps under **Please check**. Do not install a browser tool.

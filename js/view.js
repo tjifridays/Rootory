@@ -83,6 +83,7 @@ export const guardianTotalText = ({ animals, save }) =>
 // What S8 announces, in the backend's order. Anything this version cannot announce is skipped.
 export function announcements(game, unlocks = []) {
   return unlocks.flatMap(({ type, id, number }) => {
+    if (type === 'fruit') return [{ fruit: number }];
     const animal = type === 'animal' && game.animals.find((entry) => entry.id === id);
     const era = type === 'era' && game.eras.find((entry) => entry.number === number);
     const piece = type === 'story' && game.save.story_pieces.find((entry) => entry.number === number);
@@ -125,9 +126,36 @@ export function gameLink(address) {
   return origin + pathname;
 }
 
-// `look` is nothing for gold, or locked or dark.
-export const guardianDrawing = (animal, look) =>
-  `./design/guardians/${encodeURIComponent(animal.id)}${look ? `-${look}` : ''}.svg`;
+// `kind` is nothing, locked or dark. `colour` is the id of a look, or nothing for the original gold.
+export const guardianDrawing = (animal, kind, colour) =>
+  `./design/guardians/${[animal.id, kind, colour].filter(Boolean).map(encodeURIComponent).join('-')}.svg`;
+
+// F19: fruits and the looks that they unlock
+
+const fruitCount = (save) => save?.fruits ?? 0;
+
+export const fruitCountText = (count) => `${count} ${count === 1 ? 'fruit' : 'fruits'}`;
+
+export function nextFruitText(save) {
+  const count = fruitCount(save);
+  return count ? `${fruitCountText(count)}. The next one grows at ${save.next_fruit} m.`
+    : `No fruits yet. The first one grows at ${save.next_fruit} m.`;
+}
+
+// Every look, and whether the player has it and wears it. `chosen` is the id that this device remembers.
+export function lookChoices({ looks = [], save }, chosen) {
+  const choices = looks.map((look) => ({ look, owned: look.fruits_needed <= fruitCount(save) }));
+  const worn = choices.find(({ look, owned }) => owned && look.id === chosen) ?? choices.find(({ owned }) => owned);
+  return choices.map((choice) => ({ ...choice, worn: choice === worn }));
+}
+
+// The look that needs no fruit is the original, whose drawings have no colour in their names.
+export const colourOf = (look) => (look?.fruits_needed ? look.id : '');
+
+export const wornColour = (game, chosen) =>
+  colourOf(game && lookChoices(game, chosen).find(({ worn }) => worn)?.look);
+
+export const lookFromFruit = ({ looks = [] }, number) => looks.find((look) => look.fruits_needed === number);
 
 // S5. `state` is current, open or locked. Only a locked era lists its needs.
 export function eraCards({ eras, save }) {
@@ -192,6 +220,25 @@ export function tallTree(height) {
   const labelY = Math.min(RULER.ground - (RULER.length * height) / metres - 30, 562);
   // The height would cover the ruler's number.
   return { drawing, box: TALL_BOX, labelY, rulerTop: height <= 0.85 * metres ? metres : undefined };
+}
+
+// Where the fruits hang: on the tips of branches. On a whole tree, `up` is the part of its height below the fruit.
+const TREE_SPOTS = [{ up: 0.33, x: 49 }, { up: 0.42, x: -38 }, { up: 0.24, x: -42 }, { up: 0.54, x: 48 }];
+const CLOUD_SPOTS = [[89, 257], [29, 328], [101, 402], [26, 184], [85, 111], [29, 476]];
+const FRUIT = { width: 29, height: 35 };
+
+export const fruitDrawing = (number) => `./design/art/fruit-${number % 2 ? 'peach' : 'apple'}.svg`;
+
+// The first fruits only, if there are more than places.
+export function treeFruits({ height, fruits = 0 }) {
+  const whole = () => {
+    const metres = [10, 20, 30].find((top) => height <= top);
+    const part = height / metres;
+    return TREE_SPOTS.map(({ up, x }) => [90 + x * (0.5 + part / 2), RULER.ground - RULER.length * part * up]);
+  };
+  const spots = height >= CLOUD_HEIGHT ? CLOUD_SPOTS.map(([x, y]) => [CLOUD_BOX.x + x, CLOUD_BOX.y + y]) : whole();
+  return spots.slice(0, fruits).map(([x, y], index) => (
+    { drawing: fruitDrawing(index + 1), box: { x: x - FRUIT.width / 2, y: y - 4, ...FRUIT } }));
 }
 
 // Eleven marks. Every fifth one is longer.

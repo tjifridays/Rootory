@@ -1,10 +1,12 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import { CREDITS_URL } from './config.js';
 import {
-  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, changeTexts,
-  collectionHint, currentEra, eraCards, eraTitle, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText,
-  guardianSlots, guardianText, guardianTotalText, hasSave, heightText, isAllowedLink, newestGuardians, nextEraText,
-  resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, wideTreeDrawing,
+  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT,
+  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
+  guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
+  hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText,
+  resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
+  wornColour,
 } from './view.js';
 
 function element(name, className, text) {
@@ -36,11 +38,11 @@ function picture(address, className, name = '') {
   return node;
 }
 
-// The guardian's drawing, or its emoji if there is no drawing. `look` is nothing for gold, or locked or dark.
-// Give it a `name` where no text says which guardian it is.
-function guardianPicture(animal, look, name) {
+// The guardian's drawing, or its emoji if there is no drawing. `kind` is nothing, locked or dark, and `colour` is
+// the look that the player chose. Give it a `name` where no text says which guardian it is.
+function guardianPicture(animal, kind, colour, name) {
   const holder = element('span', 'drawing');
-  const drawing = picture(guardianDrawing(animal, look), '', name);
+  const drawing = picture(guardianDrawing(animal, kind, colour), '', name);
   drawing.addEventListener('error', () => { holder.textContent = animal.emoji; });
   if (!name) holder.setAttribute('aria-hidden', 'true');
   holder.append(drawing);
@@ -59,9 +61,9 @@ function storyPicture(piece) {
   return holder;
 }
 
-function newest(game, look) {
+function newest(game, kind, colour) {
   const holder = element('div', 'newest');
-  holder.append(...newestGuardians(game).map((animal) => guardianPicture(animal, look, animal.name)));
+  holder.append(...newestGuardians(game).map((animal) => guardianPicture(animal, kind, colour, animal.name)));
   return holder;
 }
 
@@ -91,11 +93,11 @@ function ground(isCloudy) {
 const skyline = () => [
   picture('./design/art/globe.svg', 'globe'), picture('./design/art/landmarks.svg', 'landmarks')];
 
-// The tree of S2 beside its ruler, with the height at its top.
-function tallTreeScene(height) {
+// The tree of S2 beside its ruler, with its fruits, and the height at its top.
+function tallTreeScene({ height, fruits }) {
   const { drawing, box, labelY, rulerTop } = tallTree(height);
   const scene = svg('svg',
-    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': `World Tree: ${height} m` });
+    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': `World Tree: ${height} m${fruits ? `, ${fruitCountText(fruits)}` : ''}` });
   const text = (className, y, metres) => {
     const node = svg('text', { class: className, x: className === 'height' ? 36 : 50, y });
     node.textContent = `${metres} m`;
@@ -105,6 +107,7 @@ function tallTreeScene(height) {
     ...rulerMarks.map(({ y, isLong }) => svg('path', { class: 'ruler-mark', d: `M30 ${y}h${isLong ? 15 : 8}` })),
     ...(rulerTop ? [text('ruler-top', rulerMarks.at(-1).y + 5, rulerTop)] : []),
     svg('image', { class: 'plant', href: drawing, ...box }),
+    ...treeFruits({ height, fruits }).map((fruit) => svg('image', { class: 'fruit', href: fruit.drawing, ...fruit.box })),
     text('height', labelY, height),
   );
   return scene;
@@ -172,7 +175,8 @@ function reloadLink() {
 
 // S1. `step` is opening, not-loaded, unreachable, new, starting, revealed or returning.
 // `settings` is the button that opens S6.
-export function drawWelcome({ step, game, error }, actions) {
+// `look` is the id of the look that this device remembers.
+export function drawWelcome({ step, game, error, look }, actions) {
   const base = element('div', 'base'); // On the front hill, near the thumb.
   const scene = element('div', 'scene');
   scene.append(...skyline());
@@ -200,14 +204,14 @@ export function drawWelcome({ step, game, error }, actions) {
     revealed: () => {
       const animal = firstGuardian(game);
       const reveal = element('div', 'reveal');
-      reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal));
+      reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
       scene.append(plant(game.save.height));
       base.append(button('Answer your first question', actions.play));
     },
     returning: () => {
       nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
-      scene.append(plant(game.save.height), newest(game));
+      scene.append(plant(game.save.height), newest(game, '', wornColour(game, look)));
       base.append(button('Continue', actions.play));
     },
   };
@@ -226,7 +230,7 @@ function overview(game, era = currentEra(game)) {
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
     ...skyline(),
-    tallTreeScene(game.save.height),
+    tallTreeScene(game.save),
   );
   return side;
 }
@@ -247,12 +251,12 @@ function guardianProgress(game) {
 }
 
 // The question, on a paper lantern with the newest guardians inside.
-function lantern(question, game) {
+function lantern(question, game, colour) {
   const card = element('section', 'card');
   const paper = element('div', 'lantern');
   const prompt = element('h3', question.prompt.length > 90 ? 'long' : '', question.prompt);
   prompt.tabIndex = -1;
-  paper.append(...(question.label ? [element('p', 'label', question.label)] : []), prompt, newest(game, 'dark'));
+  paper.append(...(question.label ? [element('p', 'label', question.label)] : []), prompt, newest(game, 'dark', colour));
   card.append(paper);
   return { card, prompt };
 }
@@ -260,8 +264,9 @@ function lantern(question, game) {
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn, isSoundOn }, actions) {
-  const { card, prompt } = lantern(turn.question, turn.game);
+export function drawGame({ game, turn, isSoundOn, look }, actions) {
+  const colour = wornColour(game, look);
+  const { card, prompt } = lantern(turn.question, turn.game, colour);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
   const settings = gear(!isChecking && actions.openSettings);
@@ -289,7 +294,7 @@ export function drawGame({ game, turn, isSoundOn }, actions) {
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
   if (!turn.unlock) return { nodes, focus: heading, ...buttons };
-  const unlock = drawUnlock(turn.unlock, game, actions.next);
+  const unlock = drawUnlock(turn.unlock, game, colour, actions.next);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
 }
 
@@ -312,14 +317,15 @@ function dialog(name, className) {
 }
 
 // S8, for one guardian, one piece of the story or one era.
-function drawUnlock({ animal, piece, era }, game, onContinue) {
+function drawUnlock({ animal, piece, era, fruit }, game, colour, onContinue) {
   if (piece) return drawStoryUnlock(piece, onContinue);
+  if (fruit) return drawFruitUnlock(fruit, game, onContinue);
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'picture');
   scene.append(
     picture('./design/art/globe.svg', 'globe'),
-    animal ? guardianPicture(animal) : picture('./design/art/landmarks.svg', 'landmarks'),
+    animal ? guardianPicture(animal, '', colour) : picture('./design/art/landmarks.svg', 'landmarks'),
   );
   const heading = element('h2', '', name);
   heading.tabIndex = -1;
@@ -333,6 +339,30 @@ function drawUnlock({ animal, piece, era }, game, onContinue) {
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
     heading,
     ...details,
+    go,
+  );
+  return { popup, heading, buttons: [go] };
+}
+
+// A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
+function drawFruitUnlock(number, game, onContinue) {
+  const title = 'A fruit has grown!';
+  const { popup, box } = dialog(title, 'new-fruit');
+  const isPeach = number % 2 === 1;
+  const view = svg('svg', { class: 'branch', viewBox: `-15 ${isPeach ? 104 : 266} 160 146`, 'aria-hidden': 'true' });
+  view.append(svg('image', { href: `./design/art/tree-tall/${isPeach ? 50 : 100}.svg`, x: 0, y: 0, width: 130, height: 540 }));
+  const scene = element('div', 'picture');
+  scene.append(picture('./design/art/globe.svg', 'globe'), view, element('div', 'clouds'));
+  const heading = element('h2', '', title);
+  heading.tabIndex = -1;
+  const look = lookFromFruit(game, number);
+  const go = button('Continue', onContinue);
+  box.append(
+    scene,
+    element('p', 'kind', `Your tree is ${heightText(game.save)} tall`),
+    heading,
+    ...(look ? [element('p', 'look-found', `New look for your guardians: ${look.name}. Choose it in your Collection.`)] : []),
+    element('p', '', `The next one grows at ${game.save.next_fruit} m.`),
     go,
   );
   return { popup, heading, buttons: [go] };
@@ -458,19 +488,52 @@ function storyPuzzle(game) {
   return area;
 }
 
+// F19: one card for each look, shown on the player's newest guardian. Only a look that the player has is a button.
+function guardianLooks(game, chosen, onChoose) {
+  const area = element('section', 'looks');
+  const list = element('ul', '');
+  const [animal] = newestGuardians(game).slice(-1);
+  const buttons = [];
+  list.append(...lookChoices(game, chosen).map(({ look, owned, worn }) => {
+    const place = element('li', '');
+    const card = owned ? button('', () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === card));
+      onChoose(look);
+    }) : element('div', 'locked');
+    card.append(guardianPicture(animal, owned ? '' : 'locked', owned ? colourOf(look) : ''), element('span', '', look.name));
+    if (owned) {
+      card.setAttribute('aria-pressed', String(worn));
+      buttons.push(card);
+    } else {
+      card.append(element('span', 'needs', `Needs ${fruitCountText(look.fruits_needed)}`));
+    }
+    place.append(card);
+    return place;
+  }));
+  area.append(element('h3', '', 'Guardian looks'), element('p', 'progress', nextFruitText(game.save)), list);
+  return area;
+}
+
 // S4. `link` is the game's address.
-export function drawCollection(game, { close, copy, link }) {
+export function drawCollection(game, { close, copy, link, look, chooseLook }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
-  slots.append(...guardianSlots(game).map(({ animal, owned }) => {
+  const wear = (colour) => slots.replaceChildren(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
-    slot.append(guardianPicture(animal, owned ? '' : 'locked'), element('span', '', owned ? animal.name : 'Locked'));
+    slot.append(owned ? guardianPicture(animal, '', colour) : guardianPicture(animal, 'locked'),
+      element('span', '', owned ? animal.name : 'Locked'));
     return slot;
   }));
+  wear(wornColour(game, look));
+  const choose = (chosen) => {
+    chooseLook(chosen.id);
+    wear(colourOf(chosen));
+  };
   const hint = collectionHint(game);
   const nodes = [
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
     ...(hint ? [element('p', 'hint', hint)] : []),
+    ...(game.looks?.length ? [guardianLooks(game, look, choose)] : []),
     shareMyTree(game.save, link, copy),
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];

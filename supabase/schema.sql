@@ -17,7 +17,9 @@ create table public.modes (
   metres_per_piece            integer not null check (metres_per_piece > 0),
   animal_target               integer not null check (animal_target > 0),
   animal_target_after_mistake integer not null check (animal_target_after_mistake >= animal_target),
-  special_every               integer not null check (special_every > 1)
+  special_every               integer not null check (special_every > 1),
+  fruit_section_metres        integer not null check (fruit_section_metres > 0),
+  fruit_step_metres           integer not null check (fruit_step_metres > 0)
 );
 create unique index one_default_mode on public.modes (is_default) where is_default;
 
@@ -76,6 +78,13 @@ create table public.story_pieces (             -- F14, the story puzzle
   body       text not null,
   source_url text not null check (source_url like 'https://%'),
   checked_on date not null
+);
+
+create table public.guardian_looks (           -- F19: the colours that fruits unlock
+  id            text primary key,              -- also in the name of the drawings
+  position      integer not null unique,
+  name          text not null,
+  fruits_needed integer not null check (fruits_needed >= 0)  -- 0 is the look that everyone has
 );
 
 -- ---------- Progress: one row per player and mode ----------
@@ -153,17 +162,32 @@ begin
   return s;
 end $$;
 
+-- F19. Fruits grow every step metres in the first section, every 2 steps in the second, and so on.
+-- Gives how many have grown at this height, and where the next one grows.
+create function private.fruits(height integer, m public.modes, out grown integer, out next_at integer)
+language plpgsql immutable set search_path = '' as $$
+begin
+  grown := 0;
+  next_at := m.fruit_step_metres;
+  while next_at <= height loop
+    grown := grown + 1;
+    next_at := next_at + m.fruit_step_metres * (1 + next_at / m.fruit_section_metres);
+  end loop;
+end $$;
+
 -- Everything the website needs to draw. The right answer is never included.
 create function private.game_json(who uuid, m public.modes) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
   s        public.game_saves;
   h        integer;
+  fruit    record;
   the_save jsonb;
 begin
   select * into s from public.game_saves where user_id = who and mode = m.id;
   if s.user_id is not null then
     h := s.total_correct / m.correct_per_metre;
+    select * into fruit from private.fruits(h, m);
     the_save := jsonb_build_object(
       'height', h,
       'total_correct', s.total_correct,
@@ -173,6 +197,8 @@ begin
                             else m.animal_target end,
       'highest_era', s.highest_era,
       'current_era', s.current_era,
+      'fruits', fruit.grown,
+      'next_fruit', fruit.next_at,
       'story_pieces', (select coalesce(jsonb_agg(jsonb_build_object(
           'number', p.number, 'title', p.title, 'body', p.body, 'source_url', p.source_url)
           order by p.number), '[]')
@@ -193,6 +219,8 @@ begin
         'legend', case when a.id = any (s.animals) then a.legend end,
         'legend_source_url', case when a.id = any (s.animals) then a.legend_source_url end)
         order by a.position) from public.animals a),
+    'looks', (select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'name', l.name,
+        'fruits_needed', l.fruits_needed) order by l.position), '[]') from public.guardian_looks l),
     'eras', (select jsonb_agg(jsonb_build_object('number', e.number, 'name', e.name,
         'regions_asia', e.regions_asia, 'regions_west', e.regions_west,
         'metres_needed', coalesce(r.metres, 0), 'animals_needed', coalesce(r.animals, 1))
@@ -240,7 +268,7 @@ begin
   return private.game_json(who, m);
 end $$;
 
--- F02 to F08, F13, F14. Checks the answer, applies the rules and saves, all or nothing.
+-- F02 to F08, F13, F14, F19. Checks the answer, applies the rules and saves, all or nothing.
 create function public.submit_answer(p_question_id text, p_choice integer,
                                      p_mode text default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -304,6 +332,11 @@ begin
       from public.story_pieces p
       where p.number > old_height / m.metres_per_piece
         and p.number <= new_height / m.metres_per_piece);
+
+    unlocks := unlocks || (select coalesce(jsonb_agg(
+        jsonb_build_object('type', 'fruit', 'number', n) order by n), '[]')
+      from generate_series((select grown from private.fruits(old_height, m)) + 1,
+                           (select grown from private.fruits(new_height, m))) n);
 
     select r.* into need from public.era_requirements r join public.eras e on e.number = r.era
     where r.mode = m.id and r.era = s.highest_era + 1 and e.is_released;
@@ -375,10 +408,12 @@ alter table public.animals          enable row level security;
 alter table public.question_types   enable row level security;
 alter table public.questions        enable row level security;
 alter table public.story_pieces     enable row level security;
+alter table public.guardian_looks   enable row level security;
 alter table public.game_saves       enable row level security;
 
 revoke all on public.modes, public.eras, public.era_requirements, public.animals,
-  public.question_types, public.questions, public.story_pieces, public.game_saves
+  public.question_types, public.questions, public.story_pieces,
+  public.guardian_looks, public.game_saves
   from public, anon, authenticated;
 
 revoke execute on all functions in schema private from public, anon, authenticated;

@@ -16,21 +16,22 @@ Do only this prompt, for the browser game Rootory in this folder.
 ## Build
 
 1. Check the time and the plan first. Go on only if Phases 5 and 6 are approved, a working version is online, and it is before 9:00 AM on 1 January (GMT+8). Otherwise tell tan and ask.
-2. Store the fruit heights, 50 and 100, in the database for each mode, and let the backend decide when a fruit unlocks. Suggest the smallest table change to tan, and wait for a yes before you edit `supabase/schema.sql`.
-3. Send each new fruit in `result.unlocks` after the era, once only, and send the fruits that have grown and the height of the next one with the game.
-4. On S2, use the drawing in `design/art/tree-tall/` that has the fruits which have grown.
-5. On S8, announce a fruit as in `design/screens/S8Fruit.png`. After the last fruit, leave out the line about the next one.
+2. Store the fruit rule in the database for each mode: every 10 m up to 50 m, then every 20 m, then every 30 m, and so on. Store the guardian looks and the fruits that each needs: Jade 3, Cinnabar 5, Porcelain 7. Let the backend decide when a fruit unlocks. Suggest the smallest table change to tan, and wait for a yes before you edit `supabase/schema.sql`.
+3. Send each new fruit in `result.unlocks` before the era, once only, and send the number of fruits, the height of the next one and the looks with the game.
+4. On S2, hang the fruits on the tree's branches.
+5. On S8, announce a fruit as in `design/screens/S8Fruit.png`, and name the look that it unlocks.
+6. On S4, let the player choose a look for all guardians. Remember it on the device.
 
 ## Rules you must not break
 
-- No hardcoding: the heights 50 and 100 never appear in `js/`. Use what the backend sends.
+- No hardcoding: the heights and the looks never appear in `js/`. Use what the backend sends.
 - Do not change how the tree grows, or when guardians and eras unlock.
 - The fruits are gold, like the tree.
 
 ## Tests
 
-1. Add F19 tests to `supabase/tests.sql`: a fruit unlocks at 50 m and at 100 m, once each, and there is never a third.
-2. Test in the frontend that S8 shows a fruit, and that the last fruit has no line about the next one.
+1. Add F19 tests to `supabase/tests.sql`: fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each.
+2. Test in the frontend that S8 shows a fruit and its look, and that S4 changes the look and remembers it.
 3. Run `npm test` and show the full output. Every test must pass, including the older ones.
 4. If you have no way to open a browser here, say "not tested in a browser" in the report and put the steps under **Please check**. Do not install a browser tool.
 
@@ -43,4 +44,4 @@ Do only this prompt, for the browser game Rootory in this folder.
 
    Leave tan's tasks, tan's tests and every "You check: approved" line alone.
 4. **Give tan the push commands.** Run `git status --short` and name every changed file from this phase, including the ones that earlier prompts changed. Do not run `git add`, `git commit` or `git push` yourself. If a file in `supabase/` changed, tell tan to run it in the SQL Editor first, then `supabase/tests.sql`.
-5. **STOP.** tan runs `supabase/schema.sql`, `supabase/seed.sql` and `supabase/tests.sql`, pushes this alone and tests it. Next is `prompts/7A_final_check.md`. Wait for tan.
+5. **STOP.** tan runs `supabase/changes/001_fruits_and_looks.sql`, `supabase/seed.sql` and `supabase/tests.sql`, pushes this alone and tests it. Next is `prompts/7A_final_check.md`. Wait for tan.

@@ -21,7 +21,7 @@
 3. **Find a guardian's drawing by the `id` that the backend sends:** `design/guardians/` + `id` + `.svg`. Never write a list of animals in the code. If a drawing is missing, show the backend's `emoji` instead.
 4. **Keep real text as text.** Questions, names and numbers are never part of a picture. Give drawings beside a name an empty `alt`.
 5. **Set the gold glow in `style.css`** with `filter: var(--glow)`. The drawings do not include it.
-6. **Cut in 剪纸 style.** Gold shapes, dark cut-out curves, rounded ends. No sharp corners, no red New Year colours.
+6. **Cut in 剪纸 style.** Gold shapes, dark cut-out curves, rounded ends. No sharp corners, no red New Year colours. The Cinnabar look (F19) is the one exception, and the player chooses it.
 
 ## Guardians
 
@@ -32,6 +32,16 @@ The file name is the animal's `id` in `supabase/seed.sql`. All 12 use the same 2
 | `tiger.svg` | Gold. Welcome, first guardian, Unlock and owned places in Collection |
 | `tiger-dark.svg` | Dark, for the lantern on S2 |
 | `tiger-locked.svg` | Outline, for locked places in Collection. Still write "Locked" below it |
+
+**Looks (F19).** `tiger-jade.svg` and `tiger-dark-jade.svg` are the gold and dark drawings in another colour, for each look in `supabase/seed.sql`. The shapes are the same.
+
+| Look | On dark screens: shape, cuts | On the lantern: shape, cuts |
+|---|---|---|
+| `jade` | `#7ddcaa`, `#0b2f2a` | `#14614a`, `#f3d89a` |
+| `cinnabar` | `#f0775a`, `#3a0f0c` | `#9c2a17`, `#f3d89a` |
+| `porcelain` | `#f2f6fb`, `#2456a6` | `#1f4c96`, `#f2f6fb` |
+
+On S4 the looks have no wireframe. They are two by two cards between the guardians and Share my tree, and the worn one has a light gold outline.
 
 ## The tree
 
@@ -45,7 +55,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - On S2 the ruler shows 0 to 10 m, at 56 pixels a metre.
 - **Built, but not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
 - **From 30 m** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
-- **The fruits** (F19, built later) are already in the drawings: `50.svg` has the peach, and `100.svg` has the peach and the golden apple. Until F19 is built, use `30.svg` at every height from 30 m. The heights 50 and 100 must come from the database.
+- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to four on a whole tree and six on a tall one, while S4 counts them all. Use `30.svg` at every height from 30 m. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
 - `tree-wide` stays at `20.svg` above 20 m.
 
 ## Other drawings
@@ -245,6 +255,8 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - From 30 m the view climbs with the top of the tree. The ground is gone and clouds take its place.
 - The ruler moves too, so the number still sits beside the treetop.
 
+*tan moved the fruits after these three pictures were drawn (D30). They now start at 10 m, and the pictures show only the style.*
+
 #### S2 Question: 50 m, first fruit
 
 [Picture](screens/S2Fruit50.png) · [Page](screens/S2Fruit50.html)
@@ -266,8 +278,8 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 [Picture](screens/S8Fruit.png) · [Page](screens/S8Fruit.html)
 
-- The same pop-up as a new guardian, shown once at 50 m and once at 100 m.
-- The tree's height already comes from the database. The two fruit heights, 50 and 100, are new rules and need adding there before this pop-up can be built.
+- The same pop-up as a new guardian, shown once for each fruit.
+- A fruit that unlocks a look has one more line, in light gold.
 
 ### 6. Laptop
 

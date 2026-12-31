@@ -61,6 +61,7 @@ js/
   view.js             option order, tree measurements, link check, message text
   backend.js          the only file that talks to Supabase (already written)
   config.js           settings, section 4 (already written)
+  remember.js         one choice kept on this device, or in memory if storage is blocked
   sound.js            the unlock sound, and this device's sound setting (F15)
 design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
@@ -161,7 +162,9 @@ During play the browser contacts two places: the game's own address on Vercel, a
 
 ### Question collector (F12, P1)
 
-Only `tools/collect.js` calls these, on tan's computer. The game never does.
+Only `tools/collect.js` contacts these, on tan's computer. The game never does. Run it with `node tools/collect.js`. Each run makes one request to Open Trivia Database and saves up to 50 drafts in a new file in `drafts/`. A draft has the columns of the `questions` table, with its era, region, explanation, source and check date left empty.
+
+The Open Trivia Database limits were checked again on 1 January 2027 and had not changed. Wikidata was tried that day and gave no answer within 60 seconds, so the script uses only the first service. The others are ideas for later.
 
 | Service | Route | Limit or rule |
 |---|---|---|
@@ -196,7 +199,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 
 - The game asks for no name, email, age or location, and has no analytics, ads or tracking.
 - The database keeps an anonymous ID and that player's progress. S1 says so before **Start**.
-- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`, and this device's sound setting (`on` or `off`) under `rootory.sound`. Only `js/sound.js` touches the second one, and Reset keeps it. Never use `localStorage.clear()`.
+- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`, and this device's sound setting (`on` or `off`) under `rootory.sound`. The chosen guardian look is under `rootory.look`. Both go through `js/remember.js`. Reset keeps the sound setting and clears the look. Never use `localStorage.clear()`.
 - Vercel [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy), and Supabase may keep the IP address and browser type with each sign-in. Say so in the README. Leave Vercel's Web Analytics and Speed Insights off.
 - Reset deletes the progress. The anonymous ID stays until the clean-up in Backend Schema section 7.
 
@@ -216,17 +219,17 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F09 | P0 | Backend | At least 15 standard questions per released era, from Asia and the West, each complete. A withdrawn question is replaced |
 | F10 | P0 | Backend, Hand | Progress survives a refresh. After a reset, S1 shows Start |
 | F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |
-| F12 | P1 | Hand | Drafts appear in `drafts/`, each with its source, and `supabase/seed.sql` is unchanged |
+| F12 | P1 | Auto, Hand | `tests/collect.test.js` turns an example reply into a draft. When run, drafts appear in `drafts/`, each with its credit, and `supabase/seed.sql` is unchanged |
 | F13 | P1 | Backend | 20 right in a row opens Era 3 at 20 m and 5 guardians |
-| F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, era. `tests/story.test.js` checks S4 and S8 |
+| F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, fruit, era. `tests/story.test.js` checks S4 and S8 |
 | F15 | P1 | Auto, Hand | An unlock plays sound and animation. After muting and refreshing, it is silent. `tests/sound.test.js` checks the setting, Reset, and blocked or missing sound |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
 | F18 | P2 | Backend | All 12 animals have a story and an `https` source |
-| F19 | P1 | Backend | Fruits unlock at 50 and 100 m, once each, and there is never a third |
+| F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, and that every look has its drawings |
 | F20 | P1 | Frontend, Hand | The copied message has the backend's height and guardian count, and the page's own address. If copying fails, the text is shown |
 
-The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F16, F18 and F19 tests are added with their features.
+The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F16 and F18 tests are added with their features.
 
 ### Extra checks before submitting
 

@@ -61,14 +61,17 @@ Before a task, read its phase in the plan and the parts of the other documents t
 index.html, style.css     the only page
 js/                       draws the screens and sends the player's choices
 js/backend.js             the only file that talks to the backend
+js/remember.js            one choice kept on this device, such as sound or the guardian look
 js/sound.js               the unlock sound, and this device's sound setting
 js/config.js              the database address and public key
 design/                   the approved look: wireframes, drawings, colours and sizes
 vendor/supabase.js        a fixed copy of Supabase's library
 supabase/schema.sql       tables, rules engine and access rules
 supabase/seed.sql         master copy of the questions, rules, eras, animals and story
+supabase/changes/         numbered changes to the live database, each run once
 supabase/tests.sql        backend tests
 tests/                    frontend tests
+tools/collect.js          gathers draft questions into drafts/, run by hand. The game never loads it
 ```
 
 ## Run and test
@@ -78,6 +81,7 @@ tests/                    frontend tests
 | Play it on tan's laptop | In VS Code, right-click `index.html` and choose **Open with Live Server** (an extension). Refresh by hand after each change |
 | Play it from a terminal | `npx --yes serve .` then open the address it prints |
 | Test the frontend | `npm test` |
+| Gather draft questions | `node tools/collect.js`. The drafts are unchecked, and `drafts/` stays off GitHub |
 | Test the backend | Paste `supabase/tests.sql` into the Supabase SQL Editor and press **Run**. It should show "All backend tests passed", and it changes no data |
 
 Opening `index.html` by double-clicking does not work. The laptop copy uses the same online database as the public game, so it needs the internet.
@@ -93,7 +97,7 @@ Opening `index.html` by double-clicking does not work. The laptop copy uses the 
 7. **Stay in scope.** Build only what the current prompt asks for. Build no P1 feature until tan approves the P0 work the plan puts before it, and no P2 feature before the hackathon entry is submitted. Suggest other ideas in the report. Updating related files is always in scope.
 8. **No new frameworks or packages.** No React, TypeScript, Vite, CSS library or npm dependency, unless tan agrees first. `vendor/supabase.js` is the only library. Every platform, tool and plan must be free of charge: never suggest a paid plan, a trial that needs a card, or an upgrade.
 9. **Keep the security rule.** Never loosen the Content-Security-Policy in `index.html`. Use no inline scripts or styles. Put text on the page with `textContent`, never `innerHTML`. Source links must be `https`, with `target="_blank" rel="noopener noreferrer"`.
-10. **Protect progress.** Show a result only after the backend has saved it. If a request fails, keep the screen and offer **Try again**. Never call `localStorage.clear()`: the browser holds the player's anonymous sign-in and sound setting, under names that start with `rootory.`.
+10. **Protect progress.** Show a result only after the backend has saved it. If a request fails, keep the screen and offer **Try again**. Never call `localStorage.clear()`: the browser holds the player's anonymous sign-in, sound setting and guardian look, under names that start with `rootory.`.
 11. **No unchecked facts.** Add or change a question only after opening its source and confirming that it supports the answer and the explanation. Never invent a source or a `checked_on` date. Never rename or reuse a question ID once the game is online.
 12. **Be respectful and legal.** No jokes at the expense of religions, cultures or victims of history. Use only original or properly licensed text, art and sound, and credit it in the README.
 13. **Never fake a pass.** Do not delete, skip or weaken a test to make it pass. Do not say something works unless you ran it. Say plainly what you could not test.
