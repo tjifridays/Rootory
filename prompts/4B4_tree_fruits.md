@@ -16,7 +16,7 @@ Do only this prompt, for the browser game Rootory in this folder.
 ## Build
 
 1. Check the time and the plan first. Go on only if Phases 5 and 6 are approved, a working version is online, and it is before 9:00 AM on 1 January (GMT+8). Otherwise tell tan and ask.
-2. Store the fruit rule in the database for each mode: every 10 m up to 50 m, then every 20 m, then every 30 m, and so on. Store the guardian looks and the fruits that each needs: Jade 3, Cinnabar 5, Porcelain 7. Let the backend decide when a fruit unlocks. Suggest the smallest table change to tan, and wait for a yes before you edit `supabase/schema.sql`.
+2. Store the fruit rule in the database for each mode: every 10 m up to 50 m, then every 20 m, then every 30 m, and so on. Store the guardian looks and the fruits that each needs: Lotus pink 3, Peacock blue 4, Cinnabar 5, Imperial purple 6, Porcelain 7. Let the backend decide when a fruit unlocks. Suggest the smallest table change to tan, and wait for a yes before you edit `supabase/schema.sql`.
 3. Send each new fruit in `result.unlocks` before the era, once only, and send the number of fruits, the height of the next one and the looks with the game.
 4. On S2, hang the fruits on the tree's branches.
 5. On S8, announce a fruit as in `design/screens/S8Fruit.png`, and name the look that it unlocks.

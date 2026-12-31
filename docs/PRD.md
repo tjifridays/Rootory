@@ -53,6 +53,8 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D32 | Each guardian gets a short legend, after a video that tan chose. Tapping an owned guardian zooms its card in and turns it over to show the story (F18). When a new guardian arrives, the player can choose **Share with friends**, which copies a message like F20 does. Decided on 1 January 2027, and built before the entry was submitted because tan asked for it | The legends are about helping others, not winning a race. A large card is easy to read | tan's choice. The written stories, and copying instead of social media buttons, are proposed |
 | D33 | On a laptop, S2 to S5 show the same wide tree as the opening page, standing on the hills at every height, with the height written above it. A phone keeps the tall tree and its ruler. The wide tree shows its fruits on every screen. Decided on 1 January 2027 | tan's choice. The laptop has room for the whole tree | tan |
 | D34 | A short opening (F21) links the guardian legends to the World Tree, then to history and the game. It plays once after **Start**, lasts about 12 seconds and can be skipped. The four lines are fixed wording in the code, like the pitch, and name no animal. Decided on 1 January 2027 | The legends bring light, seeds, rain and spring, which are what a tree needs. After Start, the guardians come from the backend and nothing new is stored. The 30-second goal in section 3 is kept by skipping: a player who watches it all may take a little longer | tan asked for it; the script and the details are proposed |
+| D36 | On a phone, S2 and S3 show the tree at the top, and the question and answers below it use the full width. The tree is the same wide one as on a laptop, with its height beside it, so the tall tree and its ruler are gone. The gear opens a menu with Collection, Eras and Settings. This replaces the phone half of D25 and D33. Decided on 1 January 2027 | tan found the phone layout cramped: the tree took a third of the width, and pages were taller than the screen | tan |
+| D37 | The Jade look is taken out. Three looks in traditional Chinese colours join Cinnabar and Porcelain: Lotus pink, Peacock blue and Imperial purple. This replaces the looks in D30. A player who wore Jade is back in gold until they choose again. Decided on 1 January 2027 | tan did not want jade. From the third fruit to the seventh, at 30 to 90 m, each fruit brings one new look | tan chose the colours; the fruit numbers are proposed |
 
 ## 3. Problem and target users
 
@@ -96,7 +98,7 @@ All three types count equally towards progress. About one question in four is a 
 | Era 2 opens at | 10 m and 3 animals | 50 m and 9 animals |
 | Era 3 opens at | 20 m and 5 animals | 100 m and 9 animals |
 | Tree fruits grow at (F19) | Every 10 m up to 50 m, then every 20 m up to 100 m, then every 30 m, and 10 m more for each further 50 m: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210, 260 m… | The same (proposed) |
-| Guardian looks (F19) | Jade at 3 fruits, Cinnabar at 5, Porcelain at 7 | The same (proposed) |
+| Guardian looks (F19) | Lotus pink at 3 fruits, Peacock blue at 4, Cinnabar at 5, Imperial purple at 6, Porcelain at 7 | The same (proposed) |
 
 **Animals, in both modes:**
 

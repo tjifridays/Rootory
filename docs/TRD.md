@@ -237,7 +237,7 @@ The backend tests also cover owning all 12 guardians, running out of questions, 
 1. **No hardcoding (auto):** no file in `js/` contains a question, an animal's name, an emoji from the database or an era's name.
 2. **Backend down (auto and hand):** a failed call keeps the screen, shows the message and works after **Try again**.
 3. **Speed (hand):** someone who has not seen the game answers their first question within 30 seconds.
-4. **Keyboard and contrast (auto and hand):** `tests/keyboard.test.js` checks Escape, Back and the pop-ups, and `tests/contrast.test.js` checks the text colours. By hand, play from S1 to Era 2 without a mouse, with visible focus throughout.
+4. **Keyboard and contrast (auto and hand):** `tests/keyboard.test.js` checks Escape, Back and the pop-ups, `tests/menu.test.js` checks the phone's menu, and `tests/contrast.test.js` checks the text colours. By hand, play from S1 to Era 2 without a mouse, with visible focus throughout.
 5. **Outside requests (hand):** the browser's Network tab shows only the game's own address and its Supabase address.
 6. **Live database (hand):** `supabase/tests.sql` passes in the real project after the last change.
 

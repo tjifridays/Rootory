@@ -48,7 +48,7 @@ flowchart TD
     S7 -->|Delete my progress| S1
 ```
 
-The Collection, Eras and Settings buttons also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
+The Collection, Eras and Settings buttons, or the menu that holds them on a phone, also work while S3 is showing. **Back** always returns to where the player was, with the same question or answer still there.
 
 ### Additions for legends, Classic mode and a second device (P2)
 
@@ -128,7 +128,7 @@ Cancelling S11 returns to the screen it was opened from.
 
 1. A story piece unlocks at 5, 10, 15 and 20 m. The fourth completes "The Silk Road", which S4 shows in full.
 2. Era 3 opens at 20 m and 5 guardians. Twenty right answers in a row reach both together.
-3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. On a phone, the ground is out of sight from 30 m. A laptop always shows the whole tree. Fruits grow from 10 m on (F19).
+3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. The whole tree always stays in view. Fruits grow from 10 m on (F19).
 
 ### J9. Continue on a second device (P2)
 
@@ -167,6 +167,7 @@ Buttons without a label here (P1, P2) are P0.
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
 | Eras | Opens the era list. Cannot be pressed while an answer is being checked | S5 |
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
+| Menu (gear, on a phone) | Opens a short list under the gear: Collection, Eras and Settings. It takes the place of the three buttons above. The gear, a tap outside, **Escape** or the browser's Back button closes it. Cannot be pressed while an answer is being checked | Stays on S2, or S4, S5 or S6 |
 | Mute / Unmute (loudspeaker, left of the gear) | Turns sound on or off and remembers it on this device. Cannot be pressed while an answer is being checked | Stays on S2 |
 
 ### S3 Answer
@@ -232,7 +233,7 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 ### S8 Unlock
 
-**Shows:** one unlock at a time, in this order: guardian, story piece (P1), fruit (P1), era. A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." A story piece comes with its part of the picture, "New story piece", its title and its text. An era comes with "Era 2 is open", its name and its regions in Asia and the West. A fruit (F19) comes with "Your tree is 30 m tall", "A fruit has grown!" and "The next one grows at 40 m." If it unlocks a look, it also says "New look for your guardians: Jade. Choose it in your Collection."
+**Shows:** one unlock at a time, in this order: guardian, story piece (P1), fruit (P1), era. A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." A story piece comes with its part of the picture, "New story piece", its title and its text. An era comes with "Era 2 is open", its name and its regions in Asia and the West. A fruit (F19) comes with "Your tree is 30 m tall", "A fruit has grown!" and "The next one grows at 40 m." If it unlocks a look, it also says "New look for your guardians: Lotus pink. Choose it in your Collection."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
@@ -262,9 +263,9 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 
 - **Tab** and **Enter** reach every button. Keys **1–4** choose an answer.
 - When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link. If an answer could not be sent, focus moves to **Try again**.
-- On S7, S8 and S9 (P2), Tab stays inside the pop-up. When a screen, S7 or S9 closes, focus returns to the button that opened it. After S8, it moves to the next question.
+- On S7, S8, S9 (P2) and the phone's menu, Tab stays inside the pop-up, and keys 1–4 do nothing. When a screen, S7, S9 or the menu closes, focus returns to the button that opened it. On a phone, that is the gear. After S8, it moves to the next question.
 - **Escape** acts as Back, Cancel, Close or Done. During the opening it skips to the guardian. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
-- The browser's Back button closes S4, S5 or S6 instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
+- The browser's Back button closes S4, S5, S6 or the phone's menu instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
 
 ## 5. Empty, loading and error states
 
@@ -276,7 +277,6 @@ The website and the database are separate, so each answer takes one short trip o
 |---|---|---|
 | S1 | No saved game | The new-player version, with Start |
 | S2 | Tree at 0 m | A seedling, "0 m" and "0 of 5" |
-| S2 | Tree at 30 m or more | The view climbs with the treetop. Clouds take the place of the ground |
 | S2 | Every question for this era has been seen | No message. That era's questions are shuffled and used again, and never the same one twice in a row |
 | S2 | All 12 guardians owned | "All 12 guardians found" replaces the progress count |
 | S2 | No more eras to open | "All eras open. Keep growing your tree." |

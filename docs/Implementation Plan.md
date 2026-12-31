@@ -172,7 +172,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
 - [x] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
-- [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Jade can be chosen at 30 m.*
+- [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Lotus pink can be chosen at 30 m.*
 
 - [ ] **You check: approved (4B, only if built)**
 
@@ -228,6 +228,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** story puzzle, "The Silk Road" (F14). Do this second, after Share my tree. It adds rows to `supabase/seed.sql`, which you then run.
 - [x] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 - [x] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
+- [x] **Claude:** give phones a roomier question screen and a menu under the gear (D36), and change the guardian looks (D37). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
 
 ### Tests
 
@@ -239,6 +240,8 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
 - [X] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 - [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
+- [ ] If D36 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras and Settings in turn, and press **Back** each time. The same question is still there.
+- [ ] If D37 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
 
 - [X] **You check: approved**
 
