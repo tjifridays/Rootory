@@ -1,7 +1,9 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
 import { remembered } from './remember.js';
-import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWelcome } from './screens.js';
+import {
+  drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawSettings, drawWelcome,
+} from './screens.js';
 import { isSoundOn, playUnlock, toggleSound } from './sound.js';
 import { announcements, gameLink, hasSave, optionOrder, startErrorText } from './view.js';
 
@@ -16,8 +18,8 @@ export function run({ main, pitch, screen }, connectBackend) {
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
   let away = null; // On S4, S5 and S6: draws the screen that they cover. The answer keys do nothing there.
   let isWorking = false; // S5 or S7 is waiting for the backend, and must stay open.
-  let isConfirming = false; // S7 is open.
-  let popupButtons = null; // While S7 or S8 is open, Tab moves only between these.
+  let closePopup = null; // Closes S7 or S9 while it is open. S8 has only its own buttons.
+  let popupButtons = null; // While S7, S8 or S9 is open, Tab moves only between these.
   let isForgetful = false; // True until the player closes the message about it.
 
   // `welcomeStep` is the step of S1, or nothing on every other screen.
@@ -51,7 +53,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
     const parts = drawGame({ game, turn, isSoundOn: isSoundOn(), look: chosenLook.get() },
-      { choose, retry: send, next, openCollection, openEras, openSettings, toggleSound });
+      { choose, retry: send, next, openCollection, openEras, openSettings, toggleSound, copy, link: link() });
     // Not over a pop-up, which covers everything else.
     show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
   }
@@ -75,7 +77,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   function forgetAway() {
     away = null;
     isWorking = false;
-    isConfirming = false;
+    closePopup = null;
   }
 
   // `drawBelow` draws the same turn again, so the question, its option order and the answer stay as they were.
@@ -101,15 +103,26 @@ export function run({ main, pitch, screen }, connectBackend) {
     }
   }
 
-  // Only for a press on Share my tree. An old browser, or a page without https, has no clipboard, so this fails.
+  // Only for a press on a Share button. An old browser, or a page without https, has no clipboard, so this fails.
   const copy = async (text) => globalThis.navigator.clipboard.writeText(text);
+  const link = () => gameLink(globalThis.location.href);
 
   function openCollection() {
     goAway(() => drawTurn('collection'));
     const parts = drawCollection(game, {
-      close, copy, link: gameLink(globalThis.location.href), look: chosenLook.get(), chooseLook: chosenLook.set,
+      close, copy, link: link(), look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
+
+    // S9. The same elements of S4 come back after it, so everything on them stays as it was.
+    function read(animal, colour, pressed) {
+      closePopup = () => {
+        closePopup = null;
+        show(parts, undefined, pressed);
+      };
+      const card = drawLegend({ animal, colour, below: parts.nodes }, closePopup);
+      show(card, undefined, card.focus);
+    }
   }
 
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
@@ -143,7 +156,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   // `resetStep` is asking, working or failed while S7 is open.
   function settings(resetStep, focusOn = 'focus') {
     isWorking = resetStep === 'working';
-    isConfirming = Boolean(resetStep);
+    closePopup = resetStep ? cancelReset : null;
     const isUnreachable = !turn && lastWelcome.step === 'unreachable';
     const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn() }, {
       close, reset, askReset: () => settings('asking'), cancelReset, toggleSound,
@@ -245,7 +258,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   // Escape does nothing on S8, so that no unlock is missed.
   function onEscape() {
     if (!away || isWorking) return;
-    if (isConfirming) cancelReset();
+    if (closePopup) closePopup();
     else close();
   }
 

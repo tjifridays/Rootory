@@ -148,7 +148,7 @@ test('index.html says that the game did not load, hidden until the animation run
 test('text from the database that looks like HTML stays text on every screen', async () => {
   const attack = '<img src=x onerror=alert(1)>';
   const infect = (game) => {
-    game.animals.forEach((animal) => { animal.name = attack; animal.emoji = attack; });
+    game.animals.forEach((animal) => { Object.assign(animal, { name: attack, emoji: attack, legend: attack, legend_source_url: 'javascript:alert(1)' }); });
     game.eras.forEach((era) => Object.assign(era, { name: attack, regions_asia: attack, regions_west: attack }));
     Object.assign(game.save.question, { label: attack, prompt: attack, options: [attack, 'B', 'C', 'D'] });
     return game;

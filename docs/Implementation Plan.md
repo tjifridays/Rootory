@@ -305,7 +305,7 @@ Do not build these before submitting.
 
 - [ ] Second device (F16). Follow [Backend Schema.md](Backend%20Schema.md), section 8.
 - [ ] Classic mode with the original rules (F17).
-- [ ] Animal legends (F18): tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian, press **Share with friends** and paste into a chat.*
+- [x] Animal legends (F18), built early because tan asked: tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian, press **Share with friends** and paste into a chat.*
 
 ## Where each feature is built
 
@@ -319,6 +319,6 @@ Do not build these before submitting.
 | F06 "Same time?" cards | 3 | F15 Animation and sound | 6, optional |
 | F07 "Rumour or real?" cards | 3 | F16 Second device | After the hackathon |
 | F08 Two eras | 3, Eras screen in 4A | F17 Classic mode | After the hackathon |
-| F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | After the hackathon |
+| F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | Built early, on 1 January 2027 |
 | F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |
 | F21 Opening animation | 6, optional | | |

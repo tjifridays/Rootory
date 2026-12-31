@@ -16,7 +16,8 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 |---|---|
 | Start a game | A World Tree and one random guardian |
 | Answer correctly | The tree grows 1 m |
-| Get 5 right in a row | A new guardian |
+| Get 5 right in a row | A new guardian, which you can share with friends |
+| Tap a guardian in your Collection | Its legend, on the back of its card |
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
 | Reach 10 m, 20 m, 30 m and so on | A golden fruit. After 50 m they grow further apart |
@@ -75,9 +76,10 @@ The game asks for no name, email, age or location, and has no ads or tracking.
 
 - **Questions:** the facts come from [Wikipedia](https://en.wikipedia.org/) and the wording is original. The game links to a source page after every answer, and [`supabase/seed.sql`](supabase/seed.sql) lists them all.
 - **Story puzzle:** the text is original, and its facts come from the Wikipedia pages on [Zhang Qian](https://en.wikipedia.org/wiki/Zhang_Qian), the [Mogao Caves](https://en.wikipedia.org/wiki/Mogao_Caves), [Sogdia](https://en.wikipedia.org/wiki/Sogdia) and the [Silk Road](https://en.wikipedia.org/wiki/Silk_Road), checked on 1 January 2027.
+- **Guardian stories:** these are legends, not history. The wording is original, and the idea comes from [this video](https://www.youtube.com/shorts/PlSwiTqIk7E) (in Chinese), which is also the only source for six of them. The others come from [Hong Kong 01](https://www.hk01.com/article/426559), [China Daily](https://www.chinadaily.com.cn/a/202301/22/WS63cc9316a31057c47ebab062_5.html), [Your Chinese Astrology](https://www.yourchineseastrology.com/zodiac/story/monkey.htm) and the Wikipedia pages on the [Chinese zodiac](https://en.wikipedia.org/wiki/Chinese_zodiac) and [Miao folk religion](https://en.wikipedia.org/wiki/Miao_folk_religion).
 - **Library:** [supabase-js](https://github.com/supabase/supabase-js), version 2.121.0, unchanged, under the [MIT licence](vendor/SUPABASE-LICENSE.txt).
 - **Art:** Claude drew the screens, the tree, the landmarks, the story picture and ten guardians, in the style of 剪纸 (Chinese paper-cut). tan made the Dragon and the Dog with ChatGPT by OpenAI, based on Claude's first drawings, and Claude traced them to match. The Jade, Cinnabar and Porcelain looks are the same drawings in other colours.
 - **Sound:** Claude wrote the short unlock tune in code. There are no sound files.
 - **AI tools:** Claude by Anthropic wrote the documents, the code and the questions, and drew the art above. ChatGPT by OpenAI made the two pictures above.
-- **Accuracy:** Claude compared each question and story piece with its source. No person has checked them all.
+- **Accuracy:** Claude compared each question, story piece and guardian story with its source. No person has checked them all.
 - **Licence:** Rootory's own code, questions, story and art have no licence yet, so you may read them but not reuse them.

@@ -2,7 +2,7 @@
 import { CREDITS_URL } from './config.js';
 import {
   CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
-  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
+  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, foundText, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText,
   resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
@@ -309,7 +309,7 @@ export function drawGame({ game, turn, isSoundOn, look }, actions) {
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
   if (!turn.unlock) return { nodes, focus: heading, ...buttons };
-  const unlock = drawUnlock(turn.unlock, game, colour, actions.next);
+  const unlock = drawUnlock(turn.unlock, game, colour, actions);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
 }
 
@@ -332,7 +332,7 @@ function dialog(name, className) {
 }
 
 // S8, for one guardian, one piece of the story or one era.
-function drawUnlock({ animal, piece, era, fruit }, game, colour, onContinue) {
+function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, copy, link }) {
   if (piece) return drawStoryUnlock(piece, onContinue);
   if (fruit) return drawFruitUnlock(fruit, game, onContinue);
   const name = (animal ?? era).name;
@@ -349,14 +349,16 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, onContinue) {
   // A player who has just switched to another era is not entering this one.
   const isEntering = era && era.number === game.save.current_era;
   const go = button(isEntering ? `Enter ${name}` : 'Continue', onContinue);
+  const share = animal && shareButton('Share with friends', foundText(game, animal), link, copy);
   box.append(
     scene,
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
     heading,
     ...details,
+    ...(share ? [share.area] : []),
     go,
   );
-  return { popup, heading, buttons: [go] };
+  return { popup, heading, buttons: share ? [share.button, go] : [go] };
 }
 
 // A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
@@ -420,9 +422,9 @@ function besideOverview(game, nodes) {
 
 const COPIED_SECONDS = 3;
 
-// The button that copies a message for a friend. `copy` is given the text, and fails if the browser cannot copy.
-function shareMyTree(save, link, copy) {
-  const message = shareText(save);
+// A button that copies a message for a friend, for S4 and S8. `copy` is given the text, and fails if the browser
+// cannot copy.
+function shareButton(name, message, link, copy) {
   const share = button('', press);
   const area = element('div', 'share');
   const status = element('div', 'share-status');
@@ -434,7 +436,7 @@ function shareMyTree(save, link, copy) {
     icon.append(svg('path', { d: shape }));
     share.replaceChildren(icon, element('span', '', text));
   }
-  const ready = () => label('Share my tree',
+  const ready = () => label(name,
     'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
       + 'A1.5 1.5 0 0 0 18.5 11H18');
 
@@ -466,7 +468,7 @@ function shareMyTree(save, link, copy) {
   ready();
   status.append(element('p', '', "Copies a short message and the game's link."));
   area.append(share, status);
-  return area;
+  return { area, button: share };
 }
 
 // The story puzzle: one picture in parts. Pressing a part shows its text below the picture.
@@ -529,14 +531,45 @@ function guardianLooks(game, chosen, onChoose) {
   return area;
 }
 
-// S4. `link` is the game's address.
-export function drawCollection(game, { close, copy, link, look, chooseLook }) {
+// S9: over S4, whose elements are `below`. The card's front shows only while it turns over.
+export function drawLegend({ animal, colour, below }, close) {
+  const { popup, box } = dialog(animal.name, 'legend');
+  popup.addEventListener('click', ({ target }) => { if (target === popup) close(); });
+  const front = element('div', 'front');
+  front.setAttribute('aria-hidden', 'true');
+  front.append(guardianPicture(animal, '', colour), element('span', '', animal.name));
+  const heading = element('h2', '', animal.name);
+  heading.tabIndex = -1;
+  const source = sourceLine(animal.legend_source_url, 'See the source (opens in a new tab)');
+  const done = button('Close', close);
+  const back = element('div', 'back-side');
+  back.append(guardianPicture(animal, '', colour), heading, element('p', 'kind', 'A legend'),
+    element('p', 'told-story', animal.legend), ...source, done);
+  const card = element('div', 'turning');
+  card.append(front, back);
+  box.append(card);
+  return {
+    nodes: [covered(below), popup], focus: heading, popup: [...source.map((line) => line.children[0]), done],
+  };
+}
+
+// S4. `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
+export function drawCollection(game, { close, copy, link, look, chooseLook, read }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
+  const canRead = ({ animal, owned }) => owned && Boolean(animal.legend);
   const wear = (colour) => slots.replaceChildren(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
-    slot.append(owned ? guardianPicture(animal, '', colour) : guardianPicture(animal, 'locked'),
-      element('span', '', owned ? animal.name : 'Locked'));
+    const parts = [owned ? guardianPicture(animal, '', colour) : guardianPicture(animal, 'locked'),
+      element('span', '', owned ? animal.name : 'Locked')];
+    if (!canRead({ animal, owned })) {
+      slot.append(...parts);
+      return slot;
+    }
+    const open = button('', () => read(animal, colour, open));
+    open.setAttribute('aria-label', `${animal.name}. Read its story`);
+    open.append(...parts);
+    slot.append(open);
     return slot;
   }));
   wear(wornColour(game, look));
@@ -547,9 +580,10 @@ export function drawCollection(game, { close, copy, link, look, chooseLook }) {
   const hint = collectionHint(game);
   const nodes = [
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
+    ...(guardianSlots(game).some(canRead) ? [element('p', 'hint', 'Tap a guardian to read its story.')] : []),
     ...(hint ? [element('p', 'hint', hint)] : []),
     ...(game.looks?.length ? [guardianLooks(game, look, choose)] : []),
-    shareMyTree(game.save, link, copy),
+    shareButton('Share my tree', shareText(game.save), link, copy).area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
   return { nodes: besideOverview(game, nodes), focus: heading };
@@ -636,10 +670,10 @@ function openInNewTab(link, address) {
 }
 
 // The line with the link to a source, or nothing if the address is not safe.
-function sourceLine(address) {
+function sourceLine(address, text = 'Read the source (opens in a new tab)') {
   if (!isAllowedLink(address)) return [];
   const line = element('p', '');
-  const link = element('a', '', 'Read the source (opens in a new tab)');
+  const link = element('a', '', text);
   openInNewTab(link, address);
   line.append(link);
   return [line];

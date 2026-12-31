@@ -10,8 +10,8 @@ const seed = read('supabase/seed.sql');
 const section = (table) => seed.match(new RegExp(`^insert into public\\.${table} [\\s\\S]*?^on conflict`, 'm'))[0];
 const unquote = (text) => text.replaceAll("''", "'");
 
-const animals = [...section('animals').matchAll(/\('[^']+', \d+, '((?:[^']|'')+)', '([^']+)'\)/g)]
-  .map(([, name, emoji]) => ({ name: unquote(name), emoji }));
+const animals = [...section('animals').matchAll(/\('[^']+', \d+, '((?:[^']|'')+)', '([^']+)',\s*'((?:[^']|'')+)'/g)]
+  .map(([, name, emoji, legend]) => ({ name: unquote(name), emoji, legend: unquote(legend) }));
 const eras = [...section('eras').matchAll(/^\s*\(\d+, '((?:[^']|'')+)'/gm)].map(([, name]) => unquote(name));
 const questions = section('questions');
 const prompts = [...questions.matchAll(/^\('[^']+', '[^']+', (?:\d+|null), '[^']+',\s*'((?:[^']|'')+)'/gm)]
@@ -51,9 +51,10 @@ for (const file of files) {
   test(`${file} holds no game content`, () => {
     const code = read(file);
     const plain = code.replaceAll("\\'", "'");
-    for (const { name, emoji } of animals) {
+    for (const { name, emoji, legend } of animals) {
       assert.ok(!hasWholeText(code, name), `Animal: ${name}`);
       assert.ok(!code.includes(emoji), `Emoji: ${emoji}`);
+      assert.ok(!plain.includes(legend), `Legend: ${legend}`);
     }
     for (const name of eras) assert.ok(!hasWholeText(code, name), `Era: ${name}`);
     for (const name of looks) assert.ok(!hasWholeText(code, name), `Look: ${name}`);

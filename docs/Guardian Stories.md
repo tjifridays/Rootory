@@ -4,7 +4,7 @@
 
 **These are legends, not history.** They follow the idea of [the video tan chose](https://www.youtube.com/shorts/PlSwiTqIk7E): the zodiac is not a race that the fastest won, but a list of animals that stopped to help. The wording here is original.
 
-**How this file is used:** `prompts/8C_animal_legends.md` copies each story and its source into `supabase/seed.sql`, word for word. tan can change any story here before running that prompt. After that, `seed.sql` is the master copy, so change both together.
+**How this file is used:** each story and its source were copied into `supabase/seed.sql`, word for word. `seed.sql` is now the master copy, and the game reads only the database. To change a story, change both files together and run `seed.sql` again. `npm test` fails if they differ.
 
 The heading is the animal's `id` in the database. **Source** is the link that the player can open.
 

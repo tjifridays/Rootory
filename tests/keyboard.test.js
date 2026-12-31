@@ -176,9 +176,9 @@ test('Tab stays inside S7 and S8, in both directions', async () => {
   await page.press('Option C');
   page.press('Next');
   assert.equal(selected(), 'Fakeling');
-  for (const shiftKey of [true, false]) {
+  for (const [shiftKey, stop] of [[true, 'Continue'], [false, 'Share with friends'], [false, 'Continue']]) {
     hear(page, 'Tab', { shiftKey });
-    assert.equal(selected(), 'Continue');
+    assert.equal(selected(), stop);
   }
   page.press('Continue');
   assert.equal(selected(), 'Which of these is made up?');

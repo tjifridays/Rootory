@@ -194,7 +194,7 @@ Buttons without a label here (P1, P2) are P0.
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
 | Owned guardian (P2) | Zooms in its card and turns it over to show its legend. A line below the guardians says "Tap a guardian to read its story." | S9 |
 
-Locked slots are not buttons. Before F18 is built, owned guardians are not buttons either. After that, one whose story the backend does not send stays plain.
+Locked slots are not buttons, and neither is an owned guardian whose story the backend does not send. If none can be pressed, the line is left out.
 
 ### S5 Eras
 
@@ -246,7 +246,7 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 
 ### S9 to S11 (P2)
 
-**S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story and its source. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
+**S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story, "See the source (opens in a new tab)" and **Close**. If a story is too tall for the screen, the card scrolls inside. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
 
 | Screen | Button | What it does | Goes to |
 |---|---|---|---|

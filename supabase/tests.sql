@@ -36,6 +36,14 @@ begin
   if passed is not true then raise exception 'FAILED: %', test; end if;
 end $$;
 
+-- F18: the reply has the story and source of each guardian that the player owns, and of no other.
+create function pg_temp.own_legends(g jsonb, expected integer) returns boolean language sql as $$
+  select count(*) filter (where a ->> 'legend' is not null) = expected
+    and bool_and((a ->> 'legend' is not null) = ((g #> '{save,animals}') ? (a ->> 'id'))
+      and (a ->> 'legend_source_url' is not null) = ((g #> '{save,animals}') ? (a ->> 'id')))
+  from jsonb_array_elements(g -> 'animals') a
+$$;
+
 do $$
 declare
   g jsonb; g2 jsonb; first_id text; last_id text; this_id text;
@@ -58,12 +66,18 @@ begin
   perform pg_temp.ok('F09 no source was checked in the future',
     not exists (select 1 from public.questions where checked_on > current_date + 1));
 
+  -- F18: guardian legends
+  perform pg_temp.ok('F18 all 12 guardians have a story and an https source',
+    (select count(*) from public.animals a where a.legend <> '' and a.legend_source_url like 'https://%') = 12
+    and (select count(*) from public.animals) = 12);
+
   -- F01: a new game
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000001');
   perform pg_temp.ok('F01 a new player has no save', public.get_game() -> 'save' = 'null'::jsonb);
   g := public.start_game();
   perform pg_temp.ok('F01 0 m, one animal, Era 1', (g #>> '{save,height}')::int = 0
     and jsonb_array_length(g #> '{save,animals}') = 1 and (g #>> '{save,current_era}')::int = 1);
+  perform pg_temp.ok('F18 a new player gets the story of the first guardian only', pg_temp.own_legends(g, 1));
   perform pg_temp.ok('F01 starting again keeps the same game', public.start_game() -> 'save' = g -> 'save');
   perform pg_temp.ok('the waiting question does not reveal its answer',
     not (g #> '{save,question}' ?| array['answer', 'explanation', 'source_url']));
@@ -105,6 +119,7 @@ begin
   perform pg_temp.ok('F08 10 in a row opens Era 2, announced after the animal',
     (g #>> '{save,current_era}')::int = 2 and g #>> '{result,unlocks,0,type}' = 'animal'
     and g #>> '{result,unlocks,-1,type}' = 'era');
+  perform pg_temp.ok('F18 with 3 guardians, a player gets those 3 stories', pg_temp.own_legends(g, 3));
   perform pg_temp.ok('F08 an era that is not released never opens',
     (pg_temp.play_many(15, true) #>> '{save,highest_era}')::int
       = (select max(number) from public.eras where is_released));

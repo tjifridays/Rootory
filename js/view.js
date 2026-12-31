@@ -120,6 +120,9 @@ export function storyProgress({ mode, save }) {
 export const shareText = (save) =>
   `My World Tree is ${heightText(save)} tall with ${guardianCountText(save)}. Can you beat it?`;
 
+export const foundText = (game, animal) =>
+  `I found the ${animal.name} in Rootory! I now have ${guardianTotalText(game)}. Which one will guard your tree?`;
+
 // The page's own address, without anything after ? or #.
 export function gameLink(address) {
   const { origin, pathname } = new URL(address);

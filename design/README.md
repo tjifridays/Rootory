@@ -186,7 +186,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 - All 12 places fit on one screen, in zodiac order, so nothing is hidden by scrolling.
 - Owned guardians are solid gold with their name. The rest are a thin outline and the word "Locked".
-- The places are not buttons yet. Animal legends (F18) come later.
+- An owned guardian is a button that opens its story card (F18, added after the picture). Below the places it says "Tap a guardian to read its story."
 - "Back" returns to the same question or answer.
 
 #### S4 Collection: first guardian only
@@ -328,7 +328,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. On S8, the picture grows into place in 0.6 seconds.
-- **The story card (F18, not built yet):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
+- **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
 - **The opening (F21, not built yet):** S1 without the pitch and the gear, on the same hills. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** sits where Start was. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
 - **Other P2 screens:** Classic rules and second device.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.

@@ -45,7 +45,7 @@ Two limits: never tick a "You check: approved" line, and never rewrite tan's own
 | Files, how the website uses the backend, security and tests | `docs/TRD.md` |
 | Tables, functions, access rules and how to change them | `docs/Backend Schema.md` |
 | The questions, rules, eras, animals and story themselves | `supabase/seed.sql` |
-| The guardians' stories, until prompt 8C copies them into `seed.sql` | `docs/Guardian Stories.md` |
+| What supports each guardian's story. The same words are in `supabase/seed.sql`, so change both together | `docs/Guardian Stories.md` |
 | The words and scenes of the opening animation (F21) | `docs/Opening Animation.md` |
 
 Before a task, read its phase in the plan and the parts of the other documents that it names.
