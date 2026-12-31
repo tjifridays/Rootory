@@ -159,12 +159,12 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### 4A tests
 
-- [ ] Open Collection, Eras and Settings from a question, and press **Back** each time. The same question is still there.
-- [ ] With Era 2 open, use Eras to go back to Era 1, then to Era 2. Your height and guardians do not change.
-- [ ] Press **Reset progress**, then **Cancel**. Nothing is lost.
-- [ ] Press **Reset progress**, then **Delete my progress**, and refresh. You see **Start**, as a new player.
+- [X] Open Collection, Eras and Settings from a question, and press **Back** each time. The same question is still there.
+- [X] With Era 2 open, use Eras to go back to Era 1, then to Era 2. Your height and guardians do not change.
+- [X] Press **Reset progress**, then **Cancel**. Nothing is lost.
+- [X] Press **Reset progress**, then **Delete my progress**, and refresh. You see **Start**, as a new player.
 
-- [ ] **You check: approved (4A, must-haves)**
+- [X] **You check: approved (4A, must-haves)**
 
 ### 4B. Optional extras (P1)
 
@@ -185,10 +185,10 @@ To start fresh, close any private windows and open the link in a new one.
 
 ### Tasks
 
-- [ ] **Claude:** show every error message in App Flow section 5 that belongs to a P0 screen, each with a way to try again. Write and run automatic tests with a backend that fails.
-- [ ] **Claude:** when the browser cannot remember the player, show the App Flow message and let them play.
-- [ ] **Claude:** when two tabs are open, show the newest game without counting anything twice.
-- [ ] **Claude:** show "The game did not load" with a working **Try again** link if the website's files fail to load.
+- [x] **Claude:** show every error message in App Flow section 5 that belongs to a P0 screen, each with a way to try again. Write and run automatic tests with a backend that fails.
+- [x] **Claude:** when the browser cannot remember the player, show the App Flow message and let them play.
+- [x] **Claude:** when two tabs are open, show the newest game without counting anything twice.
+- [x] **Claude:** show "The game did not load" with a working **Try again** link if the website's files fail to load.
 - [ ] **Claude:** confirm that text from the database cannot run as code, that source links are `https` only, and that the security rule allows only this game and its database.
 - [ ] **Claude:** check that no game content is hardcoded, and that the live database gives players only the five functions.
 - [ ] **Claude:** search the whole repository for passwords, secret keys and personal email addresses. It is public, so there must be none.

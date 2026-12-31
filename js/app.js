@@ -1,6 +1,6 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
-import { drawCollection, drawEras, drawGame, drawSettings, drawWelcome } from './screens.js';
+import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWelcome } from './screens.js';
 import { announcements, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
@@ -9,6 +9,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   let turn = null; // The question on screen: its option order, the player's choice and the result.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
   let isAway = false; // True on S4, S5 and S6, where the answer keys must do nothing.
+  let isForgetful = false; // True until the player closes the message about it.
 
   function show(nodes, isWelcome, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
@@ -23,14 +24,24 @@ export function run({ main, pitch, screen }, connectBackend) {
   function welcome(step, error, focusOn) {
     lastWelcome = { step, error };
     const parts = drawWelcome({ step, game, error }, { load, start, play, openSettings });
-    show(parts.nodes, true, parts[focusOn]);
+    const isPlayable = !['opening', 'not-loaded', 'unreachable'].includes(step);
+    show(isPlayable ? withNotice(parts.nodes) : parts.nodes, true, parts[focusOn]);
+  }
+
+  const withNotice = (nodes) => (isForgetful ? [drawForgetful(closeNotice), ...nodes] : nodes);
+
+  function closeNotice() {
+    isForgetful = false;
+    if (turn) drawTurn();
+    else welcome(lastWelcome.step, lastWelcome.error);
   }
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings' or nothing.
   function drawTurn(focusOn) {
     const parts = drawGame({ game, turn },
       { choose, retry: send, next, openCollection, openEras, openSettings });
-    show(parts.nodes, false, parts[focusOn]);
+    // Not over a pop-up, which covers everything else.
+    show(turn.unlock ? parts.nodes : withNotice(parts.nodes), false, parts[focusOn]);
   }
 
   function openCollection() {
@@ -158,6 +169,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     } else {
       turn.step = 'answered';
       turn.result = reply.result;
+      turn.choice = reply.result.choice; // Another tab may have answered this question first.
       drawTurn('focus');
     }
   }
@@ -171,8 +183,16 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   async function load() {
     welcome('opening');
+    if (!backend) {
+      try {
+        backend = connectBackend();
+        isForgetful = !backend.canRemember();
+      } catch (error) {
+        console.error(error);
+        return welcome('not-loaded'); // The library is missing. Only a reload can bring it.
+      }
+    }
     try {
-      backend ??= connectBackend();
       game = await backend.load();
     } catch (error) {
       console.error(error);

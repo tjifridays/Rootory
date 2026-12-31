@@ -148,3 +148,52 @@ test('every backend call has a time limit', async () => {
   await backend.load();
   assert.ok(signals[0] instanceof AbortSignal);
 });
+
+test('every call gives up after 10 seconds, even if signing in never answers', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const never = () => new Promise(() => {});
+  const silent = (session) => makeBackend({
+    auth: { getSession: session ? async () => ({ data: { session: {} }, error: null }) : never, signInAnonymously: never },
+    rpc: () => ({ abortSignal: never }),
+  });
+  const requests = [
+    silent(false).load(), silent(false).start(), silent(true).load(), silent(true).start(),
+    silent(true).answer('era1-001', 0), silent(true).playEra(2), silent(true).reset(),
+  ];
+  const settled = Promise.allSettled(requests);
+  t.mock.timers.tick(10000);
+  assert.deepEqual((await settled).map(({ status }) => status), requests.map(() => 'rejected'));
+});
+
+test('a reply that is not a game is an error, not a missing game', async () => {
+  for (const data of [null, '', '<html>Log in to this Wi-Fi</html>', {}]) {
+    const { backend } = standIn({ signedIn: true, replies: [{ data }] });
+    await assert.rejects(backend.load(), /not a game/);
+  }
+  const { backend } = standIn({ signedIn: true, replies: [{ data: { save: null } }] });
+  assert.deepEqual(await backend.load(), { save: null });
+});
+
+test('canRemember() is false when storage is missing, blocked or full, and leaves nothing behind', (t) => {
+  const { backend } = standIn();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  });
+  const use = (details) => Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...details });
+  const names = [];
+  const left = new Set();
+  use({ value: {
+    setItem: (name) => { names.push(name); left.add(name); }, removeItem: (name) => left.delete(name),
+  } });
+  assert.equal(backend.canRemember(), true);
+  assert.ok(names.length > 0 && names.every((name) => name.startsWith('rootory.')));
+  assert.equal(left.size, 0);
+  use({ value: { setItem() { throw new Error('QuotaExceededError'); }, removeItem() {} } });
+  assert.equal(backend.canRemember(), false);
+  use({ get() { throw new Error('SecurityError'); } });
+  assert.equal(backend.canRemember(), false);
+  use({ value: undefined });
+  assert.equal(backend.canRemember(), false);
+});

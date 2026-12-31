@@ -284,14 +284,14 @@ After 10 seconds without a reply, the matching error message below appears.
 
 | Where | Problem | What the player sees and what the game does |
 |---|---|---|
-| S1 | The website's files failed to load | "The game did not load. Check your connection." with **Try again**, which reloads the page |
+| S1 | The website's files failed to load | "The game did not load. Check your connection." with **Try again**, which reloads the page. If the files are only slow, the message appears after 12 seconds and goes away once they load |
 | S1 | The backend cannot be reached | "Rootory cannot be reached right now. Your progress is safe." with **Try again**. Never show Start here, because a returning player might think their game is gone |
 | S1 | Start failed | "Your game could not start. Check your connection and try again." Start works again |
 | S1 | Too many new players on one network | "Many people are joining from your network. Please try again in a few minutes." |
 | S2 | An answer could not be sent | "Your answer could not be sent. Your progress is safe." with **Try again**, which sends the same answer. It counts only once |
 | S5, S7 | Switching era or resetting failed | "That did not work. Nothing was changed on this screen. Try again." Never say that progress was deleted until the backend confirms |
-| S1, S2 | The browser cannot remember the player, such as in some private windows | "This browser will forget your game when you close it. You can still play." The message can be closed |
-| S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. Nothing is counted twice |
+| S1, S2 | The browser cannot remember the player, such as in some private windows | "This browser will forget your game when you close it. You can still play." with **Close**. Browsers that delete everything only when closed, such as most private windows, cannot be recognised, so they show no message |
+| S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. If both tabs answer the same question, the first answer counts, and both show it. Nothing is counted twice |
 | S2 | The game was reset in another tab | S1, as a new player |
 | S2 | A question was withdrawn | Nothing. The backend chooses another |
 | S4 | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link |

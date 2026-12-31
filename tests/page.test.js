@@ -56,7 +56,8 @@ test('every local file that index.html names exists, with the same capitals', ()
   for (const needed of ['./style.css', './vendor/supabase.js', './js/app.js']) {
     assert.ok(addresses.includes(needed), `index.html does not load ${needed}`);
   }
-  for (const address of addresses) {
+  // "./" is the page itself, for the Try again link.
+  for (const address of addresses.filter((address) => address !== './')) {
     assert.ok(address.startsWith('./'), `${address} is not a relative path`);
     assert.ok(existsExactly(address), `${address} does not exist with these capitals`);
   }

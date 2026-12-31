@@ -14,7 +14,13 @@
   <main class="welcome" tabindex="-1">
     <h1>Rootory</h1>
     <p id="pitch">Grow a World Tree by exploring the history of Asia, the West and the world between them.</p>
-    <div id="screen"></div>
+    <div id="screen">
+      <!-- Appears after 12 seconds, unless js/app.js has run and replaced it. -->
+      <div class="not-loaded">
+        <p class="error" role="alert">The game did not load. Check your connection.</p>
+        <a class="button" href="./">Try again</a>
+      </div>
+    </div>
   </main>
 </body>
 </html>

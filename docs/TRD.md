@@ -115,8 +115,11 @@ The functions and their replies are described in [Backend Schema.md](Backend%20S
 | `answer(questionId, choice)` | An option is pressed | The game and `result` |
 | `playEra(era)` | **Play this era** | The game |
 | `reset()` | **Delete my progress** | The game, with `save` as `null` |
+| `canRemember()` | Once, after `connect()` | `false` if the browser blocks `localStorage`. It writes and removes `rootory.test`, and contacts nobody |
 
-`load()` also returns a game whose `save` is `null` after a reset. Treat both cases as a new player. A call that fails or takes over 10 seconds throws an error.
+`load()` also returns a game whose `save` is `null` after a reset. Treat both cases as a new player. A call that fails, takes over 10 seconds in total or brings back something that is not a game throws an error.
+
+If `connect()` itself fails, `vendor/supabase.js` did not load, so S1 shows "The game did not load" with a link that reloads the page. If no script loads, `index.html` holds the same message, and a CSS animation reveals it after 12 seconds.
 
 ### What happens when a player answers
 
@@ -125,7 +128,7 @@ The functions and their replies are described in [Backend Schema.md](Backend%20S
 3. If it fails, show the App Flow message with **Try again**, which sends the same answer. This is safe: the backend counts it once.
 4. If `save` is `null`, another tab reset the game: go to S1.
 5. If `result` is `null`, this tab was out of date: draw the question that came back.
-6. Otherwise show S3 for the answered question, with the new height and progress. Keep the new question for later.
+6. Otherwise show S3 for the answered question, with the new height and progress. Mark `result.choice` as the player's answer: another tab may have answered first. Keep the new question for later.
 7. On **Next**, show each unlock on S8 in the order given, then draw the new question. It is already in the reply, so this needs no waiting.
 
 If a player refreshes on S3 or S8, they see the next question. Only the announcement is lost.

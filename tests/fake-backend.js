@@ -39,7 +39,7 @@ export const makeGame = (saveChanges = {}) => ({
 });
 
 // Each list holds what that call gives, in turn. An Error is thrown, and a function is called.
-export function fakeBackend(replies = {}) {
+export function fakeBackend(replies = {}, { canRemember = true } = {}) {
   const calls = [];
   const reply = (name) => async (...args) => {
     calls.push([name, ...args]);
@@ -50,6 +50,7 @@ export function fakeBackend(replies = {}) {
   };
   return {
     calls,
+    canRemember: () => canRemember,
     load: reply('load'),
     start: reply('start'),
     answer: reply('answer'),

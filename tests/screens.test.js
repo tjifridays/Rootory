@@ -106,10 +106,12 @@ test('if the backend cannot be reached, S1 offers Try again and never Start', as
   assert.ok(!page.text().includes(UNREACHABLE));
 });
 
-test('if the library did not load, S1 shows the same message', async () => {
+test('if the library did not load, S1 says so, and Try again reloads the page', async () => {
   const page = openFakePage();
   await run(page, () => { throw new TypeError('supabase is undefined'); });
-  assert.deepEqual(page.buttons(), ['Settings', 'Try again']);
+  assert.ok(page.text().includes('The game did not load. Check your connection.'));
+  assert.deepEqual(page.screen.all('a').map(({ href, textContent }) => [href, textContent]), [['./', 'Try again']]);
+  assert.deepEqual(page.buttons(), []);
 });
 
 test('if Start fails, S1 says so and Start works again', async () => {

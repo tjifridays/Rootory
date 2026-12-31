@@ -1,7 +1,7 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import {
-  CHANGE_ERROR_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint, currentEra,
-  eraCards, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
+  CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint,
+  currentEra, eraCards, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
   guardianTotalText, hasSave, heightText, isAllowedLink, nextEraText, resetText, treeShape, wideTreeDrawing,
 } from './view.js';
 
@@ -87,11 +87,25 @@ function gear(onPress) {
   return node;
 }
 
-// S1. `step` is opening, unreachable, new, starting, revealed or returning.
+// Above S1 and S2 when the browser cannot remember the player, until it is closed.
+export function drawForgetful(onClose) {
+  const notice = element('div', 'notice');
+  notice.append(element('p', '', FORGETFUL_TEXT), button('Close', onClose));
+  return notice;
+}
+
+function reloadLink() {
+  const link = element('a', 'button', 'Try again');
+  link.href = './';
+  return link;
+}
+
+// S1. `step` is opening, not-loaded, unreachable, new, starting, revealed or returning.
 // `settings` is the button that opens S6.
 export function drawWelcome({ step, game, error }, actions) {
   const parts = {
     opening: () => [],
+    'not-loaded': () => [errorMessage(NOT_LOADED_TEXT), reloadLink()],
     unreachable: () => [errorMessage(UNREACHABLE_TEXT), button('Try again', actions.load)],
     new: () => [
       ...(error ? [errorMessage(error)] : []),
@@ -109,7 +123,7 @@ export function drawWelcome({ step, game, error }, actions) {
   // Before a player has a tree, a grown one shows what the game is about.
   const heights = { new: 20, starting: 20, revealed: game?.save?.height, returning: game?.save?.height };
   const nodes = [tree(heights[step]), ...parts[step]()];
-  if (step === 'opening') return { nodes };
+  if (step === 'opening' || step === 'not-loaded') return { nodes };
   // Not while starting: the reply would close Settings again.
   const settings = gear(step !== 'starting' && actions.openSettings);
   return { nodes: [settings, ...nodes], settings };

@@ -16,6 +16,11 @@ export const guardianText = (animal) => `The ${animal.name} guards your tree.`;
 export const currentEra = (game) =>
   game.eras.find((era) => era.number === game.save.current_era);
 
+// index.html holds the same message, for when no script loads.
+export const NOT_LOADED_TEXT = 'The game did not load. Check your connection.';
+
+export const FORGETFUL_TEXT = 'This browser will forget your game when you close it. You can still play.';
+
 export const UNREACHABLE_TEXT = 'Rootory cannot be reached right now. Your progress is safe.';
 
 export function startErrorText(error) {
