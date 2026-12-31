@@ -65,6 +65,7 @@ The database and its rules are already online, so there is no prompt for them.
 | [4B2_third_era.md](4B2_third_era.md) | Era 3, with at least 15 new checked questions (F13) |
 | [4B3_question_collector.md](4B3_question_collector.md) | A script that gathers draft questions (F12) |
 | [4B4_tree_fruits.md](4B4_tree_fruits.md) | Gold fruits on the tree from 10 m on, and the guardian looks that they unlock (F19) |
+| [6E_opening_animation.md](6E_opening_animation.md) | A 12-second opening after Start, with a Skip button (F21). Do this last. *Read the script in `docs/Opening Animation.md` first, and change any line you like* |
 
 ### After you have submitted
 
@@ -72,7 +73,7 @@ The database and its rules are already online, so there is no prompt for them.
 |---|---|
 | [8A_second_device.md](8A_second_device.md) | Progress on a second device (F16) |
 | [8B_classic_mode.md](8B_classic_mode.md) | The original, slower rules (F17) |
-| [8C_animal_legends.md](8C_animal_legends.md) | A story for each guardian (F18) |
+| [8C_animal_legends.md](8C_animal_legends.md) | A story on the back of each guardian's card, and Share with friends for a new guardian (F18). *Read the stories in `docs/Guardian Stories.md` first, and change any you like* |
 
 ## If you are late
 

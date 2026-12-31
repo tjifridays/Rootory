@@ -22,7 +22,7 @@ S1 to S5 match the five screens in PRD section 6. The others are needed by featu
 | S6 | Settings | Full screen | Sound, credits, reset, and later mode and second device | F10, F15–F17 | P0 |
 | S7 | Confirm reset | Pop-up on S6 | Prevents deleting progress by accident | F10 | P0 |
 | S8 | Unlock | Pop-up on S2 | Announces a guardian, story piece (P1), era or fruit (P1) | F05, F08, F14, F15, F19 | P0, animation and sound P1 |
-| S9 | Guardian legend | Pop-up on S4 | One guardian's short story | F18 | P2 |
+| S9 | Guardian legend | Pop-up on S4 | One guardian's short story, on the back of its card | F18 | P2 |
 | S10 | Move to another device | Pop-up on S6 | Shows the one-time code | F16 | P2 |
 | S11 | Enter code | Pop-up on S6 or S1 | Brings progress to this device | F16 | P2 |
 
@@ -71,9 +71,10 @@ Cancelling S11 returns to the screen it was opened from.
 
 1. The player opens the link and sees **S1** with the title, pitch and **Start**.
 2. They press **Start**. The button shows "Starting…" while the backend signs them in without a name, creates a tree at 0 m, picks one random guardian and saves.
-3. S1 reveals the guardian: "The Tiger guards your tree."
-4. They press **Answer your first question**.
-5. **S2** shows the first Era 1 question, which arrived with the guardian. No login or tutorial comes first.
+3. The opening (P1, F21, not built yet) plays here for about 12 seconds, unless the player skips it.
+4. S1 reveals the guardian: "The Tiger guards your tree."
+5. They press **Answer your first question**.
+6. **S2** shows the first Era 1 question, which arrived with the guardian. No login or tutorial comes first.
 
 ### J2. Answer a question (P0)
 
@@ -127,7 +128,7 @@ Cancelling S11 returns to the screen it was opened from.
 
 1. A story piece unlocks at 5, 10, 15 and 20 m. The fourth completes "The Silk Road", which S4 shows in full.
 2. Era 3 opens at 20 m and 5 guardians. Twenty right answers in a row reach both together.
-3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. From 30 m the ground is out of sight. Fruits grow from 10 m on (F19).
+3. After the last era, play continues without an ending. The tree keeps growing, and guardians unlock until all 12 are owned. On a phone, the ground is out of sight from 30 m. A laptop always shows the whole tree. Fruits grow from 10 m on (F19).
 
 ### J9. Continue on a second device (P2)
 
@@ -146,14 +147,17 @@ Buttons without a label here (P1, P2) are P0.
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
 | Start | No saved game | Signs in anonymously, then creates and saves a new game | Guardian reveal on S1 |
+| Skip to your guardian (P1, F21) | During the opening | Ends the opening | Guardian reveal on S1 |
 | Answer your first question | After the reveal | Opens the first question | S2 |
 | Continue | A saved game exists | Loads the save | S2 |
 | Settings (gear) | As soon as the backend replies or cannot be reached. Cannot be pressed during "Starting…" | Opens settings | S6 |
 | I have a code (P2) | No saved game | Asks for the code | S11 |
 
+**The opening (P1, F21, not built yet)** comes between "Starting…" and the guardian reveal, for a new game only. Four short scenes with one line each link the guardian legends to the World Tree, then to history and the game. The script is in [Opening Animation.md](Opening%20Animation.md). The pitch and the gear are hidden. After about 12 seconds the reveal opens by itself. **Skip to your guardian** and **Escape** open it at once. With reduced motion, all four lines stand still until the button is pressed. A refresh shows S1 with **Continue**.
+
 ### S2 Game
 
-**Shows:** current era, tree and height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
+**Shows:** current era, tree with its fruits, height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
 
 | Button | What it does | Goes to |
 |---|---|---|
@@ -188,9 +192,9 @@ Buttons without a label here (P1, P2) are P0.
 | Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message. Before that, the line below the button says "Copies a short message and the game's link." | Stays on S4 |
 | Unlocked look (P1) | Changes the colour of all the player's guardians at once, here and on S1, S2 and S8. This device remembers it | Stays on S4 |
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
-| Owned guardian (P2) | Opens its legend | S9 |
+| Owned guardian (P2) | Zooms in its card and turns it over to show its legend. A line below the guardians says "Tap a guardian to read its story." | S9 |
 
-Locked slots are not buttons. Before F18 is built, owned guardians are not buttons either.
+Locked slots are not buttons. Before F18 is built, owned guardians are not buttons either. After that, one whose story the backend does not send stays plain.
 
 ### S5 Eras
 
@@ -232,6 +236,7 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
+| Share with friends (P2, F18) | Guardian only, above Continue | Copies "I found the Dragon in Rootory! I now have 3 of 12 guardians. Which one will guard your tree?" and the game's link. Then it works like Share my tree on S4 | Stays on S8 |
 | Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
 | Enter [era name] | New era | Makes it the current era. The button says **Continue** instead if the player has just chosen another era on S5 | S2 with a question from the current era |
 
@@ -241,9 +246,12 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 
 ### S9 to S11 (P2)
 
+**S9 shows:** the guardian's card, which grows to the middle of the screen and turns over once. The front has the drawing and name. The back has a small drawing, the name, "A legend", the story and its source. With reduced motion, the back appears at once. The stories are written in [Guardian Stories.md](Guardian%20Stories.md) and come from the database.
+
 | Screen | Button | What it does | Goes to |
 |---|---|---|---|
-| S9 Guardian legend | Close | Closes the story | S4 |
+| S9 Guardian legend | See the source | Opens the source in a new tab | Stays on S9 |
+| S9 Guardian legend | Close, or a press outside the card | Closes the story | S4 |
 | S10 Move to another device | Copy code | Copies the code and shows "Copied" | Stays on S10 |
 | S10 Move to another device | Get a new code | Replaces the old code, which stops working | Stays on S10 |
 | S10 Move to another device | Done | Closes the pop-up. The code works until it expires | S6 |
@@ -254,9 +262,9 @@ Progress is saved before S8 appears, so refreshing here loses only the announcem
 
 - **Tab** and **Enter** reach every button. Keys **1–4** choose an answer.
 - When S3 opens, focus moves to the result, so a screen reader reads it. **Next** is the following stop after the source link. If an answer could not be sent, focus moves to **Try again**.
-- On S7 and S8, Tab stays inside the pop-up. When a screen or S7 closes, focus returns to the button that opened it. After S8, it moves to the next question.
+- On S7, S8 and S9 (P2), Tab stays inside the pop-up. When a screen, S7 or S9 closes, focus returns to the button that opened it. After S8, it moves to the next question.
 - **Escape** acts as Back, Cancel, Close or Done. On S8 it does nothing, so no unlock is missed. It also does nothing while a button shows "Working…".
-- The browser's Back button closes S4, S5 or S6 instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing.
+- The browser's Back button closes S4, S5 or S6 instead of leaving the game. On S7 it closes S7 and S6 together, and deletes nothing. On S9 (P2) it closes S9 and S4 together.
 
 ## 5. Empty, loading and error states
 
@@ -302,7 +310,7 @@ After 10 seconds without a reply, the matching error message below appears.
 | S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. If both tabs answer the same question, the first answer counts, and both show it. Nothing is counted twice |
 | S2 | The game was reset in another tab | S1, as a new player |
 | S2 | A question was withdrawn | Nothing. The backend chooses another |
-| S4 | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link, already selected where the browser allows it |
+| S4, S8 (P2) | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link, already selected where the browser allows it |
 | S3 | The source website is down | The new tab shows that site's error. The game is unaffected |
 | S10 | Code could not be created (P2) | "No code was created. Check your connection." with **Try again** |
 | S10 | Code expired (P2) | "This code has expired." with **Get a new code** |

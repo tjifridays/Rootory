@@ -227,6 +227,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** add the **Share my tree** button to the Collection (F20, P1). Do this first of the extras, after 6B, because it fits the hackathon's "Communication" tag.
 - [x] **Claude:** story puzzle, "The Silk Road" (F14). Do this second, after Share my tree. It adds rows to `supabase/seed.sql`, which you then run.
 - [x] **Claude:** add unlock animation, sound and a mute button (F15, P1).
+- [ ] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
 
 ### Tests
 
@@ -237,6 +238,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F20 was built: open Collection, press **Share my tree**, and paste into a chat. You see your real height and guardian count, and the link opens the game.
 - [X] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
 - [ ] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
+- [ ] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
 
 - [ ] **You check: approved**
 
@@ -303,7 +305,7 @@ Do not build these before submitting.
 
 - [ ] Second device (F16). Follow [Backend Schema.md](Backend%20Schema.md), section 8.
 - [ ] Classic mode with the original rules (F17).
-- [ ] Animal legends (F18).
+- [ ] Animal legends (F18): tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian, press **Share with friends** and paste into a chat.*
 
 ## Where each feature is built
 
@@ -319,3 +321,4 @@ Do not build these before submitting.
 | F08 Two eras | 3, Eras screen in 4A | F17 Classic mode | After the hackathon |
 | F09 Checked question bank | 1, rechecked in 5 | F18 Animal legends | After the hackathon |
 | F19 Tree fruits | 4B, optional | F20 Share my tree | 6, optional |
+| F21 Opening animation | 6, optional | | |

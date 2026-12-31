@@ -49,13 +49,13 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 | Folder | Use it | Box | Foot of the tree |
 |---|---|---|---|
-| `art/tree-tall/` | S2 and S3, beside the height ruler | 180 by 680 | Middle, 24 above the bottom |
-| `art/tree-wide/` | S1, S6 and S7, as the main picture | 440 by 570 | Middle, 30 above the bottom |
+| `art/tree-tall/` | S2 and S3 on a phone, beside the height ruler | 180 by 680 | Middle, 24 above the bottom |
+| `art/tree-wide/` | S1, S6 and S7, and S2 to S5 on a laptop, as the main picture | 440 by 570 | Middle, 30 above the bottom |
 
-- On S2 the ruler shows 0 to 10 m, at 56 pixels a metre.
+- On S2 on a phone the ruler shows 0 to 10 m, at 56 pixels a metre.
 - **Built, but not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
-- **From 30 m** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
-- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to four on a whole tree and six on a tall one, while S4 counts them all. Use `30.svg` at every height from 30 m. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- **From 30 m, on a phone,** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
+- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to six on the tall tree and eight on the wide one, while S4 counts them all. Use `30.svg` at every height from 30 m. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
 - `tree-wide` stays at `20.svg` above 20 m.
 
 ## Other drawings
@@ -287,10 +287,11 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 [Picture](screens/S2Laptop.png) · [Page](screens/S2Laptop.html)
 
-- Two parts: the tree and its ruler on the left, the question and answers on the right. Nothing scrolls.
+- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree of S1, without the ruler, and writes the height above it. The hills stay at every height.*
+- Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
 - Collection, Eras, Mute and Settings move to the top right, as on most websites.
-- The colours, drawings and wording are the same as on the phone.
+- The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
 - S1: title, text and button on the right.
 - S3: the result takes the place of the answers. The question stays.
@@ -327,7 +328,9 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. On S8, the picture grows into place in 0.6 seconds.
-- **P2 screens:** Classic rules, second device and animal legends.
+- **The story card (F18, not built yet):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
+- **The opening (F21, not built yet):** S1 without the pitch and the gear, on the same hills. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** sits where Start was. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
+- **Other P2 screens:** Classic rules and second device.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
 
 ## Credits
