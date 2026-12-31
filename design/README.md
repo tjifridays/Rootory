@@ -8,7 +8,7 @@
 
 | Path | What is inside |
 |---|---|
-| `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and one laptop layout 1280 by 720 |
+| `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and laptop 1280 by 720 for S2 and 1280 by 670 for S1 |
 | `guardians/` | The 12 animals |
 | `art/` | The tree, fruits, globe, lantern, hills, clouds and landmarks |
 | `story/` | The story puzzle: one picture in four parts, `1.svg` to `4.svg` |
@@ -50,17 +50,18 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 | Folder | Use it | Box | Foot of the tree |
 |---|---|---|---|
 | `art/tree-tall/` | S2 and S3 on a phone, beside the height ruler | 180 by 680 | Middle, 24 above the bottom |
-| `art/tree-wide/` | S1, S6 and S7, and S2 to S5 on a laptop, as the main picture | 440 by 570 | Middle, 30 above the bottom |
+| `art/tree-wide/` | S6 and S7, and S2 to S5 on a laptop, as the main picture. On S1, only in the opening and, on a phone, as the seedling below the first guardian | 440 by 570 | Middle, 30 above the bottom |
 
 - On S2 on a phone the ruler shows 0 to 10 m, at 56 pixels a metre.
 - **Built, but not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
 - **From 30 m, on a phone,** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
 - **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to six on the tall tree and eight on the wide one, while S4 counts them all. Use `30.svg` at every height from 30 m. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
 - `tree-wide` stays at `20.svg` above 20 m.
+- The dark tree behind the words of S1 is another drawing, `art/tree-welcome.svg`. It never changes with the height.
 
 ## Other drawings
 
-`art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda` for the era cards. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
+`art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/tree-welcome.svg` (the dark tree behind the words of S1: 540 by 825, its foot in the middle, 10 above the bottom), `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda`, which stand apart along the hills of S1 on a laptop. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
 
 ## The story puzzle
 
@@ -76,37 +77,41 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 #### S1 Welcome: new player
 
-[Picture](screens/S1New.png) · [Page](screens/S1New.html)
+Phone: [Picture](screens/S1New.png) · [Page](screens/S1New.html). Laptop: [Picture](screens/S1NewLaptop.png) · [Page](screens/S1NewLaptop.html)
 
 - Theme: an old world map at sea. The globe says "global", and the skyline joins the West and Asia: pyramids, the Colosseum, a ziggurat and a pagoda.
-- A gold seedling stands in front of the shadow of the big tree it can become.
-- One big button sits near the thumb, with the privacy message right above it.
+- The title, the slogan, the privacy message and one big button are in the middle, in that order.
+- A dark tree, `tree-welcome.svg`, stands behind the words on the front hill. It is darker than the globe, and nothing gold is behind the text. There is no seedling and no guardian.
+- The title is 120 pixels on a laptop and 80 on a phone, the slogan 25 and 22, and the button 320 and 310 wide. They grow with the window, like the picture behind them.
+- The privacy message is at least 16 pixels and in the main text colour, a little larger and lighter than on the picture, so that it is easy to read on the globe.
 - After pressing: the button says "Starting…" and can't be pressed twice.
 
 #### S1 First guardian
 
-[Picture](screens/S1Reveal.png) · [Page](screens/S1Reveal.html)
+Phone: [Picture](screens/S1Reveal.png) · [Page](screens/S1Reveal.html). Laptop: [Picture](screens/S1RevealLaptop.png) · [Page](screens/S1RevealLaptop.html)
 
 - One random guardian crosses the globe. It is the biggest thing on screen, so the reward is clear.
 - The name and animal come from the database. Tiger is an example.
 - One button leads straight to the first question.
+- On a laptop, the guardian is inside the globe in the middle, and there is no seedling.
 
 #### S1 Welcome: returning player
 
-[Picture](screens/S1Back.png) · [Page](screens/S1Back.html)
+Phone: [Picture](screens/S1Back.png) · [Page](screens/S1Back.html). Laptop: [Picture](screens/S1BackLaptop.png) · [Page](screens/S1BackLaptop.html)
 
-- The player's own tree fills the screen, with their guardians beside it.
+- The same dark tree as for a new player. It never follows the player's height and shows no fruits.
+- The guardians stand on the front hill, one on each side of the trunk, facing each other, in the look that the player chose.
 - Height and guardian count come from the saved game.
 - "Continue" sits exactly where "Start" was.
 - With more than two guardians, show the newest two here.
 
 #### S1 No connection
 
-[Picture](screens/S1Error.png) · [Page](screens/S1Error.html)
+Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [Picture](screens/S1ErrorLaptop.png) · [Page](screens/S1ErrorLaptop.html)
 
-- The globe fades and the tree is hidden, so the problem is clear at once.
+- The globe and the buildings fade and there is no tree, so the problem is clear at once. The message takes the place of the slogan.
 - "Start" is never shown here, because a returning player might think their game is gone.
-- The other S1 error messages in App Flow use this same layout.
+- "The game did not load" uses this same layout. If Start fails, the slogan and the tree stay, and the message is in a dark box above the privacy message.
 
 ### 2. Answer questions
 
@@ -287,13 +292,13 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 
 [Picture](screens/S2Laptop.png) · [Page](screens/S2Laptop.html)
 
-- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree of S1, without the ruler, and writes the height above it. The hills stay at every height.*
+- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree, without the ruler, and writes the height above it. The hills stay at every height.*
 - Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
 - Collection, Eras, Mute and Settings move to the top right, as on most websites.
 - The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
-- S1: title, text and button on the right.
+- S1 is the exception: everything is in the middle, as in its own laptop pictures (D35).
 - S3: the result takes the place of the answers. The question stays.
 - S4: six guardians in a row, two rows.
 - S5: the era cards side by side.
@@ -323,13 +328,13 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 ## Not drawn yet
 
 - **Other screen sizes.** On a small phone, keep the order and let the page scroll down, never sideways. Use the laptop layout when the window is at least 1000 pixels wide, and the phone layout in one centred column below that. Both are built (prompt 6A).
-- **The other laptop screens.** Only S2 is drawn. "6. Laptop" says how the rest follow it.
+- **The other laptop screens.** Only S1 and S2 are drawn. "6. Laptop" says how the rest follow it.
 - **Answer numbers.** App Flow gives each answer a number, which is also its key. It is where the round dot is, as on the laptop picture.
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. On S8, the picture grows into place in 0.6 seconds.
 - **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
-- **The opening (F21):** S1 without the pitch and the gear, on the same hills. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** sits where Start was. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
+- **The opening (F21):** S1 without the title, the slogan and the gear, on higher hills. On a laptop it is in the middle, with the line above a smaller globe and the guardians in one row. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** is on the front hill. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
 - **Other P2 screens:** Classic rules and second device.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
 

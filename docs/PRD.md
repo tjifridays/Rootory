@@ -53,6 +53,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D32 | Each guardian gets a short legend, after a video that tan chose. Tapping an owned guardian zooms its card in and turns it over to show the story (F18). When a new guardian arrives, the player can choose **Share with friends**, which copies a message like F20 does. Decided on 1 January 2027, and built before the entry was submitted because tan asked for it | The legends are about helping others, not winning a race. A large card is easy to read | tan's choice. The written stories, and copying instead of social media buttons, are proposed |
 | D33 | On a laptop, S2 to S5 show the same wide tree as the opening page, standing on the hills at every height, with the height written above it. A phone keeps the tall tree and its ruler. The wide tree shows its fruits on every screen. Decided on 1 January 2027 | tan's choice. The laptop has room for the whole tree | tan |
 | D34 | A short opening (F21) links the guardian legends to the World Tree, then to history and the game. It plays once after **Start**, lasts about 12 seconds and can be skipped. The four lines are fixed wording in the code, like the pitch, and name no animal. Decided on 1 January 2027 | The legends bring light, seeds, rain and spring, which are what a tree needs. After Start, the guardians come from the backend and nothing new is stored. The 30-second goal in section 3 is kept by skipping: a player who watches it all may take a little longer | tan asked for it; the script and the details are proposed |
+| D35 | The Welcome screen has a new look (F01). The title and the button are in the middle on every screen size, with the globe and the buildings behind them. A dark tree stands behind the words: always the same drawing, which never follows the player's height and shows no fruits. The guardians stand on the front hill, one on each side of the trunk. The slogan, under the title, is "Grow a World Tree through the stories of humanity". Decided on 1 January 2027 | tan's choice. The title is the first thing a visitor reads, and the height is still written there | tan |
 
 ## 3. Problem and target users
 
@@ -154,7 +155,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 
 ## 6. Screens
 
-1. **Welcome:** title, one-line pitch, Start button and the first animal reveal.
+1. **Welcome:** title, slogan and Start button in the middle, in front of a dark World Tree, then the first animal reveal.
 2. **Game:** the tree and its height, the question, animal progress, and what the next era needs.
 3. **Answer:** right or wrong, the explanation, the source link and a Next button. This appears on the Game screen.
 4. **Collection:** 12 animal slots, each with a story on the back of its card once owned (F18), plus Share my tree (F20) and the story puzzle (F14).

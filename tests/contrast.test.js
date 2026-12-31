@@ -27,7 +27,7 @@ const pairs = [
   ['text', 'hill-back', 'text on the back hill'],
   ['gold-light', 'hill-back', 'headings on the back hill'],
   ['text-soft', 'hill-back', 'small text on the back hill'],
-  ['text-soft', 'hill-front', 'the anonymous ID line, and progress in S3'],
+  ['text-soft', 'hill-front', 'the anonymous ID line on S6, and progress in S3'],
   ['text', 'hill-front', 'S3, era cards, and "could not be sent"'],
   ['gold-light', 'hill-front', 'Correct, links and era names'],
   ['warn-text', 'hill-front', 'Not quite'],
@@ -84,6 +84,20 @@ test('the height on a laptop can be read on the globe, as large text', (t) => {
   const ratio = contrast(rgb('gold-light'), rgb('globe-dark'));
   t.diagnostic(`${ratio.toFixed(1)} to 1, or ${contrast(rgb('gold-light'), rgb('globe-light')).toFixed(1)} at its lightest`);
   assert.ok(contrast(rgb('gold-light'), rgb('globe-light')) >= 3);
+});
+
+// The words of S1 are over the globe, below its lightest point: a third of the way to its darker colour.
+test('the words of S1 can be read on the globe', (t) => {
+  const globe = rgb('globe-light').map((part, at) => (part * 2 + rgb('globe-dark')[at]) / 3);
+  const back = globe.map((part, at) => part * 0.85 + rgb('sea')[at] * 0.15);
+  for (const [front, least, where] of [
+    ['text', 4.5, 'the slogan and the anonymous ID line'],
+    ['gold-light', 3, 'the title, height and guardian count, as large text'],
+  ]) {
+    const ratio = contrast(rgb(front), back);
+    t.diagnostic(`${ratio.toFixed(1)} to 1: ${front} (${where})`);
+    assert.ok(ratio >= least, `${where} is ${ratio.toFixed(2)}`);
+  }
 });
 
 test('the selection outline is clear on every background', () => {

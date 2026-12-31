@@ -228,6 +228,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** story puzzle, "The Silk Road" (F14). Do this second, after Share my tree. It adds rows to `supabase/seed.sql`, which you then run.
 - [x] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 - [x] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
+- [x] **Claude:** put the title and button of the Welcome screen in the middle, with the tree behind (F01). The prompt is `prompts/6F_welcome_screen.md`.
 
 ### Tests
 
@@ -239,6 +240,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F14 was built: get 5 right answers in a row, and piece 1 appears. At 20 m the picture is complete.
 - [X] If F15 was built: unlock a guardian and hear a sound. Mute, refresh and unlock another. It is silent.
 - [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
+- [ ] After 6F: open the link on your laptop and on your phone. The title, slogan and button are in the middle with a dark tree behind them, and every word is easy to read. Your two newest guardians stand on the hill and face each other.
 
 - [X] **You check: approved**
 
