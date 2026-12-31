@@ -227,7 +227,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
 | F18 | P2 | Backend, Auto, Hand | All 12 animals have a story and an `https` source, and players receive only those of guardians they own. An owned guardian opens its card, and Close and Escape return to it. **Share with friends** appears for a new guardian and a new fruit. `tests/legend.test.js` checks S4, S8 and S9, and that `seed.sql` matches `docs/Guardian Stories.md` |
-| F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, and that every look has its drawings |
+| F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, the colour of the fruits, and that every look has its drawings |
 | F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |
 | F21 | P1 | Auto, Hand | After Start, the opening leads to the guardian reveal when it ends, when it is skipped and with Escape. A late end changes nothing. A returning player never sees it. `tests/opening.test.js` checks this. By hand: a new player who skips it answers the first question within 30 seconds |
 

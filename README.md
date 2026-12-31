@@ -21,7 +21,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
 | Reach 10 m, 20 m, 30 m and so on | A golden fruit. After 50 m they grow further apart |
-| Grow 3, 4, 5, 6 and 7 fruits | A new look for your guardians: Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain |
+| Grow 3, 4, 5, 6 and 7 fruits | A new look for your guardians and fruits: Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain |
 | Reach 10 m with 3 guardians | Era 2, Classical Empires |
 
 **The quickest way to see the main features:** get 10 right in a row. That brings two new guardians, two story pieces and the first fruit, and opens Era 2.

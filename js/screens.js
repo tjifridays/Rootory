@@ -2,7 +2,7 @@
 import { CREDITS_URL } from './config.js';
 import {
   CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
-  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
+  branchDrawing, changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText, openingLines,
   resetText, storyDrawing, storyProgress, wideTreeDrawing,
@@ -95,13 +95,13 @@ const treeName = ({ height, fruits }) => `World Tree: ${height} m${fruits ? `, $
 
 const fruitImages = (fruits) => fruits.map(({ drawing, box }) => svg('image', { class: 'fruit', href: drawing, ...box }));
 
-// The whole tree with its fruits.
-function wideTree({ height, fruits }) {
+// The whole tree with its fruits, which have the colour of the guardians.
+function wideTree({ height, fruits }, colour) {
   const { width, height: tall } = WIDE_BOX;
   const scene = svg('svg', { class: 'wide-tree', viewBox: `0 0 ${width} ${tall}`, preserveAspectRatio: 'xMidYMax',
     role: 'img', 'aria-label': treeName({ height, fruits }) });
   scene.append(svg('image', { href: wideTreeDrawing(height), width, height: tall }),
-    ...fruitImages(wideTreeFruits({ height, fruits })));
+    ...fruitImages(wideTreeFruits({ height, fruits }, colour)));
   return scene;
 }
 
@@ -237,7 +237,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
       const reveal = element('div', 'reveal');
       reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
-      scene.append(wideTree(game.save)); // On a phone. A laptop shows the globe with the guardian in it.
+      scene.append(wideTree(game.save, wornColour(game, look))); // On a phone. A laptop shows the globe with the guardian in it.
       base.append(button('Answer your first question', actions.play));
     },
     returning: () => {
@@ -256,7 +256,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
 
 // The left part of S2 to S5 on a laptop, and the top of S2 and S3 on a phone.
 // `home` opens S1. Without it the game's name cannot be pressed.
-function overview(game, home, era = currentEra(game)) {
+function overview(game, home, tree, era = currentEra(game)) {
   const side = element('div', 'side');
   const brand = button('Rootory', home);
   brand.className = 'brand';
@@ -267,7 +267,7 @@ function overview(game, home, era = currentEra(game)) {
     element('p', 'next-era', nextEraText(game)),
     element('p', 'tree-height', heightText(game.save)),
     ...skyline(),
-    wideTree(game.save),
+    tree,
   );
   return side;
 }
@@ -313,7 +313,7 @@ export function drawGame({ game, turn, isSoundOn, look, isPhone }, actions) {
   answers.append(options(turn, actions.choose));
   play.append(card, ...(turn.step === 'answered' ? [] : [guardianProgress(game)]), answers);
   const columns = element('div', `columns ${turn.step}`);
-  columns.append(overview(game, !isChecking && actions.home, currentEra(turn.game)), play);
+  columns.append(overview(game, !isChecking && actions.home, wideTree(game.save, colour), currentEra(turn.game)), play);
 
   const collection = button('Collection', !isChecking && actions.openCollection);
   const eras = button('Eras', !isChecking && actions.openEras);
@@ -384,7 +384,7 @@ function dialog(name, className) {
 // S8, for one guardian, one piece of the story or one era.
 function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, draw, share: hand }) {
   if (piece) return drawStoryUnlock(piece, onContinue);
-  if (fruit) return drawFruitUnlock(fruit, game, onContinue, draw, hand);
+  if (fruit) return drawFruitUnlock(fruit, game, colour, onContinue, draw, hand);
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'picture');
@@ -413,12 +413,12 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
 }
 
 // A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
-function drawFruitUnlock(number, game, onContinue, draw, hand) {
+function drawFruitUnlock(number, game, colour, onContinue, draw, hand) {
   const title = 'A fruit has grown!';
   const { popup, box } = dialog(title, 'new-fruit');
   const isPeach = number % 2 === 1;
   const view = svg('svg', { class: 'branch', viewBox: `-15 ${isPeach ? 104 : 266} 160 146`, 'aria-hidden': 'true' });
-  view.append(svg('image', { href: `./design/art/tree-tall/${isPeach ? 50 : 100}.svg`, x: 0, y: 0, width: 130, height: 540 }));
+  view.append(svg('image', { href: branchDrawing(number, colour), x: 0, y: 0, width: 130, height: 540 }));
   const scene = element('div', 'picture');
   scene.append(picture('./design/art/globe.svg', 'globe'), view, element('div', 'clouds'));
   const heading = element('h2', '', title);
@@ -465,11 +465,11 @@ function backAndHeading(title, onBack) {
 }
 
 // S4 and S5: beside the overview on a laptop, and alone on a phone.
-function besideOverview(game, nodes, home) {
+function besideOverview(game, nodes, home, tree) {
   const columns = element('div', 'columns away');
   const play = element('div', 'play');
   play.append(...nodes);
-  columns.append(overview(game, home), play);
+  columns.append(overview(game, home, tree), play);
   return [...ground(), columns];
 }
 
@@ -632,6 +632,7 @@ export function drawCollection(game, { close, home, draw, share, look, chooseLoo
     return slot;
   }));
   let worn = wornColour(game, look);
+  const tree = wideTree(game.save, worn);
   wear(worn);
   const sharing = shareButton('Share my tree', 'Makes a picture of your tree and guardians.',
     () => draw({ colour: worn }), share);
@@ -639,6 +640,7 @@ export function drawCollection(game, { close, home, draw, share, look, chooseLoo
     chooseLook(chosen.id);
     worn = colourOf(chosen);
     wear(worn);
+    tree.replaceChildren(...wideTree(game.save, worn).children);
     sharing.prepare(); // In the new colour.
   };
   const hint = collectionHint(game);
@@ -650,11 +652,11 @@ export function drawCollection(game, { close, home, draw, share, look, chooseLoo
     sharing.area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
-  return { nodes: besideOverview(game, nodes, home), focus: heading };
+  return { nodes: besideOverview(game, nodes, home, tree), focus: heading };
 }
 
 // S5. `change` is { era, step } while a switch is working or has failed.
-export function drawEras({ game, change }, { close, home, playEra }) {
+export function drawEras({ game, change, look }, { close, home, playEra }) {
   const isWorking = change?.step === 'working';
   const [back, heading] = backAndHeading('Eras', !isWorking && close);
   // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
@@ -684,7 +686,8 @@ export function drawEras({ game, change }, { close, home, playEra }) {
   });
   const list = element('div', 'eras');
   list.append(...cards);
-  return { nodes: besideOverview(game, [back, heading, list], !isWorking && home), focus };
+  return { nodes: besideOverview(game, [back, heading, list], !isWorking && home,
+    wideTree(game.save, wornColour(game, look))), focus };
 }
 
 function lock() {
@@ -765,7 +768,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
 
 // S6, with S7 on top while `resetStep` is asking, working or failed.
 // `focus` is where the keyboard goes next, and `reset` is the button that opens S7.
-export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, actions) {
+export function drawSettings({ game, isUnreachable, resetStep, isSoundOn, look }, actions) {
   const [back, heading] = backAndHeading('Settings', actions.close);
   const canReset = hasSave(game);
   const reset = button('', canReset && actions.askReset);
@@ -780,7 +783,8 @@ export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, acti
   credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'), outside());
   openInNewTab(credits, CREDITS_URL);
   const scene = element('div', 'scene');
-  scene.append(...skyline(), wideTree(game?.save ?? { height: 0 }));
+  const colour = wornColour(game, look);
+  scene.append(...skyline(), wideTree(game?.save ?? { height: 0 }, colour));
   const page = element('div', 'settings');
   page.append(
     back, heading, soundRow(isSoundOn, actions.toggleSound), credits, reset, scene,
@@ -788,7 +792,7 @@ export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, acti
   );
   const nodes = [...ground(), page];
   if (!resetStep) return { nodes, focus: heading, reset };
-  const confirm = drawConfirmReset(game.save, resetStep, actions);
+  const confirm = drawConfirmReset(game.save, colour, resetStep, actions);
   return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus, popup: [confirm.remove, confirm.cancel] };
 }
 
@@ -799,14 +803,14 @@ function outside() {
   return icon;
 }
 
-function smallTreeScene(save) {
+function smallTreeScene(save, colour) {
   const scene = element('div', 'picture tree-scene');
-  scene.append(picture('./design/art/globe.svg', 'globe'), wideTree(save));
+  scene.append(picture('./design/art/globe.svg', 'globe'), wideTree(save, colour));
   return scene;
 }
 
 // S7
-function drawConfirmReset(save, step, actions) {
+function drawConfirmReset(save, colour, step, actions) {
   const { popup, box } = dialog('Confirm reset', 'confirm');
   const heading = element('h2', '', 'Reset progress?');
   heading.tabIndex = -1;
@@ -817,7 +821,7 @@ function drawConfirmReset(save, step, actions) {
   remove.className = 'delete';
   const cancel = button('Cancel', !isWorking && actions.cancelReset);
   box.append(
-    smallTreeScene(save),
+    smallTreeScene(save, colour),
     heading,
     message,
     ...(step === 'failed' ? [errorMessage(CHANGE_ERROR_TEXT)] : []),

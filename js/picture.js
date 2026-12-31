@@ -84,12 +84,12 @@ async function sky({ pen, colour, place }, ground) {
 
 const globe = ({ place }, x, y, size) => place('./design/art/globe.svg', x - size / 2, y - size / 2, size, size);
 
-async function tree({ place }, save, x, foot, height) {
+async function tree({ place }, save, look, x, foot, height) {
   const scale = height / WIDE_BOX.height;
   const left = x - WIDE_BOX.width * scale / 2;
   const top = foot - height;
   await place(wideTreeDrawing(save.height), left, top, WIDE_BOX.width * scale, height, { glow: 22 });
-  for (const { drawing, box } of wideTreeFruits(save)) {
+  for (const { drawing, box } of wideTreeFruits(save, look)) {
     await place(drawing, left + box.x * scale, top + box.y * scale, box.width * scale, box.height * scale, { glow: 14 });
   }
 }
@@ -107,7 +107,7 @@ async function collectionPicture(game, look, slogan) {
   write('My World Tree', 100, { size: 76, font: 'heading', fill: 'gold-light' });
   write(`${heightText(game.save)} · ${guardianTotalText(game)}`, 158, { size: 40, fill: 'text' });
   await globe(art, WIDTH / 2, 440, 500);
-  await tree(art, game.save, WIDTH / 2, 778, 590);
+  await tree(art, game.save, look, WIDTH / 2, 778, 590);
   const slots = guardianSlots(game);
   const columns = 6;
   const gap = 14;
@@ -125,7 +125,7 @@ async function collectionPicture(game, look, slogan) {
 }
 
 // The tree, large, on the day that this fruit grew.
-async function fruitPicture(game, number, slogan) {
+async function fruitPicture(game, number, look, slogan) {
   const art = easel();
   const { write, place } = art;
   await sky(art, GROUND);
@@ -133,8 +133,8 @@ async function fruitPicture(game, number, slogan) {
   write(`My World Tree is ${heightText(game.save)} tall`, 176, { size: 42 });
   await globe(art, WIDTH / 2, 640, 780);
   await place('./design/art/landmarks.svg', -20, GROUND - 325, 1120, 431, { opacity: 0.55 });
-  await tree(art, game.save, WIDTH / 2, GROUND + 172, 930);
-  await place(fruitDrawing(number), 70, 210, 190, 228, { glow: 40 });
+  await tree(art, game.save, look, WIDTH / 2, GROUND + 172, 930);
+  await place(fruitDrawing(number, look), 70, 210, 190, 228, { glow: 40 });
   sign(art, slogan);
   return art.png();
 }
@@ -156,7 +156,7 @@ async function guardianPicture(game, animal, look, slogan) {
 // `subject` holds the guardian or the number of the fruit that has just come. Without either, it is the collection.
 export function drawPicture(game, look, slogan, { animal, fruit }) {
   if (animal) return guardianPicture(game, animal, look, slogan);
-  return fruit ? fruitPicture(game, fruit, slogan) : collectionPicture(game, look, slogan);
+  return fruit ? fruitPicture(game, fruit, look, slogan) : collectionPicture(game, look, slogan);
 }
 
 // Opens the share menu of a phone or tablet. A computer, and a phone that cannot share files, saves the picture.

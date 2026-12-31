@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
-import { announcements, guardianDrawing, lookChoices, nextFruitText, WIDE_BOX, wideTreeFruits, wornColour } from '../js/view.js';
+import { announcements, branchDrawing, fruitDrawing, guardianDrawing, lookChoices, nextFruitText, WIDE_BOX, wideTreeFruits, wornColour } from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
@@ -102,6 +102,20 @@ test('the tree shows its fruits on its branches, and say how many', async () => 
   }
 });
 
+test('choosing a look on S4 colours the fruits on the tree at once', async () => {
+  const { page, card } = await open(withLooks({ fruits: 3 }));
+  page.press('Continue');
+  page.press('Collection');
+  const fruits = () => page.screen.all('svg').find((node) => node.attributes.class === 'wide-tree').all('image').slice(1)
+    .map((node) => node.attributes.href);
+  assert.ok(fruits().every((file) => /(peach|apple)\.svg$/.test(file)));
+  card('Spotty').listeners.click();
+  assert.equal(fruits().length, 3);
+  assert.ok(fruits().every((file) => file.endsWith('-spotty.svg')), fruits().join());
+  page.press('Back');
+  assert.ok(fruits().every((file) => file.endsWith('-spotty.svg')));
+});
+
 test('choosing a look on S4 colours every guardian, and it is remembered', async () => {
   const { page, card, cards, drawings, saved } = await open(withLooks({ fruits: 3 }));
   page.press('Continue');
@@ -144,6 +158,11 @@ test('every look in seed.sql has its drawings for every guardian', () => {
   const looks = rows('guardian_looks', /\('(\w+)', \d+, '[^']+', (\d+)\)/g).filter(([, , needed]) => needed !== '0');
   assert.equal(animals.length, 12);
   assert.equal(looks.length, 5);
+  for (const [, colour] of looks) {
+    for (const file of [1, 2].flatMap((number) => [fruitDrawing(number, colour), branchDrawing(number, colour)])) {
+      assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
+    }
+  }
   for (const id of animals) {
     for (const [, colour] of looks) {
       for (const kind of ['', 'dark']) {

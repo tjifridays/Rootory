@@ -196,7 +196,7 @@ Buttons without a label here (P1, P2) are P0.
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
 | Share my tree (P1) | Shares a PNG picture of the tree, its height and all 12 guardians, with locked ones as outlines. A phone opens its share menu. A computer saves the picture, the button says "Saved" for a few seconds, and a box says "The picture is in your downloads. Send it to a friend!" Before that, the line below the button says "Makes a picture of your tree and guardians." | Stays on S4 |
-| Unlocked look (P1) | Changes the colour of all the player's guardians at once, here and on S1, S2 and S8. This device remembers it | Stays on S4 |
+| Unlocked look (P1) | Changes the colour of all the player's guardians, and of the fruits on the tree, at once, here and on every other screen. This device remembers it | Stays on S4 |
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
 | Owned guardian (P2) | Zooms in its card and turns it over to show its legend. A line below the guardians says "Tap a guardian to read its story." | S9 |
 

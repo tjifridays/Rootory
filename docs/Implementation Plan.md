@@ -229,7 +229,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** add unlock animation, sound and a mute button (F15, P1).
 - [x] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
 - [x] **Claude:** put the title and button of the Welcome screen in the middle, with the tree behind (F01). The prompt is `prompts/6F_welcome_screen.md`.
-- [x] **Claude:** give phones a roomier question screen and a menu under the gear (D36), change the guardian looks (D37), make the game's name the home button (D38), and share pictures instead of a link (D39). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
+- [x] **Claude:** give phones a roomier question screen and a menu under the gear (D36), change the guardian looks (D37), make the game's name the home button (D38), share pictures instead of a link (D39), and give the tree a black edge and fruits in the guardians' colour (D40). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
 
 ### Tests
 
@@ -244,6 +244,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [ ] After 6F: open the link on your laptop and on your phone. The title, slogan and button are in the middle with a dark tree behind them, and every word is easy to read. Your two newest guardians stand on the hill and face each other.
 - [ ] If D36 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras and Settings in turn, and press **Back** each time. The same question is still there.
 - [ ] If D39 was built: open Collection on your phone and press **Share my tree**. The share menu opens with a picture of your tree and guardians. On your laptop, the picture is saved in your downloads.
+- [ ] If D40 was built: open Collection and choose another look. The guardians and the fruits change colour together. The tree stays gold, with a black edge.
 - [ ] If D38 was built: answer a question, then press **Rootory** at the top left. The start page opens with your height and guardians. Press **Continue**, and the same answer is still there.
 - [ ] If D37 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
 

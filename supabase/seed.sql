@@ -74,7 +74,8 @@ on conflict (id) do update set position = excluded.position, name = excluded.nam
   emoji = excluded.emoji, legend = excluded.legend, legend_source_url = excluded.legend_source_url;
 
 -- F19: every guardian can wear a look once enough fruits have grown. Fruits are never used up.
--- Each look needs its drawings in design/guardians/, such as tiger-lotus.svg and tiger-dark-lotus.svg.
+-- Each look needs its drawings in design/guardians/, such as tiger-lotus.svg and tiger-dark-lotus.svg,
+-- and in design/art/: fruit-peach-lotus.svg, fruit-apple-lotus.svg, tree-tall/50-lotus.svg and tree-tall/100-lotus.svg.
 -- The first two lines free the old places, so that looks can move. Jade was taken out on 1 January 2027.
 delete from public.guardian_looks where id = 'jade';
 update public.guardian_looks set position = -position;

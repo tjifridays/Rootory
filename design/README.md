@@ -55,7 +55,8 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in 
 | `art/tree-tall/` | Only the close view on S8, with `50.svg` and `100.svg`. S2 used the others until tan changed the phone layout (D36) | 180 by 680 | Middle, 24 above the bottom |
 | `art/tree-wide/` | S2 to S7, and the opening. On S1, only as the seedling below the first guardian, on a phone | 440 by 570 | Middle, 30 above the bottom |
 
-- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. They have the colour of the chosen look (D40): `fruit-peach-lotus.svg`, and for the close view `tree-tall/50-lotus.svg`, are the gold drawings in another colour, with a lighter tint for the leaves. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- The tree is gold with a black edge (`#04090c`), and each leaf has a thin one (D40). Older pictures show it without.
 - `tree-wide` stays at `20.svg` above 20 m.
 - The dark tree behind the words of S1 is another drawing, `art/tree-welcome.svg`. It never changes with the height.
 

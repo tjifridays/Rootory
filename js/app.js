@@ -154,7 +154,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
   function eras(change) {
     isWorking = change?.step === 'working';
-    const parts = drawEras({ game, change }, { close, home, playEra });
+    const parts = drawEras({ game, change, look: chosenLook.get() }, { close, home, playEra });
     show(parts, undefined, parts.focus);
   }
 
@@ -184,7 +184,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     isWorking = resetStep === 'working';
     closePopup = resetStep ? cancelReset : null;
     const isUnreachable = !turn && lastWelcome.step === 'unreachable';
-    const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn() }, {
+    const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn(), look: chosenLook.get() }, {
       close, reset, askReset: () => settings('asking'), cancelReset, toggleSound,
     });
     show(parts, undefined, parts[focusOn]);

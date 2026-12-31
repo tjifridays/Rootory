@@ -204,7 +204,13 @@ export function isAllowedLink(address) {
   }
 }
 
-export const fruitDrawing = (number) => `./design/art/fruit-${number % 2 ? 'peach' : 'apple'}.svg`;
+const inColour = (name, colour) => `./design/art/${colour ? `${name}-${encodeURIComponent(colour)}` : name}.svg`;
+
+// A peach and a golden apple in turn, in the colour of the guardians. `colour` is the id of a look, or nothing for gold.
+export const fruitDrawing = (number, colour) => inColour(number % 2 ? 'fruit-peach' : 'fruit-apple', colour);
+
+// The same fruit on its branch, seen close.
+export const branchDrawing = (number, colour) => inColour(`tree-tall/${number % 2 ? 50 : 100}`, colour);
 
 // Where the fruits hang: on the tips of branches, in the units of the tree's drawings. Until 20 m the branches still grow.
 const WIDE_SPOTS = [[371, 406], [86, 420], [380, 335], [104, 268], [268, 296], [150, 200], [330, 210], [205, 330]];
@@ -212,8 +218,8 @@ const WIDE_FRUIT = { width: 50, height: 60 };
 export const WIDE_BOX = { width: 440, height: 570 };
 
 // The first fruits only, if there are more than places.
-export function wideTreeFruits({ height, fruits = 0 }) {
+export function wideTreeFruits({ height, fruits = 0 }, colour) {
   const isGrown = height >= 20;
-  return WIDE_SPOTS.slice(0, fruits).map(([x, y], index) => ({ drawing: fruitDrawing(index + 1), box: {
+  return WIDE_SPOTS.slice(0, fruits).map(([x, y], index) => ({ drawing: fruitDrawing(index + 1, colour), box: {
     x: x - (isGrown ? 0 : 3 * (20 - height)) - WIDE_FRUIT.width / 2, y: y - 6, ...WIDE_FRUIT } }));
 }
