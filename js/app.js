@@ -1,7 +1,7 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
 import { drawCollection, drawEras, drawForgetful, drawGame, drawSettings, drawWelcome } from './screens.js';
-import { announcements, hasSave, optionOrder, startErrorText } from './view.js';
+import { announcements, gameLink, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
   const browserHistory = globalThis.history;
@@ -96,9 +96,12 @@ export function run({ main, pitch, screen }, connectBackend) {
     }
   }
 
+  // Only for a press on Share my tree. An old browser, or a page without https, has no clipboard, so this fails.
+  const copy = async (text) => globalThis.navigator.clipboard.writeText(text);
+
   function openCollection() {
     goAway(() => drawTurn('collection'));
-    const parts = drawCollection(game, close);
+    const parts = drawCollection(game, { close, copy, link: gameLink(globalThis.location.href) });
     show(parts, undefined, parts.focus);
   }
 

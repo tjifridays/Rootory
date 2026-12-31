@@ -26,6 +26,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - About one question in four is a special card: **Same time?** asks whether two people or things existed at the same time, and **Rumour or real?** asks whether a famous story is true.
 - A wrong answer never shrinks the tree.
 - **Collection** shows your guardians, and **Eras** lets you return to an earlier era.
+- **Share my tree**, in the Collection, copies a short message with your tree's height, your guardian count and the game's link. You choose where to paste it, and nothing else is shared.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 
 ## How it is built

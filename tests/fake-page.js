@@ -45,6 +45,7 @@ export function openFakePage() {
     pushState(state) { place += 1; steps.splice(place, Infinity, state); },
     back: () => go(-1),
   };
+  globalThis.location = { href: 'https://rootory.test/play/?from=a-friend#top' };
   globalThis.addEventListener = (type, listener) => { listeners[type] = listener; };
   globalThis.document = {
     activeElement: null,

@@ -4,7 +4,7 @@ import {
   CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, changeTexts,
   collectionHint, currentEra, eraCards, eraTitle, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText,
   guardianSlots, guardianText, guardianTotalText, hasSave, heightText, isAllowedLink, newestGuardians, nextEraText,
-  resetText, rulerMarks, tallTree, wideTreeDrawing,
+  resetText, rulerMarks, shareText, tallTree, wideTreeDrawing,
 } from './view.js';
 
 function element(name, className, text) {
@@ -315,9 +315,60 @@ function besideOverview(game, nodes) {
   return [...groundOf(game), columns];
 }
 
-// S4
-export function drawCollection(game, onBack) {
-  const [back, heading] = backAndHeading('Collection', onBack);
+const COPIED_SECONDS = 3;
+
+// The button that copies a message for a friend. `copy` is given the text, and fails if the browser cannot copy.
+function shareMyTree(save, link, copy) {
+  const message = shareText(save);
+  const share = button('', press);
+  const area = element('div', 'share');
+  const status = element('div', 'share-status');
+  status.setAttribute('role', 'status'); // Screen readers read what appears here.
+  let timer;
+
+  function label(text, shape) {
+    const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    icon.append(svg('path', { d: shape }));
+    share.replaceChildren(icon, element('span', '', text));
+  }
+  const ready = () => label('Share my tree',
+    'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
+      + 'A1.5 1.5 0 0 0 18.5 11H18');
+
+  function tell(title, ...lines) {
+    status.className = 'share-status told';
+    status.replaceChildren(element('strong', '', title), ...lines);
+    status.scrollIntoView?.({ block: 'nearest' }); // On a small phone it may be below the edge.
+  }
+
+  async function press() {
+    clearTimeout(timer);
+    try {
+      await copy(`${message}\n${link}`);
+    } catch (error) {
+      console.error(error);
+      ready();
+      const text = element('div', 'to-copy');
+      text.append(element('p', '', message), element('p', '', link));
+      tell('Copying did not work. Select this text and copy it.', text);
+      globalThis.getSelection?.()?.selectAllChildren(text); // Then Ctrl+C is enough.
+      return;
+    }
+    label('Copied', 'M5 12.5l4.5 4.5L19 7.5');
+    tell('Paste it to a friend:', element('p', '', message));
+    clearTimeout(timer);
+    timer = setTimeout(ready, COPIED_SECONDS * 1000);
+  }
+
+  ready();
+  status.append(element('p', '', "Copies a short message and the game's link."));
+  area.append(share, status);
+  return area;
+}
+
+// S4. `link` is the game's address.
+export function drawCollection(game, { close, copy, link }) {
+  const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
   slots.append(...guardianSlots(game).map(({ animal, owned }) => {
     const slot = element('li', owned ? 'owned' : 'locked');
@@ -328,6 +379,7 @@ export function drawCollection(game, onBack) {
   const nodes = [
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
     ...(hint ? [element('p', 'hint', hint)] : []),
+    shareMyTree(game.save, link, copy),
   ];
   return { nodes: besideOverview(game, nodes), focus: heading };
 }

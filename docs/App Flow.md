@@ -181,7 +181,7 @@ Buttons without a label here (P1, P2) are P0.
 | Button | What it does | Goes to |
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
-| Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message | Stays on S4 |
+| Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message. Before that, the line below the button says "Copies a short message and the game's link." | Stays on S4 |
 | Unlocked story piece (P1) | Shows that piece's text below the picture | Stays on S4 |
 | Owned guardian (P2) | Opens its legend | S9 |
 
@@ -295,7 +295,7 @@ After 10 seconds without a reply, the matching error message below appears.
 | S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. If both tabs answer the same question, the first answer counts, and both show it. Nothing is counted twice |
 | S2 | The game was reset in another tab | S1, as a new player |
 | S2 | A question was withdrawn | Nothing. The backend chooses another |
-| S4 | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link |
+| S4 | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link, already selected where the browser allows it |
 | S3 | The source website is down | The new tab shows that site's error. The game is unaffected |
 | S10 | Code could not be created (P2) | "No code was created. Check your connection." with **Try again** |
 | S10 | Code expired (P2) | "This code has expired." with **Get a new code** |

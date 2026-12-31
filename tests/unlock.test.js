@@ -112,7 +112,7 @@ test('S4 shows one slot for each animal, and slots are not buttons', async () =>
   assert.deepEqual(slots.all('img').map((image) => image.src), [
     './design/guardians/fakeling-locked.svg', './design/guardians/testosaurus.svg',
     './design/guardians/mockingbird.svg']);
-  assert.deepEqual(page.buttons(), ['Back']);
+  assert.deepEqual(page.buttons(), ['Back', 'Share my tree']); // The slots are not buttons.
   assert.ok(!page.text().includes('in a row'));
 });
 

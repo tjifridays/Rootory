@@ -97,6 +97,15 @@ export const guardianSlots = ({ animals, save }) =>
 export const collectionHint = ({ mode, save }) => (save.animals.length === 1
   ? `Get ${mode.animal_target} right in a row to find your next guardian` : '');
 
+export const shareText = (save) =>
+  `My World Tree is ${heightText(save)} tall with ${guardianCountText(save)}. Can you beat it?`;
+
+// The page's own address, without anything after ? or #.
+export function gameLink(address) {
+  const { origin, pathname } = new URL(address);
+  return origin + pathname;
+}
+
 // `look` is nothing for gold, or locked or dark.
 export const guardianDrawing = (animal, look) =>
   `./design/guardians/${encodeURIComponent(animal.id)}${look ? `-${look}` : ''}.svg`;
