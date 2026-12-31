@@ -157,7 +157,7 @@ Buttons without a label here (P1, P2) are P0.
 
 ### S2 Game
 
-**Shows:** current era, tree with its fruits, height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
+**Shows:** the game's name, current era, tree with its fruits, height, the newest two guardians, the question, guardian progress such as "3 of 5", and the next era's needs such as "7 of 10 m, 2 of 3 guardians". Each option shows its number, which is also its key.
 
 | Button | What it does | Goes to |
 |---|---|---|

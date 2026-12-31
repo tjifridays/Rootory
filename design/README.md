@@ -111,7 +111,7 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in 
 
 **On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D36).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
 
-- The tree stands at the top right, on the ground. The era, what the next era needs and the height are at the left.
+- The tree stands at the top right, on the ground. The game's name is at the top left (D38), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
 - The question and its answers are below, as wide as the screen. Two answers sit side by side.
 - The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
 - On S3 the tree is smaller, and **Next** stays in view.
@@ -299,6 +299,7 @@ The other pictures below still show the colours, the labels and the states.
 - *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree of S1, without the ruler, and writes the height above it. The hills stay at every height. A phone now does the same (D36).*
 - Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
+- The game's name is at the top left, above the era (D38). The picture is older and does not show it.
 - Collection, Eras, Mute and Settings move to the top right, as on most websites.
 - The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.

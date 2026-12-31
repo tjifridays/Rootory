@@ -255,6 +255,7 @@ export function drawWelcome({ step, game, error, look }, actions) {
 function overview(game, era = currentEra(game)) {
   const side = element('div', 'side');
   side.append(
+    element('p', 'brand', 'Rootory'),
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
     element('p', 'tree-height', heightText(game.save)),
