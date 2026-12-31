@@ -6,10 +6,14 @@ import {
   drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
 } from './screens.js';
 import { isSoundOn, pauseSound, playPress, playUnlock, toggleSound } from './sound.js';
-import { announcements, hasSave, optionOrder, startErrorText, wornColour } from './view.js';
+import {
+  announcements, displayedGuardians, hasSave, optionOrder, placeGuardian, startErrorText, wornColour,
+} from './view.js';
 
 // The id of the look that the guardians wear. Like sound, it is a choice for this device.
 const chosenLook = remembered('rootory.look');
+// The two guardians that the player put on display, also for this device. js/view.js reads and writes the value.
+const chosenPair = remembered('rootory.pair');
 
 // The steps of S1 that show the slogan.
 const SLOGAN_STEPS = ['opening', 'new', 'starting', 'returning'];
@@ -44,7 +48,8 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function welcome(step, error, focusOn) {
     lastWelcome = { step, error };
-    const parts = drawWelcome({ step, game, error, look: chosenLook.get() }, { load, start, reveal, play, openSettings });
+    const parts = drawWelcome({ step, game, error, look: chosenLook.get(), chosen: chosenPair.get() },
+      { load, start, reveal, play, openSettings });
     const isPlayable = !['opening', 'not-loaded', 'unreachable', 'intro'].includes(step);
     show(isPlayable ? withNotice(parts) : parts, step, parts[focusOn]);
   }
@@ -61,7 +66,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   const isPhone = () => Boolean(wide) && !wide.matches;
 
   const turnParts = () => drawGame(
-    { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), isPhone: isPhone() },
+    { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), chosen: chosenPair.get(), isPhone: isPhone() },
     { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharePicture });
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
@@ -135,7 +140,8 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   function openCollection() {
     goAway(backTo('collection'));
-    const parts = drawCollection(game, {
+    const pair = () => displayedGuardians(game, chosenPair.get());
+    const parts = drawCollection(game, pair(), {
       close, home, draw, share: sharePicture, look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
@@ -146,7 +152,13 @@ export function run({ main, pitch, screen }, connectBackend) {
         closePopup = null;
         show(parts, undefined, pressed);
       };
-      const card = drawLegend({ animal, colour, below: parts.nodes }, closePopup);
+      const place = (side) => {
+        const choice = placeGuardian(game, chosenPair.get(), animal, side);
+        if (choice) chosenPair.set(choice);
+        parts.showPair(pair());
+        return pair();
+      };
+      const card = drawLegend({ animal, colour, pair: pair(), below: parts.nodes }, { close: closePopup, place });
       show(card, undefined, card.focus);
     }
   }
@@ -212,7 +224,8 @@ export function run({ main, pitch, screen }, connectBackend) {
     removeStep();
     turn = null;
     paused = null;
-    chosenLook.set(''); // The next game starts in gold.
+    chosenLook.set(''); // The next game starts in gold, with its own guardians.
+    chosenPair.set('');
     welcome('new');
   }
 

@@ -52,11 +52,11 @@ The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in 
 
 | Folder | Use it | Box | Foot of the tree |
 |---|---|---|---|
-| `art/tree-tall/` | Only the close view on S8, with `50.svg` and `100.svg`. S2 used the others until tan changed the phone layout (D36) | 180 by 680 | Middle, 24 above the bottom |
+| `art/tree-tall/` | Only the close view on S8, with `50.svg` and `100.svg`. S2 used the others until tan changed the phone layout (D37) | 180 by 680 | Middle, 24 above the bottom |
 | `art/tree-wide/` | S2 to S7, and the opening. On S1, only as the seedling below the first guardian, on a phone | 440 by 570 | Middle, 30 above the bottom |
 
-- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. They have the colour of the chosen look (D40): `fruit-peach-lotus.svg`, and for the close view `tree-tall/50-lotus.svg`, are the gold drawings in another colour, with a lighter tint for the leaves. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
-- The tree is gold with a black edge (`#04090c`), and each leaf has a thin one (D40). Older pictures show it without.
+- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. They have the colour of the chosen look (D41): `fruit-peach-lotus.svg`, and for the close view `tree-tall/50-lotus.svg`, are the gold drawings in another colour, with a lighter tint for the leaves. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- The tree is gold with a black edge (`#04090c`), and each leaf has a thin one (D41). Older pictures show it without.
 - `tree-wide` stays at `20.svg` above 20 m.
 - The dark tree behind the words of S1 is another drawing, `art/tree-welcome.svg`. It never changes with the height.
 
@@ -104,7 +104,7 @@ Phone: [Picture](screens/S1Back.png) · [Page](screens/S1Back.html). Laptop: [Pi
 - The guardians stand on the front hill, one on each side of the trunk, facing each other, in the look that the player chose.
 - Height and guardian count come from the saved game.
 - "Continue" sits exactly where "Start" was.
-- With more than two guardians, show the newest two here.
+- With more than two guardians, show the two on display (F22): the newest two, until the player chooses.
 
 #### S1 No connection
 
@@ -116,9 +116,9 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 ### 2. Answer questions
 
-**On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D36).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
+**On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D37).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
 
-- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D38), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
+- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D39), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
 - The question and its answers are below, as wide as the screen. Two answers sit side by side.
 - The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
 - On S3 the tree is smaller, and **Next** stays in view.
@@ -131,7 +131,7 @@ The other pictures below still show the colours, the labels and the states.
 
 - What the next era still needs is at the top left.
 - Questions over 90 letters use 17 px text so they stay above the guardians.
-- The newest two guardians are shown. All of them are in Collection.
+- The two guardians on display are shown, on the same sides as on S1 (F22). All of them are in Collection.
 
 #### S2 Card: Same time?
 
@@ -200,7 +200,7 @@ The other pictures below still show the colours, the labels and the states.
 
 - All 12 places fit on one screen, in zodiac order, so nothing is hidden by scrolling.
 - Owned guardians are solid gold with their name. The rest are a thin outline and the word "Locked".
-- An owned guardian is a button that opens its story card (F18, added after the picture). Below the places it says "Tap a guardian to read its story."
+- An owned guardian is a button that opens its story card (F18, added after the picture). Below the places it says "Tap a guardian to read its story or put it on display."
 - "Back" returns to the same question or answer.
 
 #### S4 Collection: first guardian only
@@ -209,6 +209,26 @@ The other pictures below still show the colours, the labels and the states.
 
 - Only the first guardian is gold.
 - The line at the bottom says how to get the next one. The number 5 comes from the database.
+
+#### S4 Collection: two guardians on display
+
+[Picture](screens/S4Pair.png) · [Page](screens/S4Pair.html)
+
+- A small gold label, "Left" or "Right", sits on the top edge of the two guardians on display (F22). With only one guardian there is no label.
+
+#### S9 Guardian legend: select a place
+
+[Picture](screens/S9Select.png) · [Page](screens/S9Select.html)
+
+- Below the source link: "Select a place beside the tree", then **Left** and **Right** side by side. Each says who is there now.
+- **Close** is an outline button below them.
+- With only one guardian, a tick and "On display" take the place of the two buttons.
+
+#### S9 Guardian legend: place selected
+
+[Picture](screens/S9Selected.png) · [Page](screens/S9Selected.html)
+
+- The place that this guardian has is solid gold, with a tick and "On display". The card stays open.
 
 #### S5 Eras: Era 2 locked
 
@@ -261,7 +281,7 @@ The other pictures below still show the colours, the labels and the states.
 
 ### 5. A very tall tree
 
-*The first three pictures are history: since D36 every screen shows the whole tree, without clouds or a ruler. Their fruits still show the style.*
+*The first three pictures are history: since D37 every screen shows the whole tree, without clouds or a ruler. Their fruits still show the style.*
 
 #### S2 Question: 30 m
 
@@ -303,10 +323,10 @@ The other pictures below still show the colours, the labels and the states.
 
 [Picture](screens/S2Laptop.png) · [Page](screens/S2Laptop.html)
 
-- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree, without the ruler, and writes the height above it. The hills stay at every height. A phone now does the same (D36).*
+- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree, without the ruler, and writes the height above it. The hills stay at every height. A phone now does the same (D37).*
 - Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
-- The game's name is at the top left, above the era (D38). The picture is older and does not show it.
+- The game's name is at the top left, above the era (D39). The picture is older and does not show it.
 - Collection, Eras, Mute and Settings move to the top right, as on most websites.
 - The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
@@ -330,7 +350,7 @@ The other pictures below still show the colours, the labels and the states.
 
 #### The pictures to share
 
-**Since D39 the button shares a picture, not a message with a link.** The picture above and `S4Shared` are older. The game draws these, 1080 by 1350 pixels:
+**Since D40 the button shares a picture, not a message with a link.** The picture above and `S4Shared` are older. The game draws these, 1080 by 1350 pixels:
 
 - [The collection](share/collection.png): the tree with its fruits and height, and all 12 guardians in the chosen look. Locked ones are outlines.
 - [A new fruit](share/fruit.png): the whole tree, with the new fruit large beside it.
@@ -346,7 +366,7 @@ The other pictures below still show the colours, the labels and the states.
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
 - **Sound (F15):** on S2, a loudspeaker the same size as the gear, just left of it. Waves mean on and a cross means muted. It covers the music and the button sounds too (F23). On S8, the picture grows into place in 0.6 seconds.
-- **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link and a solid **Close**. On S8, **Share with friends** is an outline button above the solid **Continue**.
+- **The story card (F18):** the guardian's card grows to the middle of a dimmed S4 and turns over once, in about 0.6 seconds. The back is plain dark paper with a thin gold edge, at most 420 pixels wide: a small drawing, the name, "A legend", the story in text of at least 18 pixels, the source link, the two places beside the tree (F22) and an outline **Close**, as in `S9Select`. On S8, **Share with friends** is an outline button above the solid **Continue**.
 - **The opening (F21):** S1 without the title, the slogan and the gear, on higher hills. On a laptop it is in the middle, with the line above a smaller globe and the guardians in one row. A gold crack opens in the dark, the guardians appear, a seed falls, and the seedling grows into the World Tree among nine small lights while the landmarks rise. Then it returns to a seedling. The line is in the heading font, at least 20 pixels, and **Skip to your guardian** is on the front hill. The scenes are in [Opening Animation](../docs/Opening%20Animation.md).
 - **Other P2 screens:** Classic rules and second device.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.

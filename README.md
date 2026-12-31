@@ -17,7 +17,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 | Start a game | A World Tree and one random guardian |
 | Answer correctly | The tree grows 1 m |
 | Get 5 right in a row | A new guardian, with a picture that you can share with friends |
-| Tap a guardian in your Collection | Its legend, on the back of its card |
+| Tap a guardian in your Collection | Its legend, on the back of its card, and its place beside your tree |
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
 | Reach 10 m, 20 m, 30 m and so on | A golden fruit. After 50 m they grow further apart |
@@ -29,7 +29,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - Press an answer, or use keys **1** to **4**. The first press counts.
 - About one question in four is a special card: **Same time?** asks whether two people or things existed at the same time, and **Rumour or real?** asks whether a famous story is true.
 - A wrong answer never shrinks the tree.
-- **Collection** shows your guardians, their looks and the story puzzle. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
+- **Collection** shows your guardians, their looks and the story puzzle. Tap a guardian and press **Left** or **Right** to put it beside your tree. A new guardian always takes the right place. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era.
 - **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
 - Music starts at your first press, every button has a sound, and a short tune plays when something unlocks. Press the loudspeaker to mute it all. **Settings** has the same switch.
@@ -68,7 +68,7 @@ To test the backend, run [`supabase/tests.sql`](supabase/tests.sql) in the Supab
 
 The game asks for no name, email, age or location, and has no ads or tracking.
 
-- **What is stored:** when you press **Start**, the database creates an anonymous ID and keeps your progress under it. Your browser remembers that ID, so clearing your browser data means losing your game. It also remembers whether sound is on and which look you chose, and never sends that anywhere.
+- **What is stored:** when you press **Start**, the database creates an anonymous ID and keeps your progress under it. Your browser remembers that ID, so clearing your browser data means losing your game. It also remembers whether sound is on, which look you chose and which two guardians are on display, and never sends that anywhere.
 - **Technical records:** Vercel, which hosts the website, [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy). Supabase, which runs the database, may keep the IP address and browser type with each sign-in.
 - **Deleting it:** **Reset progress**, in Settings, deletes your progress. The anonymous ID stays until old ones are cleaned up.
 

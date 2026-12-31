@@ -202,7 +202,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 
 - The game asks for no name, email, age or location, and has no analytics, ads or tracking.
 - The database keeps an anonymous ID and that player's progress. S1 says so before **Start**.
-- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`, and this device's sound setting (`on` or `off`) under `rootory.sound`. The chosen guardian look is under `rootory.look`. Both go through `js/remember.js`. Reset keeps the sound setting and clears the look. Never use `localStorage.clear()`.
+- The browser keeps the anonymous sign-in in `localStorage`, under `rootory.player`, and this device's sound setting (`on` or `off`) under `rootory.sound`. The chosen guardian look is under `rootory.look`. The two guardians on display are under `rootory.pair`, as the left `id`, the right `id` and the number of guardians owned when the player chose. All three go through `js/remember.js`. Reset keeps the sound setting and clears the look and the pair. Never use `localStorage.clear()`.
 - Vercel [collects visitors' IP addresses](https://vercel.com/legal/privacy-policy), and Supabase may keep the IP address and browser type with each sign-in. Say so in the README. Leave Vercel's Web Analytics and Speed Insights off.
 - Reset deletes the progress. The anonymous ID stays until the clean-up in Backend Schema section 7.
 
@@ -232,6 +232,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, the colour of the fruits, and that every look has its drawings |
 | F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |
 | F21 | P1 | Auto, Hand | After Start, the opening leads to the guardian reveal when it ends, when it is skipped and with Escape. A late end changes nothing. A returning player never sees it. `tests/opening.test.js` checks this. By hand: a new player who skips it answers the first question within 30 seconds |
+| F22 | P1 | Auto, Hand | The newest two guardians are on display until the player chooses. S1, S2 and S4 show the same pair on the same sides, also after a refresh. A new guardian changes only the right one. A damaged choice gives the newest two, and Reset clears it. `tests/pair.test.js` checks this |
 | F23 | P1 | Auto, Hand | The first press starts the music, each kind of button is marked with its sound, and Mute and the Sound switch silence everything. `tests/music.test.js` checks this. By hand: listen on a laptop and on a phone, and switch to another tab |
 
 The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13 and F16 tests are added with their features.
