@@ -196,7 +196,7 @@ begin
     if sqlerrm like 'FAILED%' then raise; end if;
   end;
 
-  -- F08: the progress of an era, and nothing before the first milestone
+  -- F08: the progress of an era, and nothing before 40%
   perform pg_temp.sign_in('00000000-0000-4000-8000-000000000006');
   g := public.start_game();
   perform pg_temp.ok('F08 Era 2 needs 40% of Era 1', (g #>> '{eras,1,percent_needed}')::int = 40);
@@ -210,8 +210,14 @@ begin
   end loop;
   perform pg_temp.ok('F08 at 40% the bar shows and Era 2 opens',
     (g #>> '{eras,0,progress}')::int = 40 and (g #>> '{save,highest_era}')::int = 2);
-  perform pg_temp.ok('F08 the milestones are 40, 70, 95 and 100',
-    not exists (select 1 from public.modes where progress_milestones <> array[40, 70, 95, 100]));
+  g := public.play_era(1);
+  while n < 20 loop
+    kind := g #>> '{save,question,type}';
+    g := pg_temp.play(kind = 'standard');
+    if kind = 'standard' then n := n + 1; end if;
+    perform pg_temp.ok('F08 from 40% on, the bar moves with every completed question',
+      (g #>> '{eras,0,progress}')::int = 5 * n);
+  end loop;
 
   -- F02: with mistakes, a question answered right waits, and one answered wrong comes back until it is right
   n := (select count(*) from public.questions q left join public.eras e on e.number = q.era

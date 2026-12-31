@@ -47,7 +47,7 @@ test('a locked era has the rule that opens it, and an open one has the progress 
   assert.deepEqual([second.progress, second.rule], [undefined, 'Opens when you complete 35% of Era 1']);
 });
 
-test('the progress bar is on S5 only, and only once the backend sends a milestone', async () => {
+test('the progress bar is on S5 only, and only once the backend sends progress', async () => {
   const bars = (page) => page.screen.all('div').filter((node) => node.className === 'era-progress');
   const { page } = await openGame();
   page.press('Eras');
@@ -55,12 +55,12 @@ test('the progress bar is on S5 only, and only once the backend sends a mileston
   assert.ok(!page.text().includes('Questions completed'));
 
   const game = makeGame(both);
-  game.eras[0].progress = 95;
+  game.eras[0].progress = 45;
   const later = await openGame({ load: [game] });
-  assert.ok(!later.page.text().includes('95%'));
+  assert.ok(!later.page.text().includes('45%'));
   later.page.press('Eras');
   assert.equal(bars(later.page).length, 1);
-  for (const text of ['Questions completed', '95%']) assert.ok(later.card(FIRST).textContent.includes(text), text);
+  for (const text of ['Questions completed', '45%']) assert.ok(later.card(FIRST).textContent.includes(text), text);
 });
 
 test('S5 shows every era, and a locked one has its rule and no button', async () => {

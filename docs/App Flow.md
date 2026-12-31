@@ -206,7 +206,7 @@ Locked slots are not buttons, and neither is an owned guardian whose story the b
 
 ### S5 Eras
 
-**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". An open era has a bar, "Questions completed", once 40% of its questions are completed. The bar shows the latest milestone reached: 40, 70, 95 or 100%. Before that there is no bar. A locked era says "Opens when you complete 40% of Era 1". Era 3 appears only once it is released in the database (F13).
+**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". An open era has a bar, "Questions completed", once 40% of its questions are completed. It then moves with every completed question. Before 40% there is no bar. A locked era says "Opens when you complete 40% of Era 1". Era 3 appears only once it is released in the database (F13).
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|

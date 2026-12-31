@@ -235,7 +235,7 @@ The other pictures below still show the colours, the labels and the states.
 [Picture](screens/S5Locked.png) · [Page](screens/S5Locked.html)
 
 - Each era is one card with landmarks from its regions.
-- *tan changed how eras open after this picture was drawn (D43).* A locked era now says what opens it, without bars. An open era has one bar, "Questions completed", at 40, 70, 95 and 100% only.
+- *tan changed how eras open after this picture was drawn (D43).* A locked era now says what opens it, without bars. An open era has one bar, "Questions completed", from 40% on (D44).
 - Era 3 stays hidden until it is released in the database.
 
 #### S5 Eras: both open
