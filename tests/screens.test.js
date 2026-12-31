@@ -48,7 +48,7 @@ test('S1 shows a returning player their height, guardian and Continue', async ()
   assert.deepEqual(page.buttons(), ['Settings', 'Continue']);
   assert.ok(page.text().includes('4 m · 1 guardian'));
   assert.deepEqual(shown(page), ['Testosaurus']);
-  assert.ok(page.screen.all('img').some(({ src }) => src === './design/art/tree-wide/4.svg'));
+  assert.ok(page.screen.all('image').some(({ attributes }) => attributes.href === './design/art/tree-wide/4.svg'));
   assert.ok(!page.text().includes('1 guardians'));
   assert.ok(!page.text().includes(ANONYMOUS));
 });

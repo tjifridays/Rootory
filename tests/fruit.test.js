@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
-import { announcements, guardianDrawing, lookChoices, nextFruitText, tallTree, treeFruits, wornColour } from '../js/view.js';
+import { announcements, guardianDrawing, lookChoices, nextFruitText, tallTree, treeFruits, WIDE_BOX, wideTreeFruits, wornColour } from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
@@ -75,16 +75,26 @@ test('S8 announces a fruit, the look that it unlocks, and where the next one gro
   assert.ok(!(await answerWith(3, 23)).text().includes('New look'));
 });
 
-test('the tree on S2 shows its fruits on its branches, and says how many', async () => {
+test('both trees show their fruits on their branches, and say how many', async () => {
   const { page } = await open(withLooks({ fruits: 3 }));
+  const trees = () => page.screen.all('svg').filter((node) => node.attributes.role === 'img');
+  const check = (names) => {
+    assert.deepEqual(trees().map((tree) => tree.attributes.class), names);
+    for (const tree of trees()) {
+      const fruits = tree.all('image').filter((node) => node.attributes.class === 'fruit');
+      assert.deepEqual(fruits.map((node) => node.attributes.href),
+        ['peach', 'apple', 'peach'].map((name) => `./design/art/fruit-${name}.svg`));
+      assert.equal(tree.attributes['aria-label'], 'World Tree: 41 m, 3 fruits');
+    }
+  };
+  check(['wide-tree']);
   page.press('Continue');
-  const images = page.screen.all('image').filter((node) => node.attributes.class === 'fruit');
-  assert.deepEqual(images.map((node) => node.attributes.href),
-    ['peach', 'apple', 'peach'].map((name) => `./design/art/fruit-${name}.svg`));
-  assert.equal(page.screen.all('svg').find((node) => node.attributes.role === 'img').attributes['aria-label'],
-    'World Tree: 41 m, 3 fruits');
-  for (const height of Array.from({ length: 300 }, (_, metres) => metres)) {
+  check(['wide-tree', 'tall-tree']); // style.css shows the first on a laptop, and the second on a phone.
+  for (let height = 0; height < 300; height += 1) {
     const { box } = tallTree(height);
+    for (const { box: fruit } of wideTreeFruits({ height, fruits: 99 })) {
+      assert.ok(fruit.x >= 0 && fruit.x + fruit.width <= WIDE_BOX.width && fruit.y + fruit.height < 540, `${height} m`);
+    }
     for (const { drawing, box: fruit } of treeFruits({ height, fruits: 99 })) {
       assert.ok(existsSync(new URL(`../${drawing}`, import.meta.url)));
       assert.ok(fruit.x >= 24 && fruit.x + fruit.width <= 154, `${height} m`);

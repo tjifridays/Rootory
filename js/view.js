@@ -229,6 +229,17 @@ const FRUIT = { width: 29, height: 35 };
 
 export const fruitDrawing = (number) => `./design/art/fruit-${number % 2 ? 'peach' : 'apple'}.svg`;
 
+// The same for the wide tree, in the units of its drawings. Until 20 m it has one fruit, and its branches still grow.
+const WIDE_SPOTS = [[371, 406], [86, 420], [380, 335], [104, 268], [268, 296], [150, 200], [330, 210], [205, 330]];
+const WIDE_FRUIT = { width: 50, height: 60 };
+export const WIDE_BOX = { width: 440, height: 570 };
+
+export function wideTreeFruits({ height, fruits = 0 }) {
+  const isGrown = height >= 20;
+  return WIDE_SPOTS.slice(0, fruits).map(([x, y], index) => ({ drawing: fruitDrawing(index + 1), box: {
+    x: x - (isGrown ? 0 : 3 * (20 - height)) - WIDE_FRUIT.width / 2, y: y - 6, ...WIDE_FRUIT } }));
+}
+
 // The first fruits only, if there are more than places.
 export function treeFruits({ height, fruits = 0 }) {
   const whole = () => {

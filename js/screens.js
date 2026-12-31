@@ -1,12 +1,12 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import { CREDITS_URL } from './config.js';
 import {
-  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT,
+  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
   changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText,
   resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
-  wornColour,
+  wideTreeFruits, wornColour,
 } from './view.js';
 
 function element(name, className, text) {
@@ -73,10 +73,9 @@ function svg(name, attributes) {
   return node;
 }
 
-// The bottom of every screen: the two hills of design/art/hills.svg, or clouds around a very tall tree.
+// The bottom of every screen: the two hills of design/art/hills.svg. On a phone, clouds hide them around a tall tree.
 // They are drawn here because a picture would not stretch to the width of the window.
 function ground(isCloudy) {
-  if (isCloudy) return [element('div', 'clouds')];
   const hill = (className, line) => {
     const node = svg('svg',
       { class: `hill ${className}`, viewBox: '0 0 390 260', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
@@ -84,6 +83,7 @@ function ground(isCloudy) {
     return node;
   };
   return [
+    ...(isCloudy ? [element('div', 'clouds')] : []),
     hill('back-hill', 'M-5 10C70.2 36 132.6 10 202.8 24S327.6 36 395 10'),
     hill('front-hill', 'M-5 102C70.2 76 132.6 102 202.8 90S327.6 76 395 102'),
   ];
@@ -93,11 +93,25 @@ function ground(isCloudy) {
 const skyline = () => [
   picture('./design/art/globe.svg', 'globe'), picture('./design/art/landmarks.svg', 'landmarks')];
 
-// The tree of S2 beside its ruler, with its fruits, and the height at its top.
+const treeName = ({ height, fruits }) => `World Tree: ${height} m${fruits ? `, ${fruitCountText(fruits)}` : ''}`;
+
+const fruitImages = (fruits) => fruits.map(({ drawing, box }) => svg('image', { class: 'fruit', href: drawing, ...box }));
+
+// The whole tree with its fruits: the main picture of S1, S6 and S7, and of every laptop screen.
+function wideTree({ height, fruits }) {
+  const { width, height: tall } = WIDE_BOX;
+  const scene = svg('svg', { class: 'wide-tree', viewBox: `0 0 ${width} ${tall}`, preserveAspectRatio: 'xMidYMax',
+    role: 'img', 'aria-label': treeName({ height, fruits }) });
+  scene.append(svg('image', { href: wideTreeDrawing(height), width, height: tall }),
+    ...fruitImages(wideTreeFruits({ height, fruits })));
+  return scene;
+}
+
+// The tree of S2 on a phone, beside its ruler, with its fruits, and the height at its top.
 function tallTreeScene({ height, fruits }) {
   const { drawing, box, labelY, rulerTop } = tallTree(height);
   const scene = svg('svg',
-    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': `World Tree: ${height} m${fruits ? `, ${fruitCountText(fruits)}` : ''}` });
+    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': treeName({ height, fruits }) });
   const text = (className, y, metres) => {
     const node = svg('text', { class: className, x: className === 'height' ? 36 : 50, y });
     node.textContent = `${metres} m`;
@@ -107,7 +121,7 @@ function tallTreeScene({ height, fruits }) {
     ...rulerMarks.map(({ y, isLong }) => svg('path', { class: 'ruler-mark', d: `M30 ${y}h${isLong ? 15 : 8}` })),
     ...(rulerTop ? [text('ruler-top', rulerMarks.at(-1).y + 5, rulerTop)] : []),
     svg('image', { class: 'plant', href: drawing, ...box }),
-    ...treeFruits({ height, fruits }).map((fruit) => svg('image', { class: 'fruit', href: fruit.drawing, ...fruit.box })),
+    ...fruitImages(treeFruits({ height, fruits })),
     text('height', labelY, height),
   );
   return scene;
@@ -180,10 +194,9 @@ export function drawWelcome({ step, game, error, look }, actions) {
   const base = element('div', 'base'); // On the front hill, near the thumb.
   const scene = element('div', 'scene');
   scene.append(...skyline());
-  const plant = (height) => picture(wideTreeDrawing(height), 'wide-tree');
   const nodes = [scene, base];
   const newPlayer = (...parts) => {
-    scene.append(element('div', 'shadow'), plant(0)); // The seedling, and the tree that it can become.
+    scene.append(element('div', 'shadow'), wideTree({ height: 0 })); // The seedling, and the tree that it can become.
     base.append(element('p', 'note', 'No login. Your progress is saved online with an anonymous ID.'), ...parts);
   };
   const draw = {
@@ -206,12 +219,12 @@ export function drawWelcome({ step, game, error, look }, actions) {
       const reveal = element('div', 'reveal');
       reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
-      scene.append(plant(game.save.height));
+      scene.append(wideTree(game.save));
       base.append(button('Answer your first question', actions.play));
     },
     returning: () => {
       nodes.unshift(element('p', 'progress', `${heightText(game.save)} · ${guardianCountText(game.save)}`));
-      scene.append(plant(game.save.height), newest(game, '', wornColour(game, look)));
+      scene.append(wideTree(game.save), newest(game, '', wornColour(game, look)));
       base.append(button('Continue', actions.play));
     },
   };
@@ -229,7 +242,9 @@ function overview(game, era = currentEra(game)) {
   side.append(
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
+    element('p', 'tree-height', heightText(game.save)), // On a laptop. A phone has it on the ruler.
     ...skyline(),
+    wideTree(game.save),
     tallTreeScene(game.save),
   );
   return side;
@@ -666,9 +681,8 @@ export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, acti
   const credits = element('a', 'row');
   credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'), outside());
   openInNewTab(credits, CREDITS_URL);
-  const height = game?.save?.height ?? 0;
   const scene = element('div', 'scene');
-  scene.append(...skyline(), picture(wideTreeDrawing(height), 'wide-tree'));
+  scene.append(...skyline(), wideTree(game?.save ?? { height: 0 }));
   const page = element('div', 'settings');
   page.append(
     back, heading, soundRow(isSoundOn, actions.toggleSound), credits, reset, scene,
@@ -687,9 +701,9 @@ function outside() {
   return icon;
 }
 
-function smallTreeScene(height) {
+function smallTreeScene(save) {
   const scene = element('div', 'picture tree-scene');
-  scene.append(picture('./design/art/globe.svg', 'globe'), picture(wideTreeDrawing(height), 'wide-tree'));
+  scene.append(picture('./design/art/globe.svg', 'globe'), wideTree(save));
   return scene;
 }
 
@@ -705,7 +719,7 @@ function drawConfirmReset(save, step, actions) {
   remove.className = 'delete';
   const cancel = button('Cancel', !isWorking && actions.cancelReset);
   box.append(
-    smallTreeScene(save.height),
+    smallTreeScene(save),
     heading,
     message,
     ...(step === 'failed' ? [errorMessage(CHANGE_ERROR_TEXT)] : []),
