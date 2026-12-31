@@ -34,11 +34,18 @@ export function guardianProgressText(game) {
   return `Next guardian: ${game.save.animal_progress} of ${game.save.animal_target}`;
 }
 
+// Progress towards an era's two requirements. It never shows more than is needed.
+function eraProgress(era, save) {
+  return {
+    metres: Math.min(save.height, era.metres_needed),
+    animals: Math.min(save.animals.length, era.animals_needed),
+  };
+}
+
 export function nextEraText({ eras, save }) {
   const next = eras.find((era) => era.number > save.highest_era);
   if (!next) return 'All eras open. Keep growing your tree.';
-  const metres = Math.min(save.height, next.metres_needed);
-  const animals = Math.min(save.animals.length, next.animals_needed);
+  const { metres, animals } = eraProgress(next, save);
   return `Era ${next.number}: ${metres} of ${next.metres_needed} m, `
     + `${animals} of ${next.animals_needed} guardians`;
 }
@@ -82,7 +89,24 @@ export const collectionHint = ({ mode, save }) => (save.animals.length === 1
 export const guardianDrawing = (animal, isLocked) =>
   `./design/guardians/${encodeURIComponent(animal.id)}${isLocked ? '-locked' : ''}.svg`;
 
-// S6 and S7
+// S5. `state` is current, open or locked. Only a locked era lists its needs.
+export function eraCards({ eras, save }) {
+  return eras.map((era) => {
+    if (era.number <= save.highest_era) {
+      return { era, state: era.number === save.current_era ? 'current' : 'open', needs: [] };
+    }
+    const { metres, animals } = eraProgress(era, save);
+    const percent = (have, need) => (need > 0 ? Math.round((100 * have) / need) : 100);
+    return { era, state: 'locked', needs: [
+      { name: 'Tree height', text: `${metres} of ${era.metres_needed} m`,
+        percent: percent(metres, era.metres_needed) },
+      { name: 'Guardians', text: `${animals} of ${era.animals_needed}`,
+        percent: percent(animals, era.animals_needed) },
+    ] };
+  });
+}
+
+// S5, S6 and S7
 
 export const resetText = (save) =>
   `Your ${heightText(save)} tree and ${guardianCountText(save)} will be deleted.`;

@@ -1,7 +1,7 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import {
   CHANGE_ERROR_TEXT, SEND_ERROR_TEXT, TREE_AREA, UNREACHABLE_TEXT, changeTexts, collectionHint, currentEra,
-  firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
+  eraCards, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText,
   guardianTotalText, hasSave, heightText, isAllowedLink, nextEraText, resetText, treeShape, wideTreeDrawing,
 } from './view.js';
 
@@ -120,7 +120,7 @@ const privacyNote = () =>
 
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
-// `focus` is where the keyboard goes next. `collection` and `settings` are the buttons that open S4 and S6.
+// `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
 export function drawGame({ game, turn }, actions) {
   const status = element('div', 'status');
   const facts = element('div', 'facts');
@@ -141,7 +141,7 @@ export function drawGame({ game, turn }, actions) {
     prompt,
     options(turn, actions.choose),
   );
-  // Not while checking: the reply would close Settings or the Collection again.
+  // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
   const settings = gear(!isChecking && actions.openSettings);
   const nodes = [settings, element('h2', '', currentEra(turn.game).name), status, card];
@@ -150,11 +150,14 @@ export function drawGame({ game, turn }, actions) {
     nodes.push(errorMessage(SEND_ERROR_TEXT), button('Try again', actions.retry));
   }
   const collection = button('Collection', !isChecking && actions.openCollection);
-  collection.className = 'nav';
-  if (turn.step !== 'answered') return { nodes: [...nodes, collection], focus: prompt, collection, settings };
+  const eras = button('Eras', !isChecking && actions.openEras);
+  const nav = element('div', 'nav');
+  nav.append(collection, eras);
+  const buttons = { collection, eras, settings };
+  if (turn.step !== 'answered') return { nodes: [...nodes, nav], focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
-  nodes.push(panel, collection);
-  if (!turn.unlock) return { nodes, focus: heading, collection, settings };
+  nodes.push(panel, nav);
+  if (!turn.unlock) return { nodes, focus: heading, ...buttons };
   const unlock = drawUnlock(turn.unlock, game, actions.next);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading };
 }
@@ -190,12 +193,14 @@ function drawUnlock({ animal, era }, game, onContinue) {
   heading.tabIndex = -1;
   const details = animal ? [element('p', '', `You now have ${guardianTotalText(game)}.`)]
     : [regions('Asia', era.regions_asia), regions('The West', era.regions_west)];
+  // A player who has just switched to another era is not entering this one.
+  const isEntering = era && era.number === game.save.current_era;
   box.append(
     scene,
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
     heading,
     ...details,
-    button(animal ? 'Continue' : `Enter ${name}`, onContinue),
+    button(isEntering ? `Enter ${name}` : 'Continue', onContinue),
   );
   return { popup, heading };
 }
@@ -206,7 +211,7 @@ function regions(side, names) {
   return line;
 }
 
-// The top of S4 and S6
+// The top of S4, S5 and S6
 function backAndHeading(title, onBack) {
   const back = button('Back', onBack);
   back.className = 'back';
@@ -230,6 +235,59 @@ export function drawCollection(game, onBack) {
     ...(hint ? [element('p', 'hint', hint)] : []),
   ];
   return { nodes, focus: heading };
+}
+
+// S5. `change` is { era, step } while a switch is working or has failed.
+export function drawEras({ game, change }, { closeEras, playEra }) {
+  const isWorking = change?.step === 'working';
+  const [back, heading] = backAndHeading('Eras', !isWorking && closeEras);
+  // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
+  let focus = change ? undefined : heading;
+  const cards = eraCards(game).map(({ era, state, needs }) => {
+    const card = element('section', `era ${state}`);
+    const title = `Era ${era.number}: ${era.name}`;
+    card.setAttribute('aria-label', title);
+    const scene = element('div', 'era-scene');
+    scene.append(picture('./design/art/globe.svg', 'globe'),
+      picture('./design/art/landmarks.svg', 'landmarks'));
+    const badge = element('p', 'badge');
+    if (state === 'locked') badge.append(lock());
+    badge.append(element('span', '', { current: 'Playing now', open: 'Open', locked: 'Locked' }[state]));
+    card.append(scene, badge, element('h3', '', title),
+      regions('Asia', era.regions_asia), regions('The West', era.regions_west), ...needs.map(need));
+    if (state === 'locked') return card;
+
+    const isChanging = change?.era === era.number;
+    const play = button(isChanging && isWorking ? 'Working…' : 'Play this era',
+      !isWorking && (() => playEra(era.number)));
+    if (isChanging && !isWorking) {
+      card.append(errorMessage(CHANGE_ERROR_TEXT));
+      focus = play;
+    }
+    card.append(play);
+    return card;
+  });
+  return { nodes: [back, heading, ...cards], focus };
+}
+
+function lock() {
+  const icon = svg('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+  icon.append(
+    svg('path', { d: 'M5 7.5V5a3 3 0 0 1 6 0v2.5', fill: 'none', stroke: 'currentcolor', 'stroke-width': 1.8 }),
+    svg('rect', { x: 2.5, y: 7, width: 11, height: 8, rx: 2, fill: 'currentcolor' }),
+  );
+  return icon;
+}
+
+// One requirement. The bar is decoration: the numbers are written above it.
+function need({ name, text, percent }) {
+  const holder = element('div', 'need');
+  const line = element('p', '');
+  line.append(element('span', '', name), element('strong', '', text));
+  const bar = svg('svg', { class: 'bar', 'aria-hidden': 'true' });
+  bar.append(svg('rect', { width: `${percent}%`, height: '100%', rx: 5 }));
+  holder.append(line, bar);
+  return holder;
 }
 
 function smallGuardian(game) {

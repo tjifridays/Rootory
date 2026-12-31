@@ -155,7 +155,7 @@ To start fresh, close any private windows and open the link in a new one.
 ### 4A. Must-have tasks
 
 - [x] **Claude:** build S6 Settings and S7 Confirm reset, with **Cancel** selected first (the other half of F10).
-- [ ] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
+- [x] **Claude:** build S5 Eras, with **Play this era** on open eras. This is the first screen to cut if you are late.
 
 ### 4A tests
 

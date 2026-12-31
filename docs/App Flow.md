@@ -161,7 +161,7 @@ Buttons without a label here (P1, P2) are P0.
 | Yes / No (Same time?), under the card's label | Locks in the answer | S3 |
 | Rumour / Real (Rumour or real?), under the card's label | Locks in the answer | S3 |
 | Collection | Opens the collection. Cannot be pressed while an answer is being checked | S4 |
-| Eras | Opens the era list | S5 |
+| Eras | Opens the era list. Cannot be pressed while an answer is being checked | S5 |
 | Settings (gear) | Opens settings. Cannot be pressed while an answer is being checked | S6 |
 | Mute (P1) | Turns sound on or off and remembers it | Stays on S2 |
 
@@ -189,14 +189,14 @@ Locked slots are not buttons. Before F18 is built, owned guardians are not butto
 
 ### S5 Eras
 
-**Shows:** each era's name, regions and state. Locked eras list both requirements with current progress. Era 3 appears only once it is released in the database (F13).
+**Shows:** each era's name, regions and state: "Playing now", "Open" or "Locked". Locked eras list both requirements with current progress. Era 3 appears only once it is released in the database (F13).
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
 | Play this era | On open eras | Switches era, once the backend has saved it. Pressing it for the current era just closes S5 | S2 |
-| Back | Always | Closes the list | S2 or S3, as the player left it |
+| Back | Always. Cannot be pressed during "Working…" | Closes the list | S2 or S3, as the player left it |
 
-Switching eras gives a new question from that era. If S3 or an unlock was waiting, the unlock is shown first.
+While the backend saves the switch, the button says "Working…". Switching eras gives a new question from that era. If S3 or an unlock was waiting, the unlock is shown first.
 
 **If S5 is cut for time:** remove the Eras button. S2 already shows the next era's needs, and S8 moves the player into each new era. Only returning to an earlier era is lost.
 
@@ -228,7 +228,7 @@ Switching eras gives a new question from that era. If S3 or an unlock was waitin
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
 | Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
-| Enter [era name] | New era | Makes it the current era | S2 with a question from that era |
+| Enter [era name] | New era | Makes it the current era. The button says **Continue** instead if the player has just chosen another era on S5 | S2 with a question from the current era |
 
 Progress is saved before S8 appears, so refreshing here loses only the announcement.
 

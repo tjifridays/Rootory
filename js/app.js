@@ -1,6 +1,6 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
-import { drawCollection, drawGame, drawSettings, drawWelcome } from './screens.js';
+import { drawCollection, drawEras, drawGame, drawSettings, drawWelcome } from './screens.js';
 import { announcements, hasSave, optionOrder, startErrorText } from './view.js';
 
 export function run({ main, pitch, screen }, connectBackend) {
@@ -8,7 +8,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   let game = null;
   let turn = null; // The question on screen: its option order, the player's choice and the result.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
-  let isAway = false; // True on S4 and S6, where the answer keys must do nothing.
+  let isAway = false; // True on S4, S5 and S6, where the answer keys must do nothing.
 
   function show(nodes, isWelcome, focus) {
     // The pressed button is about to go, so keep the keyboard's place on the page.
@@ -26,9 +26,10 @@ export function run({ main, pitch, screen }, connectBackend) {
     show(parts.nodes, true, parts[focusOn]);
   }
 
-  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'settings' or nothing.
+  // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings' or nothing.
   function drawTurn(focusOn) {
-    const parts = drawGame({ game, turn }, { choose, retry: send, next, openCollection, openSettings });
+    const parts = drawGame({ game, turn },
+      { choose, retry: send, next, openCollection, openEras, openSettings });
     show(parts.nodes, false, parts[focusOn]);
   }
 
@@ -42,6 +43,37 @@ export function run({ main, pitch, screen }, connectBackend) {
   function closeCollection() {
     isAway = false;
     drawTurn('collection');
+  }
+
+  // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
+  function eras(change) {
+    const { nodes, focus } = drawEras({ game, change }, { closeEras, playEra });
+    show(nodes, false, focus);
+  }
+
+  function openEras() {
+    isAway = true;
+    eras();
+  }
+
+  function closeEras() {
+    isAway = false;
+    drawTurn('eras');
+  }
+
+  async function playEra(era) {
+    if (era === game.save.current_era) return closeEras();
+    eras({ era, step: 'working' });
+    try {
+      game = await backend.playEra(era);
+    } catch (error) {
+      console.error(error);
+      return eras({ era, step: 'failed' });
+    }
+    isAway = false;
+    if (hasSave(game)) return next(); // An unlock that was waiting comes before the new question.
+    turn = null; // Another tab reset the game.
+    return welcome('new');
   }
 
   // `resetStep` is asking, working or failed while S7 is open.
