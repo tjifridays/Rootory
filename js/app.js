@@ -1,11 +1,12 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
+import { drawPicture, sharePicture } from './picture.js';
 import { remembered } from './remember.js';
 import {
   drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
 } from './screens.js';
 import { isSoundOn, playUnlock, toggleSound } from './sound.js';
-import { announcements, gameLink, hasSave, optionOrder, startErrorText } from './view.js';
+import { announcements, hasSave, optionOrder, startErrorText, wornColour } from './view.js';
 
 // The id of the look that the guardians wear. Like sound, it is a choice for this device.
 const chosenLook = remembered('rootory.look');
@@ -58,7 +59,7 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   const turnParts = () => drawGame(
     { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), isPhone: isPhone() },
-    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, copy, link: link() });
+    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharePicture });
 
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
@@ -115,9 +116,9 @@ export function run({ main, pitch, screen }, connectBackend) {
     }
   }
 
-  // Only for a press on a Share button. An old browser, or a page without https, has no clipboard, so this fails.
-  const copy = async (text) => globalThis.navigator.clipboard.writeText(text);
-  const link = () => gameLink(globalThis.location.href);
+  // The picture that a Share button shares. The slogan is the one on S1.
+  const draw = ({ colour = wornColour(game, chosenLook.get()), ...subject }) =>
+    drawPicture(game, colour, pitch.textContent, subject);
 
   // The Collection and Eras buttons are hidden on a phone, so the keyboard goes back to the gear there.
   const backTo = (name) => () => drawTurn(isPhone() ? 'settings' : name);
@@ -132,7 +133,7 @@ export function run({ main, pitch, screen }, connectBackend) {
   function openCollection() {
     goAway(backTo('collection'));
     const parts = drawCollection(game, {
-      close, home, copy, link: link(), look: chosenLook.get(), chooseLook: chosenLook.set, read,
+      close, home, draw, share: sharePicture, look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
 

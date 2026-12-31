@@ -16,7 +16,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 |---|---|
 | Start a game | A World Tree and one random guardian |
 | Answer correctly | The tree grows 1 m |
-| Get 5 right in a row | A new guardian, which you can share with friends |
+| Get 5 right in a row | A new guardian, with a picture that you can share with friends |
 | Tap a guardian in your Collection | Its legend, on the back of its card |
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
@@ -31,7 +31,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - A wrong answer never shrinks the tree.
 - **Collection** shows your guardians, their looks and the story puzzle. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era.
-- **Share my tree**, in the Collection, copies a short message with your tree's height, your guardian count and the game's link. You choose where to paste it, and nothing else is shared.
+- **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
 - A short sound plays when something unlocks. Press the loudspeaker to mute it. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 

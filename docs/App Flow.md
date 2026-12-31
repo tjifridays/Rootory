@@ -191,7 +191,7 @@ Buttons without a label here (P1, P2) are P0.
 | Button | What it does | Goes to |
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
-| Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message. Before that, the line below the button says "Copies a short message and the game's link." | Stays on S4 |
+| Share my tree (P1) | Shares a PNG picture of the tree, its height and all 12 guardians, with locked ones as outlines. A phone opens its share menu. A computer saves the picture, the button says "Saved" for a few seconds, and a box says "The picture is in your downloads. Send it to a friend!" Before that, the line below the button says "Makes a picture of your tree and guardians." | Stays on S4 |
 | Unlocked look (P1) | Changes the colour of all the player's guardians at once, here and on S1, S2 and S8. This device remembers it | Stays on S4 |
 | Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
 | Owned guardian (P2) | Zooms in its card and turns it over to show its legend. A line below the guardians says "Tap a guardian to read its story." | S9 |
@@ -238,7 +238,7 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|
-| Share with friends (P2, F18) | Guardian only, above Continue | Copies "I found the Dragon in Rootory! I now have 3 of 12 guardians. Which one will guard your tree?" and the game's link. Then it works like Share my tree on S4 | Stays on S8 |
+| Share with friends (F18, F20) | Guardian or fruit, above Continue | Shares a PNG picture of the new guardian, or of the tree with its new fruit. Then it works like Share my tree on S4 | Stays on S8 |
 | Continue | Guardian, story piece or fruit | Shows the next unlock, if any | S8 again, or S2 |
 | Enter [era name] | New era | Makes it the current era. The button says **Continue** instead if the player has just chosen another era on S5 | S2 with a question from the current era |
 
@@ -311,7 +311,7 @@ After 10 seconds without a reply, the matching error message below appears.
 | S2 | The game is open in two tabs | The older tab shows the newest game after its next answer. If both tabs answer the same question, the first answer counts, and both show it. Nothing is counted twice |
 | S2 | The game was reset in another tab | S1, as a new player |
 | S2 | A question was withdrawn | Nothing. The backend chooses another |
-| S4, S8 (P2) | The message could not be copied (P1) | "Copying did not work. Select this text and copy it." with the message and the link, already selected where the browser allows it |
+| S4, S8 | The picture could not be made (P1) | "The picture could not be made. Press the button to try again." |
 | S3 | The source website is down | The new tab shows that site's error. The game is unaffected |
 | S10 | Code could not be created (P2) | "No code was created. Check your connection." with **Try again** |
 | S10 | Code expired (P2) | "This code has expired." with **Get a new code** |

@@ -115,9 +115,8 @@ test("the browser's Back button closes S9 and S4 together", async () => {
   assert.ok(page.text().includes('Which of these is made up?'));
 });
 
-async function openUnlocks(clipboard) {
+async function openUnlocks() {
   const page = openFakePage();
-  Object.defineProperty(globalThis, 'navigator', { value: { clipboard }, configurable: true });
   const piece = { number: 1, title: 'Test piece', body: 'A test story.', source_url: SOURCE };
   const reply = {
     ...makeGame({ height: 13, animals: ['testosaurus', 'fakeling'], story_pieces: [piece], fruits: 1, next_fruit: 20 }),
@@ -134,38 +133,14 @@ async function openUnlocks(clipboard) {
   return { page, popup, buttons };
 }
 
-const MESSAGE = 'I found the Fakeling in Rootory! I now have 2 of 3 guardians. Which one will guard your tree?';
-
-test('S8: only a new guardian can be shared, above Continue', async () => {
+test('S8: a new guardian and a new fruit can be shared, above Continue', async () => {
   const { page, buttons } = await openUnlocks();
   const seen = [];
   for (let step = 0; step < 4; step += 1) {
     seen.push(buttons());
     page.press('Continue');
   }
-  assert.deepEqual(seen, [[SHARE, 'Continue'], ['Continue'], ['Continue'], ['Continue']]);
-});
-
-test("S8: Share with friends copies the backend's name and numbers, and the game's own link", async (t) => {
-  const copied = [];
-  const { page, popup, buttons } = await openUnlocks({ writeText: async (text) => { copied.push(text); } });
-  assert.deepEqual(copied, []);
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  await page.press(SHARE);
-  assert.deepEqual(copied, [`${MESSAGE}\n${LINK}`]);
-  assert.ok(popup().textContent.includes('Paste it to a friend:'));
-  assert.deepEqual(buttons(), ['Copied', 'Continue']);
-  t.mock.timers.tick(3000);
-  assert.deepEqual(buttons(), [SHARE, 'Continue']);
-});
-
-test('S8: if copying fails, the text is shown and Continue still works', async () => {
-  const { page, popup } = await openUnlocks();
-  await page.press(SHARE);
-  assert.ok(popup().textContent.includes('Copying did not work. Select this text and copy it.'));
-  assert.ok(popup().textContent.includes(`${MESSAGE}\n${LINK}`));
-  page.press('Continue');
-  assert.ok(popup().textContent.includes('Test piece'));
+  assert.deepEqual(seen, [[SHARE, 'Continue'], ['Continue'], [SHARE, 'Continue'], ['Continue']]);
 });
 
 test('the card turns over only for players who have not asked for reduced motion', () => {

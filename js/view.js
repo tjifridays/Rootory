@@ -125,18 +125,6 @@ export function storyProgress({ mode, save }) {
   return { blanks, text: `${found} of ${found + blanks} pieces. ${rest}` };
 }
 
-export const shareText = (save) =>
-  `My World Tree is ${heightText(save)} tall with ${guardianCountText(save)}. Can you beat it?`;
-
-export const foundText = (game, animal) =>
-  `I found the ${animal.name} in Rootory! I now have ${guardianTotalText(game)}. Which one will guard your tree?`;
-
-// The page's own address, without anything after ? or #.
-export function gameLink(address) {
-  const { origin, pathname } = new URL(address);
-  return origin + pathname;
-}
-
 // `kind` is nothing, locked or dark. `colour` is the id of a look, or nothing for the original gold.
 export const guardianDrawing = (animal, kind, colour) =>
   `./design/guardians/${[animal.id, kind, colour].filter(Boolean).map(encodeURIComponent).join('-')}.svg`;

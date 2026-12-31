@@ -1,108 +1,158 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { run } from '../js/app.js';
-import { gameLink, shareText } from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
 console.error = () => {}; // The failures below are deliberate.
 
 const SHARE = 'Share my tree';
-const FAILED = 'Copying did not work. Select this text and copy it.';
-const LINK = 'https://rootory.test/play/';
-const TWO = 'My World Tree is 12 m tall with 2 guardians. Can you beat it?';
+const FRIENDS = 'Share with friends';
+const FAILED = 'The picture could not be made. Press the button to try again.';
+const LOOKS = [{ id: 'plain', name: 'Plain', fruits_needed: 0 }, { id: 'porcelain', name: 'Test look', fruits_needed: 1 }];
 
-// `clipboard` stands in for the browser's. Leave it out for a browser that has none.
-async function openCollection(clipboard, save = { height: 12, animals: ['testosaurus', 'fakeling'] }) {
+// Stands in for the browser's canvas, share menu and downloads, and keeps what they were given.
+// `share` is what navigator.share does. Leave it out for a browser that cannot share files.
+async function open(t, { isTouch = false, share, missing = () => false, replies = {}, save } = {}) {
   const page = openFakePage();
-  Object.defineProperty(globalThis, 'navigator', { value: { clipboard }, configurable: true });
-  const backend = fakeBackend({ load: [makeGame(save)] });
+  const seen = { texts: [], drawings: [], shared: [], saved: [], isBroken: false };
+  const pen = new Proxy({}, {
+    get: (own, name) => own[name] ?? ({
+      measureText: () => ({ width: 1 }),
+      createLinearGradient: () => ({ addColorStop() {} }),
+      fillText: (text) => seen.texts.push(text),
+      drawImage: ({ src }) => seen.drawings.push(src),
+    }[name] ?? (() => {})),
+  });
+  const create = document.createElement;
+  document.createElement = (name) => {
+    const node = create(name);
+    if (name === 'canvas') Object.assign(node, { getContext: () => pen, toBlob: (done) => done(seen.isBroken ? null : new Blob(['png'])) });
+    if (name === 'a') node.click = () => seen.saved.push(node.download);
+    return node;
+  };
+  const fakes = {
+    Image: class {
+      set src(address) {
+        this.address = address;
+        queueMicrotask(() => (missing(address) ? this.onerror() : this.onload()));
+      }
+      get src() { return this.address; }
+    },
+    getComputedStyle: () => ({ getPropertyValue: () => '#000', fontFamily: 'sans' }),
+    matchMedia: (query) => ({ matches: query.includes('coarse') ? isTouch : true, addEventListener() {} }),
+    navigator: share && { canShare: () => true, share: async (data) => { seen.shared.push(data); return share(); } },
+  };
+  for (const [name, value] of Object.entries(fakes)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    t.after(() => (old ? Object.defineProperty(globalThis, name, old) : delete globalThis[name]));
+  }
+  t.mock.method(URL, 'createObjectURL', () => 'blob:test');
+  t.mock.method(URL, 'revokeObjectURL', () => {});
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const backend = fakeBackend({
+    load: [{ ...makeGame(save ?? { height: 12, animals: ['testosaurus', 'fakeling'], fruits: 1, next_fruit: 20 }), looks: LOOKS }],
+    ...replies,
+  });
+  page.pitch.append(document.createElement('span'));
   await run(page, () => backend);
   page.press('Continue');
+  return { page, seen, backend, has: (text) => assert.ok(page.text().includes(text), text) };
+}
+
+test('on a computer the button saves a PNG, and says so for 3 seconds', async (t) => {
+  const { page, seen, backend, has } = await open(t);
   page.press('Collection');
-  return { page, backend, has: (text) => assert.ok(page.text().includes(text), text) };
-}
-
-function workingClipboard() {
-  const copied = [];
-  return { copied, writeText: async (text) => { copied.push(text); } };
-}
-
-test('the message uses the real height and guardian count', () => {
-  assert.equal(shareText({ height: 12, animals: ['a', 'b', 'c'] }),
-    'My World Tree is 12 m tall with 3 guardians. Can you beat it?');
-  assert.equal(shareText({ height: 0, animals: ['a'] }),
-    'My World Tree is 0 m tall with 1 guardian. Can you beat it?');
-});
-
-test('the link has nothing after ? or #', () => {
-  for (const end of ['', '?a=1', '#b', '?a=1#b', '?a=x?y#b?c']) assert.equal(gameLink(LINK + end), LINK);
-  assert.equal(gameLink('http://localhost:3000/index.html?x'), 'http://localhost:3000/index.html');
-  assert.equal(gameLink('https://name:secret@rootory.test/play/'), LINK);
-});
-
-test('nothing is copied until the player presses the button', async () => {
-  const clipboard = workingClipboard();
-  const { has } = await openCollection(clipboard);
-  has("Copies a short message and the game's link.");
-  assert.deepEqual(clipboard.copied, []);
-});
-
-test('the button copies the message and the link, and says "Copied" for 3 seconds', async (t) => {
-  const clipboard = workingClipboard();
-  const { page, backend, has } = await openCollection(clipboard);
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  has('Makes a picture of your tree and guardians.');
+  assert.deepEqual(seen.saved, []);
   await page.press(SHARE);
-  assert.deepEqual(clipboard.copied, [`${TWO}\n${LINK}`]);
-  has('Paste it to a friend:');
-  has(TWO);
-  assert.deepEqual(page.buttons(), ['Rootory home', 'Back', 'Copied']);
-  assert.equal(document.activeElement.textContent.trim(), 'Copied'); // The keyboard keeps its place.
-
-  t.mock.timers.tick(2000);
-  await page.press('Copied'); // A second press starts the 3 seconds again.
-  t.mock.timers.tick(2000);
-  assert.ok(page.button('Copied'));
-  t.mock.timers.tick(1000);
+  assert.deepEqual(seen.saved, ['rootory.png']);
+  has('The picture is in your downloads.');
+  assert.equal(document.activeElement.textContent.trim(), 'Saved'); // The keyboard keeps its place.
+  t.mock.timers.tick(3000);
   assert.ok(page.button(SHARE));
-  has(TWO);
   assert.deepEqual(backend.calls, [['load']]);
 });
 
-test('if copying fails, the text is shown and the game carries on', async () => {
-  const refuses = { writeText: async () => { throw new Error('not allowed'); } };
-  for (const clipboard of [refuses, undefined]) {
-    const { page, has } = await openCollection(clipboard);
-    let selected;
-    globalThis.getSelection = () => ({ selectAllChildren: (node) => { selected = node; } });
-    await page.press(SHARE);
-    has(FAILED);
-    assert.equal(selected.textContent, `${TWO}\n${LINK}`);
-    assert.deepEqual(page.buttons(), ['Rootory home', 'Back', SHARE]);
-    page.press('Back');
-    has('Which of these is made up?');
-    delete globalThis.getSelection;
+test('on a phone the button opens the share menu with only the picture', async (t) => {
+  const { page, seen } = await open(t, { isTouch: true, share: () => {} });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.saved, []);
+  assert.deepEqual(Object.keys(seen.shared[0]), ['files']); // No message and no link.
+  const [file] = seen.shared[0].files;
+  assert.equal(file.name, 'rootory.png');
+  assert.equal(file.type, 'image/png');
+});
+
+test('closing the share menu does nothing, and a share menu that fails saves the picture', async (t) => {
+  const errors = [Object.assign(new Error(), { name: 'AbortError' }), new Error('not allowed')];
+  const { page, seen } = await open(t, { isTouch: true, share: () => { throw errors.shift(); } });
+  page.press('Collection');
+  await page.press(SHARE);
+  assert.deepEqual(seen.saved, []);
+  assert.ok(page.button(SHARE));
+  await page.press(SHARE);
+  assert.deepEqual(seen.saved, ['rootory.png']);
+});
+
+test('the collection picture has the height, every guardian and the look from the backend', async (t) => {
+  const { page, seen } = await open(t);
+  page.press('Collection');
+  await page.press(SHARE);
+  for (const text of ['My World Tree', '12 m · 2 of 3 guardians', 'Fakeling', 'Testosaurus', 'Locked', 'Rootory']) {
+    assert.ok(seen.texts.includes(text), text);
+  }
+  assert.ok(!seen.texts.some((text) => text.includes('Mockingbird') || text.includes('http')));
+  assert.ok(seen.drawings.includes('./design/guardians/mockingbird-locked.svg'));
+  assert.ok(seen.drawings.includes('./design/art/tree-wide/12.svg'));
+  t.mock.timers.tick(3000); // The button says Saved until then.
+  const looks = page.screen.all('section').find((node) => node.className === 'looks').all('button');
+  looks[1].listeners.click();
+  await page.press(SHARE);
+  assert.ok(seen.drawings.includes('./design/guardians/fakeling-porcelain.svg'));
+});
+
+test('a new guardian and a new fruit each have their own picture', async (t) => {
+  const reply = {
+    ...makeGame({ height: 13, animals: ['testosaurus', 'fakeling'], fruits: 1, next_fruit: 20 }), looks: LOOKS,
+    result: { question_id: 'test-001', correct: true, choice: 2, answer: 2, explanation: 'Because.',
+      source_url: 'https://example.com/', credit: null, unlocks: [{ type: 'animal', id: 'fakeling' }, { type: 'fruit', number: 1 }] },
+  };
+  const { page, seen } = await open(t, { replies: { answer: [reply] } });
+  await page.press('Option C');
+  page.press('Next');
+  await page.press(FRIENDS);
+  assert.ok(seen.texts.includes('The Fakeling joined me!'));
+  assert.ok(seen.texts.includes('I now have 2 of 3 guardians'));
+  page.press('Continue');
+  await page.press(FRIENDS);
+  assert.ok(seen.texts.includes('A fruit has grown!'));
+  assert.ok(seen.texts.includes('My World Tree is 13 m tall'));
+  assert.equal(seen.saved.length, 2);
+  for (const file of seen.drawings.filter((address) => address.includes('/art/'))) {
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
   }
 });
 
-test('after a failure, a copy that works replaces the message', async (t) => {
-  let isBroken = true;
-  const { page, has } = await openCollection({ writeText: async () => { if (isBroken) throw new Error(); } });
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+test('a guardian without a drawing shows its emoji', async (t) => {
+  const { page, seen } = await open(t, { missing: (address) => address.includes('fakeling') });
+  page.press('Collection');
   await page.press(SHARE);
-  isBroken = false;
-  await page.press(SHARE);
-  has('Paste it to a friend:');
-  assert.ok(!page.text().includes(FAILED));
+  assert.ok(seen.texts.includes('🧦'));
 });
 
-test('leaving S4 before the copy is finished changes nothing on the next screen', async () => {
-  let finish;
-  const { page } = await openCollection({ writeText: () => new Promise((done) => { finish = done; }) });
-  const pressed = page.press(SHARE);
+test('if the picture cannot be made, the game says so, and the next press tries again', async (t) => {
+  const { page, seen, has } = await open(t);
+  seen.isBroken = true;
+  page.press('Collection');
+  await page.press(SHARE);
+  has(FAILED);
+  seen.isBroken = false;
+  await page.press(SHARE);
+  assert.deepEqual(seen.saved, ['rootory.png']);
   page.press('Back');
-  const shown = page.text();
-  finish();
-  await pressed;
-  assert.equal(page.text(), shown);
+  has('Which of these is made up?');
 });

@@ -1500,16 +1500,6 @@ h2 + .progress {
   color: var(--gold-light);
 }
 
-/* One tap selects all of it. */
-.to-copy {
-  user-select: all;
-}
-
-.to-copy ::selection {
-  background: var(--gold-button);
-  color: var(--ink);
-}
-
 /* The story puzzle: one picture in parts, which join when it is complete. */
 /* F19: the looks that fruits unlock */
 .looks {

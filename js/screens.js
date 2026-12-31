@@ -2,10 +2,10 @@
 import { CREDITS_URL } from './config.js';
 import {
   CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
-  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, foundText, fruitCountText,
+  changeTexts, collectionHint, colourOf, currentEra, eraCards, eraTitle, firstGuardian, fruitCountText,
   guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, newestGuardians, nextEraText, nextFruitText, openingLines,
-  resetText, shareText, storyDrawing, storyProgress, wideTreeDrawing,
+  resetText, storyDrawing, storyProgress, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
 
@@ -379,9 +379,9 @@ function dialog(name, className) {
 }
 
 // S8, for one guardian, one piece of the story or one era.
-function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, copy, link }) {
+function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, draw, share: hand }) {
   if (piece) return drawStoryUnlock(piece, onContinue);
-  if (fruit) return drawFruitUnlock(fruit, game, onContinue);
+  if (fruit) return drawFruitUnlock(fruit, game, onContinue, draw, hand);
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'picture');
@@ -396,7 +396,8 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
   // A player who has just switched to another era is not entering this one.
   const isEntering = era && era.number === game.save.current_era;
   const go = button(isEntering ? `Enter ${name}` : 'Continue', onContinue);
-  const share = animal && shareButton('Share with friends', foundText(game, animal), link, copy);
+  const share = animal && shareButton('Share with friends', 'Makes a picture of your new guardian.',
+    () => draw({ animal }), hand);
   box.append(
     scene,
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
@@ -409,7 +410,7 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
 }
 
 // A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
-function drawFruitUnlock(number, game, onContinue) {
+function drawFruitUnlock(number, game, onContinue, draw, hand) {
   const title = 'A fruit has grown!';
   const { popup, box } = dialog(title, 'new-fruit');
   const isPeach = number % 2 === 1;
@@ -421,15 +422,17 @@ function drawFruitUnlock(number, game, onContinue) {
   heading.tabIndex = -1;
   const look = lookFromFruit(game, number);
   const go = button('Continue', onContinue);
+  const share = shareButton('Share with friends', 'Makes a picture of your tree.', () => draw({ fruit: number }), hand);
   box.append(
     scene,
     element('p', 'kind', `Your tree is ${heightText(game.save)} tall`),
     heading,
     ...(look ? [element('p', 'look-found', `New look for your guardians: ${look.name}. Choose it in your Collection.`)] : []),
     element('p', '', `The next one grows at ${game.save.next_fruit} m.`),
+    share.area,
     go,
   );
-  return { popup, heading, buttons: [go] };
+  return { popup, heading, buttons: [share.button, go] };
 }
 
 function drawStoryUnlock(piece, onContinue) {
@@ -467,55 +470,61 @@ function besideOverview(game, nodes, home) {
   return [...ground(), columns];
 }
 
-const COPIED_SECONDS = 3;
+const SAVED_SECONDS = 3;
 
-// A button that copies a message for a friend, for S4 and S8. `copy` is given the text, and fails if the browser
-// cannot copy.
-function shareButton(name, message, link, copy) {
-  const share = button('', press);
+// A button that shares a picture, for S4 and S8. `draw` gives the PNG and `share` hands it over. The picture is made
+// before the press, because a phone opens its share menu only right after one.
+function shareButton(name, hint, draw, share) {
+  const node = button('', press);
   const area = element('div', 'share');
   const status = element('div', 'share-status');
   status.setAttribute('role', 'status'); // Screen readers read what appears here.
   let timer;
+  let drawing;
+  const prepare = () => {
+    drawing = draw();
+    drawing.catch(() => {}); // The press reports it.
+  };
 
   function label(text, shape) {
     const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
     icon.append(svg('path', { d: shape }));
-    share.replaceChildren(icon, element('span', '', text));
+    node.replaceChildren(icon, element('span', '', text));
   }
   const ready = () => label(name,
     'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
       + 'A1.5 1.5 0 0 0 18.5 11H18');
 
-  function tell(title, ...lines) {
+  function tell(text) {
     status.className = 'share-status told';
-    status.replaceChildren(element('strong', '', title), ...lines);
+    status.replaceChildren(element('p', '', text));
     status.scrollIntoView?.({ block: 'nearest' }); // On a small phone it may be below the edge.
   }
 
+  let isBusy = false;
   async function press() {
-    clearTimeout(timer);
+    if (isBusy) return;
+    isBusy = true;
     try {
-      await copy(`${message}\n${link}`);
+      if (await share(await drawing) === 'saved') {
+        clearTimeout(timer);
+        label('Saved', 'M5 12.5l4.5 4.5L19 7.5');
+        tell('The picture is in your downloads. Send it to a friend!');
+        timer = setTimeout(ready, SAVED_SECONDS * 1000);
+      }
     } catch (error) {
       console.error(error);
-      ready();
-      const text = element('div', 'to-copy');
-      text.append(element('p', '', message), element('p', '', link));
-      tell('Copying did not work. Select this text and copy it.', text);
-      globalThis.getSelection?.()?.selectAllChildren(text); // Then Ctrl+C is enough.
-      return;
+      prepare(); // For the next press.
+      tell('The picture could not be made. Press the button to try again.');
     }
-    label('Copied', 'M5 12.5l4.5 4.5L19 7.5');
-    tell('Paste it to a friend:', element('p', '', message));
-    clearTimeout(timer);
-    timer = setTimeout(ready, COPIED_SECONDS * 1000);
+    isBusy = false;
   }
 
   ready();
-  status.append(element('p', '', "Copies a short message and the game's link."));
-  area.append(share, status);
-  return { area, button: share };
+  prepare();
+  status.append(element('p', '', hint));
+  area.append(node, status);
+  return { area, button: node, prepare };
 }
 
 // The story puzzle: one picture in parts. Pressing a part shows its text below the picture.
@@ -600,8 +609,8 @@ export function drawLegend({ animal, colour, below }, close) {
   };
 }
 
-// S4. `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
-export function drawCollection(game, { close, home, copy, link, look, chooseLook, read }) {
+// S4. `draw` makes the picture to share, and `share` hands it over. `read` opens S9: it gets the guardian, its look and the button that was pressed.
+export function drawCollection(game, { close, home, draw, share, look, chooseLook, read }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
   const canRead = ({ animal, owned }) => owned && Boolean(animal.legend);
@@ -619,10 +628,15 @@ export function drawCollection(game, { close, home, copy, link, look, chooseLook
     slot.append(open);
     return slot;
   }));
-  wear(wornColour(game, look));
+  let worn = wornColour(game, look);
+  wear(worn);
+  const sharing = shareButton('Share my tree', 'Makes a picture of your tree and guardians.',
+    () => draw({ colour: worn }), share);
   const choose = (chosen) => {
     chooseLook(chosen.id);
-    wear(colourOf(chosen));
+    worn = colourOf(chosen);
+    wear(worn);
+    sharing.prepare(); // In the new colour.
   };
   const hint = collectionHint(game);
   const nodes = [
@@ -630,7 +644,7 @@ export function drawCollection(game, { close, home, copy, link, look, chooseLook
     ...(guardianSlots(game).some(canRead) ? [element('p', 'hint', 'Tap a guardian to read its story.')] : []),
     ...(hint ? [element('p', 'hint', hint)] : []),
     ...(game.looks?.length ? [guardianLooks(game, look, choose)] : []),
-    shareButton('Share my tree', shareText(game.save), link, copy).area,
+    sharing.area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
   return { nodes: besideOverview(game, nodes, home), focus: heading };

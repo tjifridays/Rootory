@@ -56,6 +56,7 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D36 | On a phone, S2 and S3 show the tree at the top, and the question and answers below it use the full width. The tree is the same wide one as on a laptop, with its height beside it, so the tall tree and its ruler are gone. The gear opens a menu with Collection, Eras and Settings. This replaces the phone half of D25 and D33. Decided on 1 January 2027 | tan found the phone layout cramped: the tree took a third of the width, and pages were taller than the screen | tan |
 | D37 | The Jade look is taken out. Three looks in traditional Chinese colours join Cinnabar and Porcelain: Lotus pink, Peacock blue and Imperial purple. This replaces the looks in D30. A player who wore Jade is back in gold until they choose again. Decided on 1 January 2027 | tan did not want jade. From the third fruit to the seventh, at 30 to 90 m, each fruit brings one new look | tan chose the colours; the fruit numbers are proposed |
 | D38 | S2 and S3 show the game's name, Rootory, at the top left, with the era below it. On a laptop, S4 and S5 show it too, above the tree. The name is also the home button: it opens S1, keeps all progress, and **Continue** goes back to the same question or answer. Decided on 1 January 2027 | tan asked for the name on the answering page. Screenshots of the game then always carry its name | tan asked for the name and the home button; the place, and returning to the same question, are proposed |
+| D39 | Sharing gives a PNG picture, not a message and a link. There are three: the tree with all 12 guardians (S4), a new guardian and a new fruit (S8). A phone opens its share menu, and a computer saves the file. This replaces the copied message in D26 and D32. Decided on 1 January 2027 | tan's choice. A picture shows the tree and the animals. It carries the game's name but no address, as tan asked | tan chose the pictures; saving on a computer is proposed |
 
 ## 3. Problem and target users
 
@@ -132,9 +133,9 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button that is remembered. No movement for players who ask for reduced motion |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
-| F18 | Animal legends | P2 | Each animal has a short story with a source. Tapping an owned guardian zooms in its card, with the story on the back. A new guardian can be shared with friends |
+| F18 | Animal legends | P2 | Each animal has a short story with a source. Tapping an owned guardian zooms in its card, with the story on the back. A new guardian can be shared with friends as a picture |
 | F19 | Tree fruits and guardian looks | P1 | Gold fruits grow on the tree at the heights in section 4, each with a pop-up. With enough fruits, the player chooses a new look for all guardians in the Collection |
-| F20 | Share my tree | P1 | One button copies a message with the tree's height, the guardian count and the game's link |
+| F20 | Share my tree | P1 | One button shares a PNG picture with the tree, its height and the 12 guardians. A new fruit has its own picture |
 | F21 | Opening animation | P1 | After Start, four short scenes link the legends, the World Tree, history and the game in about 12 seconds. It can be skipped at once, and is still for players who ask for reduced motion |
 
 ### Eras
@@ -172,7 +173,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 - The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, whether sound is on, and the chosen guardian look.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
-- **Share my tree** (F20) copies only the tree's height, the guardian count and the public link. The player decides where to paste it. **Share with friends** (F18) does the same with the new guardian's name and the guardian count.
+- **Share my tree** (F20) and **Share with friends** (F18, F20) make a picture on the player's device, with only the tree, its height, the guardians and the game's name. The game uploads it nowhere. The player decides who gets it.
 - Vercel and Supabase may keep technical records, such as IP addresses and browser types.
 - Players can delete their progress with the Reset button. Progress unused for 12 months is deleted (proposed).
 - A player who clears their browser data cannot get their progress back.
