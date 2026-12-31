@@ -11,6 +11,7 @@
 | `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and laptop 1280 by 720 for S2 and 1280 by 670 for S1 |
 | `guardians/` | The 12 animals |
 | `art/` | The tree, fruits, globe, lantern, hills, clouds and landmarks |
+| `share/` | Examples of the pictures that players share |
 | `story/` | The story puzzle: one picture in four parts, `1.svg` to `4.svg` |
 | `tokens.css` | Colours and sizes |
 
@@ -33,35 +34,35 @@ The file name is the animal's `id` in `supabase/seed.sql`. All 12 use the same 2
 | `tiger-dark.svg` | Dark, for the lantern on S2 |
 | `tiger-locked.svg` | Outline, for locked places in Collection. Still write "Locked" below it |
 
-**Looks (F19).** `tiger-jade.svg` and `tiger-dark-jade.svg` are the gold and dark drawings in another colour, for each look in `supabase/seed.sql`. The shapes are the same.
+**Looks (F19).** `tiger-lotus.svg` and `tiger-dark-lotus.svg` are the gold and dark drawings in another colour, for each look in `supabase/seed.sql`. The shapes are the same.
 
 | Look | On dark screens: shape, cuts | On the lantern: shape, cuts |
 |---|---|---|
-| `jade` | `#7ddcaa`, `#0b2f2a` | `#14614a`, `#f3d89a` |
+| `lotus` | `#f5a9c4`, `#4a1030` | `#9a2f62`, `#f3d89a` |
+| `peacock` | `#58c4f0`, `#05263f` | `#0b5a8a`, `#f3d89a` |
 | `cinnabar` | `#f0775a`, `#3a0f0c` | `#9c2a17`, `#f3d89a` |
+| `purple` | `#c8a6f0`, `#2a1245` | `#5a2a86`, `#f3d89a` |
 | `porcelain` | `#f2f6fb`, `#2456a6` | `#1f4c96`, `#f2f6fb` |
 
 On S4 the looks have no wireframe. They are two by two cards between the guardians and Share my tree, and the worn one has a light gold outline.
 
 ## The tree
 
-The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in `tree-tall`, and to `20.svg` in `tree-wide`. `tree-tall` also has `30.svg`, `50.svg` and `100.svg`, for a tree too tall to show whole.
+The file name is the height in metres, from `0.svg` (a seedling) to `20.svg` in `tree-wide`. `tree-tall` goes to `29.svg`, and also has `30.svg`, `50.svg` and `100.svg`.
 
 | Folder | Use it | Box | Foot of the tree |
 |---|---|---|---|
-| `art/tree-tall/` | S2 and S3 on a phone, beside the height ruler | 180 by 680 | Middle, 24 above the bottom |
-| `art/tree-wide/` | S6 and S7, and S2 to S5 on a laptop, as the main picture. On S1, only in the opening and, on a phone, as the seedling below the first guardian | 440 by 570 | Middle, 30 above the bottom |
+| `art/tree-tall/` | Only the close view on S8, with `50.svg` and `100.svg`. S2 used the others until tan changed the phone layout (D37) | 180 by 680 | Middle, 24 above the bottom |
+| `art/tree-wide/` | S2 to S7, and the opening. On S1, only as the seedling below the first guardian, on a phone | 440 by 570 | Middle, 30 above the bottom |
 
-- On S2 on a phone the ruler shows 0 to 10 m, at 56 pixels a metre.
-- **Built, but not drawn on a wireframe:** from 11 m the ruler shows 0 to 20 m, at 28 pixels a metre. From 21 m it shows 0 to 30 m, at about 19 pixels a metre. The tree still fits, and the ground stays in view.
-- **From 30 m, on a phone,** the view climbs with the treetop. Use `30.svg` with `art/clouds.svg` in place of the ground. The box is 130 by 540, the treetop is 30 from the top, and the trunk runs out at the bottom behind the clouds.
-- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to six on the tall tree and eight on the wide one, while S4 counts them all. Use `30.svg` at every height from 30 m. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- **The fruits** (F19) are drawn over the tree by the code: a peach, then a golden apple, in turn. They hang on the tips of branches, up to eight, while S4 counts them all. They have the colour of the chosen look (D41): `fruit-peach-lotus.svg`, and for the close view `tree-tall/50-lotus.svg`, are the gold drawings in another colour, with a lighter tint for the leaves. `50.svg` and `100.svg` already hold fruits, so they are used only for the close view on S8. The heights come from the database.
+- The tree is gold with a black edge (`#04090c`), and each leaf has a thin one (D41). Older pictures show it without.
 - `tree-wide` stays at `20.svg` above 20 m.
 - The dark tree behind the words of S1 is another drawing, `art/tree-welcome.svg`. It never changes with the height.
 
 ## Other drawings
 
-`art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/tree-welcome.svg` (the dark tree behind the words of S1: 540 by 825, its foot in the middle, 10 above the bottom), `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda`, which stand apart along the hills of S1 on a laptop. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
+`art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/tree-welcome.svg` (the dark tree behind the words of S1: 540 by 825, its foot in the middle, 10 above the bottom), `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/hill-top.svg` (the edge of the ground on S2 and S3 on a phone), `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda`, which stand apart along the hills of S1 on a laptop. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
 
 ## The story puzzle
 
@@ -115,12 +116,20 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 ### 2. Answer questions
 
+**On a phone, tan changed the layout of S2 and S3 after the pictures in this part were drawn (D37).** These pictures of the game show the layout to follow: [question](screens/S2Phone.png), [menu](screens/S2Menu.png) and [answer](screens/S3Phone.png).
+
+- The tree stands at the top right, on the ground. The game's name, which is the home button, is at the top left (D39), with the era, what the next era needs and the height below it. On a phone 690 pixels tall or less, the height is beside the name.
+- The question and its answers are below, as wide as the screen. Two answers sit side by side.
+- The gear opens the menu: Collection, Eras and Settings, each with a line icon. The gear turns gold and the screen behind goes dim.
+- On S3 the tree is smaller, and **Next** stays in view.
+
+The other pictures below still show the colours, the labels and the states.
+
 #### S2 Question
 
 [Picture](screens/S2Question.png) · [Page](screens/S2Question.html)
 
-- Question at the top right, answers below it, and the tree as a height ruler on the left.
-- What the next era still needs is at the top left, above its mark on the ruler.
+- What the next era still needs is at the top left.
 - Questions over 90 letters use 17 px text so they stay above the guardians.
 - The two guardians on display are shown, on the same sides as on S1 (F22). All of them are in Collection.
 
@@ -272,6 +281,8 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 ### 5. A very tall tree
 
+*The first three pictures are history: since D37 every screen shows the whole tree, without clouds or a ruler. Their fruits still show the style.*
+
 #### S2 Question: 30 m
 
 [Picture](screens/S2Tall30.png) · [Page](screens/S2Tall30.html)
@@ -312,9 +323,10 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 
 [Picture](screens/S2Laptop.png) · [Page](screens/S2Laptop.html)
 
-- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree, without the ruler, and writes the height above it. The hills stay at every height.*
+- *tan changed the tree after this picture was drawn (D33). A laptop shows the wide tree, without the ruler, and writes the height above it. The hills stay at every height. A phone now does the same (D37).*
 - Two parts: the tree on the left, the question and answers on the right. Nothing scrolls.
 - The answers sit two by two. The numbers show which key to press, 1 to 4.
+- The game's name is at the top left, above the era (D39). The picture is older and does not show it.
 - Collection, Eras, Mute and Settings move to the top right, as on most websites.
 - The colours, other drawings and wording are the same as on the phone.
 - How the other screens follow it: the left part stays, and the right part changes.
@@ -336,14 +348,15 @@ Phone: [Picture](screens/S1Error.png) · [Page](screens/S1Error.html). Laptop: [
 - With only the first guardian, the hint about the next guardian stays above the button.
 - On a laptop, the button sits below the two rows of guardians.
 
-#### S4 Collection: message copied
+#### The pictures to share
 
-[Picture](screens/S4Shared.png) · [Page](screens/S4Shared.html)
+**Since D40 the button shares a picture, not a message with a link.** The picture above and `S4Shared` are older. The game draws these, 1080 by 1350 pixels:
 
-- The button shows a tick and "Copied" for a few seconds, then goes back.
-- The box shows the message. The game's link is copied after it.
-- The height and guardian count come from the database.
-- If copying fails, the box says "Copying did not work. Select this text and copy it." and includes the link.
+- [The collection](share/collection.png): the tree with its fruits and height, and all 12 guardians in the chosen look. Locked ones are outlines.
+- [A new fruit](share/fruit.png): the whole tree, with the new fruit large beside it.
+- [A new guardian](share/guardian.png): the guardian on the globe.
+- Each has the game's name and slogan at the bottom, and no address.
+- On S8, the new fruit has the same outline **Share with friends** button as a new guardian.
 
 ## Not drawn yet
 

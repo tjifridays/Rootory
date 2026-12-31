@@ -55,6 +55,11 @@ All decisions were made on 31 December 2026, unless the row gives another date. 
 | D34 | A short opening (F21) links the guardian legends to the World Tree, then to history and the game. It plays once after **Start**, lasts about 12 seconds and can be skipped. The four lines are fixed wording in the code, like the pitch, and name no animal. Decided on 1 January 2027 | The legends bring light, seeds, rain and spring, which are what a tree needs. After Start, the guardians come from the backend and nothing new is stored. The 30-second goal in section 3 is kept by skipping: a player who watches it all may take a little longer | tan asked for it; the script and the details are proposed |
 | D35 | The Welcome screen has a new look (F01). The title and the button are in the middle on every screen size, with the globe and the buildings behind them. A dark tree stands behind the words: always the same drawing, which never follows the player's height and shows no fruits. The guardians stand on the front hill, one on each side of the trunk. The slogan, under the title, is "Grow a World Tree through the stories of humanity". Decided on 1 January 2027 | tan's choice. The title is the first thing a visitor reads, and the height is still written there | tan |
 | D36 | The player chooses which two guardians are on display (F22). At first they are the two most recently unlocked, with the newest on the right. Tapping an owned guardian in the Collection shows its story and two buttons, **Left** and **Right**. The pair is the same on every screen. When a new guardian arrives, only the one on the right changes, to the new one. The choice stays on the device as `rootory.pair`, and Reset clears it. Decided on 1 January 2027 | tan's choice. Players can show their favourites and still see each new guardian. Like the look (D31), it is a choice for the device, so the database does not change | tan chose the rules; how it is saved is proposed |
+| D37 | On a phone, S2 and S3 show the tree at the top, and the question and answers below it use the full width. The tree is the same wide one as on a laptop, with its height beside it, so the tall tree and its ruler are gone. The gear opens a menu with Collection, Eras and Settings. This replaces the phone half of D25 and D33. Decided on 1 January 2027 | tan found the phone layout cramped: the tree took a third of the width, and pages were taller than the screen | tan |
+| D38 | The Jade look is taken out. Three looks in traditional Chinese colours join Cinnabar and Porcelain: Lotus pink, Peacock blue and Imperial purple. This replaces the looks in D30. A player who wore Jade is back in gold until they choose again. Decided on 1 January 2027 | tan did not want jade. From the third fruit to the seventh, at 30 to 90 m, each fruit brings one new look | tan chose the colours; the fruit numbers are proposed |
+| D39 | S2 and S3 show the game's name, Rootory, at the top left, with the era below it. On a laptop, S4 and S5 show it too, above the tree. The name is also the home button: it opens S1, keeps all progress, and **Continue** goes back to the same question or answer. Decided on 1 January 2027 | tan asked for the name on the answering page. Screenshots of the game then always carry its name | tan asked for the name and the home button; the place, and returning to the same question, are proposed |
+| D40 | Sharing gives a PNG picture, not a message and a link. There are three: the tree with all 12 guardians (S4), a new guardian and a new fruit (S8). A phone opens its share menu, and a computer saves the file. This replaces the copied message in D26 and D32. Decided on 1 January 2027 | tan's choice. A picture shows the tree and the animals. It carries the game's name but no address, as tan asked | tan chose the pictures; saving on a computer is proposed |
+| D41 | The tree stays gold and gets a black edge. Its fruits take the colour of the guardians: the look that the player chose (F19), on every screen and in the shared pictures. In the gold look the fruits are gold too. Decided on 1 January 2027 | tan's choice, after a preview with a coloured tree and gold fruits | tan |
 
 ## 3. Problem and target users
 
@@ -98,7 +103,7 @@ All three types count equally towards progress. About one question in four is a 
 | Era 2 opens at | 10 m and 3 animals | 50 m and 9 animals |
 | Era 3 opens at | 20 m and 5 animals | 100 m and 9 animals |
 | Tree fruits grow at (F19) | Every 10 m up to 50 m, then every 20 m up to 100 m, then every 30 m, and 10 m more for each further 50 m: 10, 20, 30, 40, 50, 70, 90, 110, 140, 170, 210, 260 m… | The same (proposed) |
-| Guardian looks (F19) | Jade at 3 fruits, Cinnabar at 5, Porcelain at 7 | The same (proposed) |
+| Guardian looks (F19) | Lotus pink at 3 fruits, Peacock blue at 4, Cinnabar at 5, Imperial purple at 6, Porcelain at 7 | The same (proposed) |
 
 **Animals, in both modes:**
 
@@ -131,9 +136,9 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button that is remembered. No movement for players who ask for reduced motion |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
-| F18 | Animal legends | P2 | Each animal has a short story with a source. Tapping an owned guardian zooms in its card, with the story on the back. A new guardian can be shared with friends |
+| F18 | Animal legends | P2 | Each animal has a short story with a source. Tapping an owned guardian zooms in its card, with the story on the back. A new guardian can be shared with friends as a picture |
 | F19 | Tree fruits and guardian looks | P1 | Gold fruits grow on the tree at the heights in section 4, each with a pop-up. With enough fruits, the player chooses a new look for all guardians in the Collection |
-| F20 | Share my tree | P1 | One button copies a message with the tree's height, the guardian count and the game's link |
+| F20 | Share my tree | P1 | One button shares a PNG picture with the tree, its height and the 12 guardians. A new fruit has its own picture |
 | F21 | Opening animation | P1 | After Start, four short scenes link the legends, the World Tree, history and the game in about 12 seconds. It can be skipped at once, and is still for players who ask for reduced motion |
 | F22 | Choose two guardians | P1 | In the Collection, the player puts an owned guardian on the left or on the right of the tree. The same two stand on Welcome and in the lantern, also after a refresh. A new guardian takes the right place |
 
@@ -172,7 +177,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 - The database keeps an anonymous ID with that player's progress: animals, correct answers, open eras and questions seen. The browser remembers the ID, whether sound is on, the chosen guardian look and the two guardians on display.
 - The Welcome screen says this before the player presses Start.
 - The game asks for no name, email, age or location, and includes no ads or tracking.
-- **Share my tree** (F20) copies only the tree's height, the guardian count and the public link. The player decides where to paste it. **Share with friends** (F18) does the same with the new guardian's name and the guardian count.
+- **Share my tree** (F20) and **Share with friends** (F18, F20) make a picture on the player's device, with only the tree, its height, the guardians and the game's name. The game uploads it nowhere. The player decides who gets it.
 - Vercel and Supabase may keep technical records, such as IP addresses and browser types.
 - Players can delete their progress with the Reset button. Progress unused for 12 months is deleted (proposed).
 - A player who clears their browser data cannot get their progress back.

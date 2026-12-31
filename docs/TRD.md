@@ -62,6 +62,7 @@ js/
   backend.js          the only file that talks to Supabase (already written)
   config.js           settings, section 4 (already written)
   remember.js         one choice kept on this device, or in memory if storage is blocked
+  picture.js          the PNG pictures that players share, drawn on their device (F20)
   sound.js            the unlock sound, and this device's sound setting (F15)
 design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
@@ -225,9 +226,9 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F15 | P1 | Auto, Hand | An unlock plays sound and animation. After muting and refreshing, it is silent. `tests/sound.test.js` checks the setting, Reset, and blocked or missing sound |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
-| F18 | P2 | Backend, Auto, Hand | All 12 animals have a story and an `https` source, and players receive only those of guardians they own. An owned guardian opens its card, and Close and Escape return to it. **Share with friends** appears only for a new guardian, with the backend's name and numbers. `tests/legend.test.js` checks S4, S8 and S9, and that `seed.sql` matches `docs/Guardian Stories.md` |
-| F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, and that every look has its drawings |
-| F20 | P1 | Frontend, Hand | The copied message has the backend's height and guardian count, and the page's own address. If copying fails, the text is shown |
+| F18 | P2 | Backend, Auto, Hand | All 12 animals have a story and an `https` source, and players receive only those of guardians they own. An owned guardian opens its card, and Close and Escape return to it. **Share with friends** appears for a new guardian and a new fruit. `tests/legend.test.js` checks S4, S8 and S9, and that `seed.sql` matches `docs/Guardian Stories.md` |
+| F19 | P1 | Backend, Auto | Fruits unlock at 10, 20, 30, 40, 50, 70, 90, 110, 140, 170 and 210 m, once each. At 10 m the order is guardian, piece, fruit, era. `tests/fruit.test.js` checks S2, S4 and S8, the colour of the fruits, and that every look has its drawings |
+| F20 | P1 | Auto, Hand | The three pictures have the backend's height, guardians and look, and only the picture is shared, without a message or a link. A computer saves it, and a failure can be tried again. `tests/share.test.js` checks this. By hand: the share menu opens on a real phone |
 | F21 | P1 | Auto, Hand | After Start, the opening leads to the guardian reveal when it ends, when it is skipped and with Escape. A late end changes nothing. A returning player never sees it. `tests/opening.test.js` checks this. By hand: a new player who skips it answers the first question within 30 seconds |
 | F22 | P1 | Auto, Hand | The newest two guardians are on display until the player chooses. S1, S2 and S4 show the same pair on the same sides, also after a refresh. A new guardian changes only the right one. A damaged choice gives the newest two, and Reset clears it. `tests/pair.test.js` checks this |
 
@@ -238,7 +239,7 @@ The backend tests also cover owning all 12 guardians, running out of questions, 
 1. **No hardcoding (auto):** no file in `js/` contains a question, an animal's name, an emoji from the database or an era's name.
 2. **Backend down (auto and hand):** a failed call keeps the screen, shows the message and works after **Try again**.
 3. **Speed (hand):** someone who has not seen the game answers their first question within 30 seconds.
-4. **Keyboard and contrast (auto and hand):** `tests/keyboard.test.js` checks Escape, Back and the pop-ups, and `tests/contrast.test.js` checks the text colours. By hand, play from S1 to Era 2 without a mouse, with visible focus throughout.
+4. **Keyboard and contrast (auto and hand):** `tests/keyboard.test.js` checks Escape, Back and the pop-ups, `tests/menu.test.js` checks the phone's menu, `tests/home.test.js` checks the home button, and `tests/contrast.test.js` checks the text colours. By hand, play from S1 to Era 2 without a mouse, with visible focus throughout.
 5. **Outside requests (hand):** the browser's Network tab shows only the game's own address and its Supabase address.
 6. **Live database (hand):** `supabase/tests.sql` passes in the real project after the last change.
 

@@ -1,12 +1,13 @@
 // Keeps the current screen and the last game from the backend, and handles the clicks.
 import { connect } from './backend.js';
+import { drawPicture, sharePicture } from './picture.js';
 import { remembered } from './remember.js';
 import {
-  drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawSettings, drawWelcome,
+  drawCollection, drawEras, drawForgetful, drawGame, drawLegend, drawMenu, drawSettings, drawWelcome,
 } from './screens.js';
 import { isSoundOn, playUnlock, toggleSound } from './sound.js';
 import {
-  announcements, displayedGuardians, gameLink, hasSave, optionOrder, placeGuardian, startErrorText,
+  announcements, displayedGuardians, hasSave, optionOrder, placeGuardian, startErrorText, wornColour,
 } from './view.js';
 
 // The id of the look that the guardians wear. Like sound, it is a choice for this device.
@@ -19,14 +20,18 @@ const SLOGAN_STEPS = ['opening', 'new', 'starting', 'returning'];
 
 export function run({ main, pitch, screen }, connectBackend) {
   const browserHistory = globalThis.history;
+  // The laptop layout. style.css uses the same width.
+  const wide = globalThis.matchMedia?.('(min-width: 1000px)');
   let backend;
   let game = null;
   let turn = null; // The question on screen: its option order, the player's choice and the result.
+  let paused = null; // The turn that the player left with the home button. Continue goes back to it.
   let lastWelcome; // What S1 last showed, so that Back from Settings can show it again.
-  let away = null; // On S4, S5 and S6: draws the screen that they cover. The answer keys do nothing there.
+  let away = null; // On S4, S5, S6 and the phone's menu: draws the screen that they cover. The answer keys do nothing there.
   let isWorking = false; // S5 or S7 is waiting for the backend, and must stay open.
   let closePopup = null; // Closes S7 or S9 while it is open. S8 has only its own buttons.
   let popupButtons = null; // While S7, S8 or S9 is open, Tab moves only between these.
+  let isMenuOpen = false;
   let isForgetful = false; // True until the player closes the message about it.
 
   // `welcomeStep` is the step of S1, or nothing on every other screen.
@@ -58,10 +63,15 @@ export function run({ main, pitch, screen }, connectBackend) {
     else welcome(lastWelcome.step, lastWelcome.error);
   }
 
+  const isPhone = () => Boolean(wide) && !wide.matches;
+
+  const turnParts = () => drawGame(
+    { game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), chosen: chosenPair.get(), isPhone: isPhone() },
+    { choose, retry: send, next, openCollection, openEras, openSettings, openMenu, home, toggleSound, draw, share: sharePicture });
+
   // `focusOn` is the part to move the keyboard to: 'focus', 'collection', 'eras', 'settings', 'retry' or nothing.
   function drawTurn(focusOn) {
-    const parts = drawGame({ game, turn, isSoundOn: isSoundOn(), look: chosenLook.get(), chosen: chosenPair.get() },
-      { choose, retry: send, next, openCollection, openEras, openSettings, toggleSound, copy, link: link() });
+    const parts = turnParts();
     // Not over a pop-up, which covers everything else.
     show(turn.unlock ? parts : withNotice(parts), undefined, parts[focusOn]);
   }
@@ -77,15 +87,18 @@ export function run({ main, pitch, screen }, connectBackend) {
     browserHistory.back();
   }
 
+  // A screen that is opened from the phone's menu takes over the menu's step.
   function goAway(drawBelow) {
     away = drawBelow;
-    if (!isStepLeaving) addStep();
+    if (!isStepLeaving && !isMenuOpen) addStep();
+    isMenuOpen = false;
   }
 
   function forgetAway() {
     away = null;
     isWorking = false;
     closePopup = null;
+    isMenuOpen = false;
   }
 
   // `drawBelow` draws the same turn again, so the question, its option order and the answer stay as they were.
@@ -111,15 +124,25 @@ export function run({ main, pitch, screen }, connectBackend) {
     }
   }
 
-  // Only for a press on a Share button. An old browser, or a page without https, has no clipboard, so this fails.
-  const copy = async (text) => globalThis.navigator.clipboard.writeText(text);
-  const link = () => gameLink(globalThis.location.href);
+  // The picture that a Share button shares. The slogan is the one on S1.
+  const draw = ({ colour = wornColour(game, chosenLook.get()), ...subject }) =>
+    drawPicture(game, colour, pitch.textContent, subject);
+
+  // The Collection and Eras buttons are hidden on a phone, so the keyboard goes back to the gear there.
+  const backTo = (name) => () => drawTurn(isPhone() ? 'settings' : name);
+
+  function openMenu() {
+    goAway(backTo('settings'));
+    isMenuOpen = true;
+    const menu = drawMenu(withNotice(turnParts()).nodes, { close, openCollection, openEras, openSettings });
+    show(menu, undefined, menu.focus);
+  }
 
   function openCollection() {
-    goAway(() => drawTurn('collection'));
+    goAway(backTo('collection'));
     const pair = () => displayedGuardians(game, chosenPair.get());
     const parts = drawCollection(game, pair(), {
-      close, copy, link: link(), look: chosenLook.get(), chooseLook: chosenLook.set, read,
+      close, home, draw, share: sharePicture, look: chosenLook.get(), chooseLook: chosenLook.set, read,
     });
     show(parts, undefined, parts.focus);
 
@@ -143,12 +166,12 @@ export function run({ main, pitch, screen }, connectBackend) {
   // `change` is the switch on its way or failed: { era, step }, where step is working or failed.
   function eras(change) {
     isWorking = change?.step === 'working';
-    const parts = drawEras({ game, change }, { close, playEra });
+    const parts = drawEras({ game, change, look: chosenLook.get() }, { close, home, playEra });
     show(parts, undefined, parts.focus);
   }
 
   function openEras() {
-    goAway(() => drawTurn('eras'));
+    goAway(backTo('eras'));
     eras();
   }
 
@@ -173,7 +196,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     isWorking = resetStep === 'working';
     closePopup = resetStep ? cancelReset : null;
     const isUnreachable = !turn && lastWelcome.step === 'unreachable';
-    const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn() }, {
+    const parts = drawSettings({ game, isUnreachable, resetStep, isSoundOn: isSoundOn(), look: chosenLook.get() }, {
       close, reset, askReset: () => settings('asking'), cancelReset, toggleSound,
     });
     show(parts, undefined, parts[focusOn]);
@@ -200,6 +223,7 @@ export function run({ main, pitch, screen }, connectBackend) {
     forgetAway();
     removeStep();
     turn = null;
+    paused = null;
     chosenLook.set(''); // The next game starts in gold, with its own guardians.
     chosenPair.set('');
     welcome('new');
@@ -212,8 +236,21 @@ export function run({ main, pitch, screen }, connectBackend) {
   }
 
   function play() {
-    ask();
+    if (paused) turn = paused;
+    else ask();
+    paused = null;
     drawTurn();
+  }
+
+  // The game's name. The question, or its answer and what it unlocked, waits until the player presses Continue.
+  function home() {
+    if (away) {
+      forgetAway();
+      removeStep();
+    }
+    paused = turn;
+    turn = null;
+    welcome('returning');
   }
 
   // Each press shows the next announcement. After the last one comes the new question.
@@ -332,6 +369,11 @@ export function run({ main, pitch, screen }, connectBackend) {
 
   document.addEventListener('keydown', onKey);
   globalThis.addEventListener('popstate', onHistory);
+  // A window that crosses the limit gets the buttons of its new layout.
+  wide?.addEventListener('change', () => {
+    if (isMenuOpen) close();
+    else if (turn && !away) drawTurn();
+  });
   // After a refresh on S4, S5 or S6, the step is still there but the screen is not.
   if (browserHistory.state?.isOpen) removeStep();
   return load();

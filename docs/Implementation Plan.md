@@ -172,7 +172,7 @@ To start fresh, close any private windows and open the link in a new one.
 
 - [ ] **Claude:** third era, Connected Worlds (F13). It needs at least 15 new checked questions first. *Test: with 20 right in a row, Era 3 opens at 20 m and 5 guardians.*
 - [x] **Claude:** question collector script (F12). Leave this late, because the questions you need already exist. *Test: Claude runs it once. Drafts appear in `drafts/`, and the game's questions are unchanged.*
-- [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Jade can be chosen at 30 m.*
+- [x] **Claude:** tree fruits (F19), and the guardian looks that they unlock. The first fruit now comes at 10 m. *Test: `supabase/tests.sql` shows fruits unlocking at 10, 20, 30, 40, 50, 70 m and so on. In the game, a fruit appears at 10 m, and Lotus pink can be chosen at 30 m.*
 
 - [ ] **You check: approved (4B, only if built)**
 
@@ -230,6 +230,7 @@ To start fresh, close any private windows and open the link in a new one.
 - [x] **Claude:** add the opening animation (F21, P1). Do this last, and only with a working version online. The script is in [Opening Animation.md](Opening%20Animation.md), and the prompt is `prompts/6E_opening_animation.md`.
 - [x] **Claude:** put the title and button of the Welcome screen in the middle, with the tree behind (F01). The prompt is `prompts/6F_welcome_screen.md`.
 - [x] **Claude:** let the player choose the two guardians on display (F22, P1). The prompt is `prompts/6G_choose_guardians.md`.
+- [x] **Claude:** give phones a roomier question screen and a menu under the gear (D37), change the guardian looks (D38), make the game's name the home button (D39), share pictures instead of a link (D40), and give the tree a black edge and fruits in the guardians' colour (D41). *After it is online, run `supabase/seed.sql` and then `supabase/tests.sql`.*
 
 ### Tests
 
@@ -243,6 +244,11 @@ To start fresh, close any private windows and open the link in a new one.
 - [X] If F21 was built: open the link in a private window and press **Start**. The opening plays and leads to your guardian. Do it again and press **Skip to your guardian**. You reach the first question within 30 seconds.
 - [ ] After 6F: open the link on your laptop and on your phone. The title, slogan and button are in the middle with a dark tree behind them, and every word is easy to read. Your two newest guardians stand on the hill and face each other.
 - [ ] If F22 was built: with at least 3 guardians, open Collection, tap one that is not on display and press **Left**. It is on the left in the lantern and, after a refresh, on the Welcome screen. Unlock another guardian: only the one on the right changes.
+- [ ] If D37 was built: on your phone, the question and its answers fit without scrolling. Press the gear, open Collection, Eras and Settings in turn, and press **Back** each time. The same question is still there.
+- [ ] If D40 was built: open Collection on your phone and press **Share my tree**. The share menu opens with a picture of your tree and guardians. On your laptop, the picture is saved in your downloads.
+- [ ] If D41 was built: open Collection and choose another look. The guardians and the fruits change colour together. The tree stays gold, with a black edge.
+- [ ] If D39 was built: answer a question, then press **Rootory** at the top left. The start page opens with your height and guardians. Press **Continue**, and the same answer is still there.
+- [ ] If D38 was built: open Collection. The looks are Gold, Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain, and Jade is gone.
 
 - [X] **You check: approved**
 
@@ -309,7 +315,7 @@ Do not build these before submitting.
 
 - [ ] Second device (F16). Follow [Backend Schema.md](Backend%20Schema.md), section 8.
 - [ ] Classic mode with the original rules (F17).
-- [x] Animal legends (F18), built early because tan asked: tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian, press **Share with friends** and paste into a chat.*
+- [x] Animal legends (F18), built early because tan asked: tap a guardian to read its story on the back of its card, and share a new guardian with friends. The stories are ready in [Guardian Stories.md](Guardian%20Stories.md). Use `prompts/8C_animal_legends.md`. *Test: tap an owned guardian. Its card zooms in, turns over and is easy to read. Unlock a guardian and press **Share with friends**. You get a picture of it.*
 
 ## Where each feature is built
 

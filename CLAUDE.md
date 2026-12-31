@@ -64,6 +64,7 @@ index.html, style.css     the only page
 js/                       draws the screens and sends the player's choices
 js/backend.js             the only file that talks to the backend
 js/remember.js            one choice kept on this device, such as sound, the guardian look or the pair on display
+js/picture.js             the PNG pictures that a player shares
 js/sound.js               the unlock sound, and this device's sound setting
 js/config.js              the database address and public key
 design/                   the approved look: wireframes, drawings, colours and sizes

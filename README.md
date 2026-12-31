@@ -16,12 +16,12 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 |---|---|
 | Start a game | A World Tree and one random guardian |
 | Answer correctly | The tree grows 1 m |
-| Get 5 right in a row | A new guardian, which you can share with friends |
+| Get 5 right in a row | A new guardian, with a picture that you can share with friends |
 | Tap a guardian in your Collection | Its legend, on the back of its card, and its place beside your tree |
 | Make a mistake on the way | Your correct answers still count, but that guardian now needs 10 |
 | Grow another 5 m, up to 20 m | A piece of the story puzzle, "The Silk Road" |
 | Reach 10 m, 20 m, 30 m and so on | A golden fruit. After 50 m they grow further apart |
-| Grow 3, 5 and 7 fruits | A new look for your guardians: Jade, Cinnabar and Porcelain |
+| Grow 3, 4, 5, 6 and 7 fruits | A new look for your guardians and fruits: Lotus pink, Peacock blue, Cinnabar, Imperial purple and Porcelain |
 | Reach 10 m with 3 guardians | Era 2, Classical Empires |
 
 **The quickest way to see the main features:** get 10 right in a row. That brings two new guardians, two story pieces and the first fruit, and opens Era 2.
@@ -31,7 +31,7 @@ Its signature idea is **surprising timelines**: people who seem to belong to dif
 - A wrong answer never shrinks the tree.
 - **Collection** shows your guardians, their looks and the story puzzle. Tap a guardian and press **Left** or **Right** to put it beside your tree. A new guardian always takes the right place. Press a look to change every guardian's colour. Press a piece to read its story and find its source.
 - **Eras** lets you return to an earlier era.
-- **Share my tree**, in the Collection, copies a short message with your tree's height, your guardian count and the game's link. You choose where to paste it, and nothing else is shared.
+- **Share my tree**, in the Collection, makes a picture of your tree and guardians. A new guardian and a new fruit have their own pictures. Your device draws them, and you choose who gets them. Nothing is uploaded by the game.
 - A short sound plays when something unlocks. Press the loudspeaker to mute it. **Settings** has the same switch.
 - Your progress is saved, so you can close the page and press **Continue** later in the same browser.
 

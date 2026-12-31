@@ -154,18 +154,6 @@ export function storyProgress({ mode, save }) {
   return { blanks, text: `${found} of ${found + blanks} pieces. ${rest}` };
 }
 
-export const shareText = (save) =>
-  `My World Tree is ${heightText(save)} tall with ${guardianCountText(save)}. Can you beat it?`;
-
-export const foundText = (game, animal) =>
-  `I found the ${animal.name} in Rootory! I now have ${guardianTotalText(game)}. Which one will guard your tree?`;
-
-// The page's own address, without anything after ? or #.
-export function gameLink(address) {
-  const { origin, pathname } = new URL(address);
-  return origin + pathname;
-}
-
 // `kind` is nothing, locked or dark. `colour` is the id of a look, or nothing for the original gold.
 export const guardianDrawing = (animal, kind, colour) =>
   `./design/guardians/${[animal.id, kind, colour].filter(Boolean).map(encodeURIComponent).join('-')}.svg`;
@@ -245,53 +233,22 @@ export function isAllowedLink(address) {
   }
 }
 
-// The tall tree of S2 and its ruler, in the units of the drawings: see "The tree" in design/README.md.
-// From this height the treetop is above the clouds, and the ground is out of sight.
-export const CLOUD_HEIGHT = 30;
-const RULER = { ground: 626, length: 560 };
-const TALL_BOX = { x: 0, y: 0, width: 180, height: 680 };
-const CLOUD_BOX = { x: 24, y: 104, width: 130, height: 540 };
+const inColour = (name, colour) => `./design/art/${colour ? `${name}-${encodeURIComponent(colour)}` : name}.svg`;
 
-// `labelY` is where the height is written, and `rulerTop` is the number at the top of the ruler.
-export function tallTree(height) {
-  const drawing = `./design/art/tree-tall/${Math.min(height, CLOUD_HEIGHT)}.svg`;
-  if (height >= CLOUD_HEIGHT) return { drawing, box: CLOUD_BOX, labelY: 96 };
-  const metres = [10, 20, 30].find((top) => height <= top);
-  const labelY = Math.min(RULER.ground - (RULER.length * height) / metres - 30, 562);
-  // The height would cover the ruler's number.
-  return { drawing, box: TALL_BOX, labelY, rulerTop: height <= 0.85 * metres ? metres : undefined };
-}
+// A peach and a golden apple in turn, in the colour of the guardians. `colour` is the id of a look, or nothing for gold.
+export const fruitDrawing = (number, colour) => inColour(number % 2 ? 'fruit-peach' : 'fruit-apple', colour);
 
-// Where the fruits hang: on the tips of branches. On a whole tree, `up` is the part of its height below the fruit.
-const TREE_SPOTS = [{ up: 0.33, x: 49 }, { up: 0.42, x: -38 }, { up: 0.24, x: -42 }, { up: 0.54, x: 48 }];
-const CLOUD_SPOTS = [[89, 257], [29, 328], [101, 402], [26, 184], [85, 111], [29, 476]];
-const FRUIT = { width: 29, height: 35 };
+// The same fruit on its branch, seen close.
+export const branchDrawing = (number, colour) => inColour(`tree-tall/${number % 2 ? 50 : 100}`, colour);
 
-export const fruitDrawing = (number) => `./design/art/fruit-${number % 2 ? 'peach' : 'apple'}.svg`;
-
-// The same for the wide tree, in the units of its drawings. Until 20 m it has one fruit, and its branches still grow.
+// Where the fruits hang: on the tips of branches, in the units of the tree's drawings. Until 20 m the branches still grow.
 const WIDE_SPOTS = [[371, 406], [86, 420], [380, 335], [104, 268], [268, 296], [150, 200], [330, 210], [205, 330]];
 const WIDE_FRUIT = { width: 50, height: 60 };
 export const WIDE_BOX = { width: 440, height: 570 };
 
-export function wideTreeFruits({ height, fruits = 0 }) {
+// The first fruits only, if there are more than places.
+export function wideTreeFruits({ height, fruits = 0 }, colour) {
   const isGrown = height >= 20;
-  return WIDE_SPOTS.slice(0, fruits).map(([x, y], index) => ({ drawing: fruitDrawing(index + 1), box: {
+  return WIDE_SPOTS.slice(0, fruits).map(([x, y], index) => ({ drawing: fruitDrawing(index + 1, colour), box: {
     x: x - (isGrown ? 0 : 3 * (20 - height)) - WIDE_FRUIT.width / 2, y: y - 6, ...WIDE_FRUIT } }));
 }
-
-// The first fruits only, if there are more than places.
-export function treeFruits({ height, fruits = 0 }) {
-  const whole = () => {
-    const metres = [10, 20, 30].find((top) => height <= top);
-    const part = height / metres;
-    return TREE_SPOTS.map(({ up, x }) => [90 + x * (0.5 + part / 2), RULER.ground - RULER.length * part * up]);
-  };
-  const spots = height >= CLOUD_HEIGHT ? CLOUD_SPOTS.map(([x, y]) => [CLOUD_BOX.x + x, CLOUD_BOX.y + y]) : whole();
-  return spots.slice(0, fruits).map(([x, y], index) => (
-    { drawing: fruitDrawing(index + 1), box: { x: x - FRUIT.width / 2, y: y - 4, ...FRUIT } }));
-}
-
-// Eleven marks. Every fifth one is longer.
-export const rulerMarks = Array.from({ length: 11 }, (_, index) => (
-  { y: RULER.ground - (RULER.length * index) / 10, isLong: index % 5 === 0 }));

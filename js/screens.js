@@ -1,11 +1,11 @@
 // One drawing function per screen. Each returns the elements to show, and app.js puts them on the page.
 import { CREDITS_URL } from './config.js';
 import {
-  CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
-  changeTexts, collectionHint, colourOf, currentEra, displayedGuardians, eraCards, eraTitle, firstGuardian, foundText,
+  CHANGE_ERROR_TEXT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, WIDE_BOX,
+  branchDrawing, changeTexts, collectionHint, colourOf, currentEra, displayedGuardians, eraCards, eraTitle, firstGuardian,
   fruitCountText, guardianCountText, guardianDrawing, guardianProgressText, guardianSlots, guardianText, guardianTotalText,
   hasSave, heightText, isAllowedLink, lookChoices, lookFromFruit, nextEraText, nextFruitText, openingLines,
-  resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, treeFruits, wideTreeDrawing,
+  resetText, storyDrawing, storyProgress, wideTreeDrawing,
   wideTreeFruits, wornColour,
 } from './view.js';
 
@@ -74,9 +74,8 @@ function svg(name, attributes) {
   return node;
 }
 
-// The bottom of every screen: the two hills of design/art/hills.svg. On a phone, clouds hide them around a tall tree.
-// They are drawn here because a picture would not stretch to the width of the window.
-function ground(isCloudy) {
+// The bottom of every screen: the two hills of design/art/hills.svg. They are drawn here because a picture would not stretch to the width of the window.
+function ground() {
   const hill = (className, line) => {
     const node = svg('svg',
       { class: `hill ${className}`, viewBox: '0 0 390 260', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
@@ -84,7 +83,6 @@ function ground(isCloudy) {
     return node;
   };
   return [
-    ...(isCloudy ? [element('div', 'clouds')] : []),
     hill('back-hill', 'M-5 10C70.2 36 132.6 10 202.8 24S327.6 36 395 10'),
     hill('front-hill', 'M-5 102C70.2 76 132.6 102 202.8 90S327.6 76 395 102'),
   ];
@@ -98,38 +96,18 @@ const treeName = ({ height, fruits }) => `World Tree: ${height} m${fruits ? `, $
 
 const fruitImages = (fruits) => fruits.map(({ drawing, box }) => svg('image', { class: 'fruit', href: drawing, ...box }));
 
-// The whole tree with its fruits: the main picture of S6 and S7, and of S2 to S5 on a laptop.
-function wideTree({ height, fruits }) {
+// The whole tree with its fruits, which have the colour of the guardians.
+function wideTree({ height, fruits }, colour) {
   const { width, height: tall } = WIDE_BOX;
   const scene = svg('svg', { class: 'wide-tree', viewBox: `0 0 ${width} ${tall}`, preserveAspectRatio: 'xMidYMax',
     role: 'img', 'aria-label': treeName({ height, fruits }) });
   scene.append(svg('image', { href: wideTreeDrawing(height), width, height: tall }),
-    ...fruitImages(wideTreeFruits({ height, fruits })));
+    ...fruitImages(wideTreeFruits({ height, fruits }, colour)));
   return scene;
 }
 
-// The tree of S2 on a phone, beside its ruler, with its fruits, and the height at its top.
-function tallTreeScene({ height, fruits }) {
-  const { drawing, box, labelY, rulerTop } = tallTree(height);
-  const scene = svg('svg',
-    { class: 'tall-tree', viewBox: '24 0 130 670', role: 'img', 'aria-label': treeName({ height, fruits }) });
-  const text = (className, y, metres) => {
-    const node = svg('text', { class: className, x: className === 'height' ? 36 : 50, y });
-    node.textContent = `${metres} m`;
-    return node;
-  };
-  scene.append(
-    ...rulerMarks.map(({ y, isLong }) => svg('path', { class: 'ruler-mark', d: `M30 ${y}h${isLong ? 15 : 8}` })),
-    ...(rulerTop ? [text('ruler-top', rulerMarks.at(-1).y + 5, rulerTop)] : []),
-    svg('image', { class: 'plant', href: drawing, ...box }),
-    ...fruitImages(treeFruits({ height, fruits })),
-    text('height', labelY, height),
-  );
-  return scene;
-}
-
-// The button that opens S6. Its name is hidden, but screen readers read it.
-function gear(onPress) {
+// The button that opens S6, or the menu on a phone. Its name is hidden, but screen readers read it.
+function gear(onPress, name = 'Settings') {
   const node = button('', onPress);
   node.className = 'gear';
   const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
@@ -138,7 +116,7 @@ function gear(onPress) {
     svg('path', { d: 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1'
       + 'M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1' }),
   );
-  node.append(icon, element('span', 'hidden-label', 'Settings'));
+  node.append(icon, element('span', 'hidden-label', name));
   return node;
 }
 
@@ -260,7 +238,7 @@ export function drawWelcome({ step, game, error, look, chosen }, actions) {
       const reveal = element('div', 'reveal');
       reveal.append(picture('./design/art/globe.svg', 'globe'), guardianPicture(animal, '', wornColour(game, look)));
       nodes.unshift(reveal, element('p', 'announcement', guardianText(animal)));
-      scene.append(wideTree(game.save)); // On a phone. A laptop shows the globe with the guardian in it.
+      scene.append(wideTree(game.save, wornColour(game, look))); // On a phone. A laptop shows the globe with the guardian in it.
       base.append(button('Answer your first question', actions.play));
     },
     returning: () => {
@@ -277,21 +255,23 @@ export function drawWelcome({ step, game, error, look, chosen }, actions) {
   return { nodes: [settings, ...nodes], settings };
 }
 
-// The left part of S2 to S5 on a laptop, and of S2 and S3 on a phone.
-function overview(game, era = currentEra(game)) {
+// The left part of S2 to S5 on a laptop, and the top of S2 and S3 on a phone.
+// `home` opens S1. Without it the game's name cannot be pressed.
+function overview(game, home, tree, era = currentEra(game)) {
   const side = element('div', 'side');
+  const brand = button('Rootory', home);
+  brand.className = 'brand';
+  brand.append(element('span', 'hidden-label', ' home'));
   side.append(
+    brand,
     element('h2', '', eraTitle(era)),
     element('p', 'next-era', nextEraText(game)),
-    element('p', 'tree-height', heightText(game.save)), // On a laptop. A phone has it on the ruler.
+    element('p', 'tree-height', heightText(game.save)),
     ...skyline(),
-    wideTree(game.save),
-    tallTreeScene(game.save),
+    tree,
   );
   return side;
 }
-
-const groundOf = (game) => ground(game.save.height >= CLOUD_HEIGHT);
 
 // Progress towards the next guardian, also as one spot for each right answer that it needs.
 function guardianProgress(game) {
@@ -320,18 +300,21 @@ function lantern(question, game, chosen, colour) {
 // S2, with S3 below the question once it is answered. `turn` is the question on screen:
 // its step is asking, checking, failed or answered. `turn.unlock` is what S8 announces on top.
 // `focus` is where the keyboard goes next. `collection`, `eras` and `settings` are the buttons that open S4 to S6.
-export function drawGame({ game, turn, isSoundOn, look, chosen }, actions) {
+// On a phone, `isPhone`, the gear opens a menu instead of S6.
+export function drawGame({ game, turn, isSoundOn, look, chosen, isPhone }, actions) {
   const colour = wornColour(game, look);
   const { card, prompt } = lantern(turn.question, turn.game, chosen, colour);
   // Not while checking: the reply would close S4, S5 or S6 again.
   const isChecking = turn.step === 'checking';
-  const settings = gear(!isChecking && actions.openSettings);
+  const settings = isPhone
+    ? gear(!isChecking && actions.openMenu, 'Menu') : gear(!isChecking && actions.openSettings);
+  if (isPhone) settings.setAttribute('aria-expanded', 'false');
   const play = element('div', 'play');
   const answers = element('div', 'answers');
   answers.append(options(turn, actions.choose));
   play.append(card, ...(turn.step === 'answered' ? [] : [guardianProgress(game)]), answers);
   const columns = element('div', `columns ${turn.step}`);
-  columns.append(overview(game, currentEra(turn.game)), play);
+  columns.append(overview(game, !isChecking && actions.home, wideTree(game.save, colour), currentEra(turn.game)), play);
 
   const collection = button('Collection', !isChecking && actions.openCollection);
   const eras = button('Eras', !isChecking && actions.openEras);
@@ -345,13 +328,40 @@ export function drawGame({ game, turn, isSoundOn, look, chosen }, actions) {
   const nav = element('div', 'nav');
   nav.append(collection, eras);
   const mute = muteButton(isSoundOn, !isChecking && actions.toggleSound);
-  const nodes = [...groundOf(game), settings, mute, columns, nav];
+  const nodes = [...ground(), settings, mute, columns, nav];
   if (turn.step !== 'answered') return { nodes, focus: prompt, ...buttons };
   const { panel, heading } = answerPanel(turn, game, actions.next);
   play.append(panel);
   if (!turn.unlock) return { nodes, focus: heading, ...buttons };
   const unlock = drawUnlock(turn.unlock, game, colour, actions);
   return { nodes: [covered(nodes), unlock.popup], focus: unlock.heading, popup: unlock.buttons };
+}
+
+// The icons of the menu, in its order
+const MENU = [
+  ['Collection', 'openCollection', 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'],
+  ['Eras', 'openEras', 'M6 3.5h12M6 20.5h12M7.5 3.5c0 5 9 6 9 8.5s-9 3.5-9 8.5M16.5 3.5c0 5-9 6-9 8.5s9 3.5 9 8.5'],
+  ['Settings', 'openSettings', 'M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3'
+    + 'M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'],
+];
+
+// The menu under the gear on a phone, over S2 or S3. `below` holds what it covers.
+export function drawMenu(below, actions) {
+  const toggle = gear(actions.close, 'Menu');
+  toggle.className = 'gear open';
+  toggle.setAttribute('aria-expanded', 'true');
+  const outside = element('div', 'menu-cover');
+  outside.addEventListener('click', actions.close);
+  const menu = element('div', 'menu');
+  const rows = MENU.map(([name, action, drawing]) => {
+    const row = button('', actions[action]);
+    const icon = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+    icon.append(svg('path', { d: drawing }));
+    row.append(icon, element('span', '', name));
+    return row;
+  });
+  menu.append(...rows);
+  return { nodes: [covered(below), outside, toggle, menu], focus: rows[0], popup: [toggle, ...rows] };
 }
 
 // The screen under a pop-up. Nothing in it can be pressed or reached by keyboard.
@@ -373,9 +383,9 @@ function dialog(name, className) {
 }
 
 // S8, for one guardian, one piece of the story or one era.
-function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, copy, link }) {
+function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onContinue, draw, share: hand }) {
   if (piece) return drawStoryUnlock(piece, onContinue);
-  if (fruit) return drawFruitUnlock(fruit, game, onContinue);
+  if (fruit) return drawFruitUnlock(fruit, game, colour, onContinue, draw, hand);
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'picture');
@@ -390,7 +400,8 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
   // A player who has just switched to another era is not entering this one.
   const isEntering = era && era.number === game.save.current_era;
   const go = button(isEntering ? `Enter ${name}` : 'Continue', onContinue);
-  const share = animal && shareButton('Share with friends', foundText(game, animal), link, copy);
+  const share = animal && shareButton('Share with friends', 'Makes a picture of your new guardian.',
+    () => draw({ animal }), hand);
   box.append(
     scene,
     element('p', 'kind', animal ? 'New guardian' : `Era ${era.number} is open`),
@@ -403,27 +414,29 @@ function drawUnlock({ animal, piece, era, fruit }, game, colour, { next: onConti
 }
 
 // A close view of the tree, with a peach or a golden apple in turn. Its two drawings already hold the fruit.
-function drawFruitUnlock(number, game, onContinue) {
+function drawFruitUnlock(number, game, colour, onContinue, draw, hand) {
   const title = 'A fruit has grown!';
   const { popup, box } = dialog(title, 'new-fruit');
   const isPeach = number % 2 === 1;
   const view = svg('svg', { class: 'branch', viewBox: `-15 ${isPeach ? 104 : 266} 160 146`, 'aria-hidden': 'true' });
-  view.append(svg('image', { href: `./design/art/tree-tall/${isPeach ? 50 : 100}.svg`, x: 0, y: 0, width: 130, height: 540 }));
+  view.append(svg('image', { href: branchDrawing(number, colour), x: 0, y: 0, width: 130, height: 540 }));
   const scene = element('div', 'picture');
   scene.append(picture('./design/art/globe.svg', 'globe'), view, element('div', 'clouds'));
   const heading = element('h2', '', title);
   heading.tabIndex = -1;
   const look = lookFromFruit(game, number);
   const go = button('Continue', onContinue);
+  const share = shareButton('Share with friends', 'Makes a picture of your tree.', () => draw({ fruit: number }), hand);
   box.append(
     scene,
     element('p', 'kind', `Your tree is ${heightText(game.save)} tall`),
     heading,
     ...(look ? [element('p', 'look-found', `New look for your guardians: ${look.name}. Choose it in your Collection.`)] : []),
     element('p', '', `The next one grows at ${game.save.next_fruit} m.`),
+    share.area,
     go,
   );
-  return { popup, heading, buttons: [go] };
+  return { popup, heading, buttons: [share.button, go] };
 }
 
 function drawStoryUnlock(piece, onContinue) {
@@ -453,15 +466,15 @@ function backAndHeading(title, onBack) {
 }
 
 // S4 and S5: beside the overview on a laptop, and alone on a phone.
-function besideOverview(game, nodes) {
+function besideOverview(game, nodes, home, tree) {
   const columns = element('div', 'columns away');
   const play = element('div', 'play');
   play.append(...nodes);
-  columns.append(overview(game), play);
-  return [...groundOf(game), columns];
+  columns.append(overview(game, home, tree), play);
+  return [...ground(), columns];
 }
 
-const COPIED_SECONDS = 3;
+const SAVED_SECONDS = 3;
 const TICK = 'M5 12.5l4.5 4.5L19 7.5';
 
 function icon(shape) {
@@ -470,49 +483,55 @@ function icon(shape) {
   return drawing;
 }
 
-// A button that copies a message for a friend, for S4 and S8. `copy` is given the text, and fails if the browser
-// cannot copy.
-function shareButton(name, message, link, copy) {
-  const share = button('', press);
+// A button that shares a picture, for S4 and S8. `draw` gives the PNG and `share` hands it over. The picture is made
+// before the press, because a phone opens its share menu only right after one.
+function shareButton(name, hint, draw, share) {
+  const node = button('', press);
   const area = element('div', 'share');
   const status = element('div', 'share-status');
   status.setAttribute('role', 'status'); // Screen readers read what appears here.
   let timer;
+  let drawing;
+  const prepare = () => {
+    drawing = draw();
+    drawing.catch(() => {}); // The press reports it.
+  };
 
-  const label = (text, shape) => share.replaceChildren(icon(shape), element('span', '', text));
+  const label = (text, shape) => node.replaceChildren(icon(shape), element('span', '', text));
   const ready = () => label(name,
     'M12 15V4M8 7.5l4-4 4 4M6 11H5.5A1.5 1.5 0 0 0 4 12.5v6A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-6'
       + 'A1.5 1.5 0 0 0 18.5 11H18');
 
-  function tell(title, ...lines) {
+  function tell(text) {
     status.className = 'share-status told';
-    status.replaceChildren(element('strong', '', title), ...lines);
+    status.replaceChildren(element('p', '', text));
     status.scrollIntoView?.({ block: 'nearest' }); // On a small phone it may be below the edge.
   }
 
+  let isBusy = false;
   async function press() {
-    clearTimeout(timer);
+    if (isBusy) return;
+    isBusy = true;
     try {
-      await copy(`${message}\n${link}`);
+      if (await share(await drawing) === 'saved') {
+        clearTimeout(timer);
+        label('Saved', TICK);
+        tell('The picture is in your downloads. Send it to a friend!');
+        timer = setTimeout(ready, SAVED_SECONDS * 1000);
+      }
     } catch (error) {
       console.error(error);
-      ready();
-      const text = element('div', 'to-copy');
-      text.append(element('p', '', message), element('p', '', link));
-      tell('Copying did not work. Select this text and copy it.', text);
-      globalThis.getSelection?.()?.selectAllChildren(text); // Then Ctrl+C is enough.
-      return;
+      prepare(); // For the next press.
+      tell('The picture could not be made. Press the button to try again.');
     }
-    label('Copied', TICK);
-    tell('Paste it to a friend:', element('p', '', message));
-    clearTimeout(timer);
-    timer = setTimeout(ready, COPIED_SECONDS * 1000);
+    isBusy = false;
   }
 
   ready();
-  status.append(element('p', '', "Copies a short message and the game's link."));
-  area.append(share, status);
-  return { area, button: share };
+  prepare();
+  status.append(element('p', '', hint));
+  area.append(node, status);
+  return { area, button: node, prepare };
 }
 
 // The story puzzle: one picture in parts. Pressing a part shows its text below the picture.
@@ -639,8 +658,9 @@ export function drawLegend({ animal, colour, pair, below }, { close, place }) {
 }
 
 // S4. `pair` is the guardians on display, and `showPair` moves their labels to another pair without a new screen.
-// `link` is the game's address. `read` opens S9: it gets the guardian, its look and the button that was pressed.
-export function drawCollection(game, pair, { close, copy, link, look, chooseLook, read }) {
+// `draw` makes the picture to share, and `share` hands it over. `read` opens S9: it gets the guardian, its look and the
+// button that was pressed.
+export function drawCollection(game, pair, { close, home, draw, share, look, chooseLook, read }) {
   const [back, heading] = backAndHeading('Collection', close);
   const slots = element('ul', 'slots');
   let shown = pair;
@@ -672,10 +692,17 @@ export function drawCollection(game, pair, { close, copy, link, look, chooseLook
     drawSlots(colour);
     labels.forEach((write) => write());
   };
-  wear(wornColour(game, look));
+  let worn = wornColour(game, look);
+  const tree = wideTree(game.save, worn);
+  wear(worn);
+  const sharing = shareButton('Share my tree', 'Makes a picture of your tree and guardians.',
+    () => draw({ colour: worn }), share);
   const choose = (chosen) => {
     chooseLook(chosen.id);
-    wear(colourOf(chosen));
+    worn = colourOf(chosen);
+    wear(worn);
+    tree.replaceChildren(...wideTree(game.save, worn).children);
+    sharing.prepare(); // In the new colour.
   };
   const looks = game.looks?.length ? guardianLooks(game, shown.at(-1), look, choose) : undefined;
   const showPair = (now) => {
@@ -689,14 +716,14 @@ export function drawCollection(game, pair, { close, copy, link, look, chooseLook
     ...(guardianSlots(game).some(canRead) ? [element('p', 'hint', 'Tap a guardian to read its story or put it on display.')] : []),
     ...(hint ? [element('p', 'hint', hint)] : []),
     ...(looks ? [looks.area] : []),
-    shareButton('Share my tree', shareText(game.save), link, copy).area,
+    sharing.area,
     ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
-  return { nodes: besideOverview(game, nodes), focus: heading, showPair };
+  return { nodes: besideOverview(game, nodes, home, tree), focus: heading, showPair };
 }
 
 // S5. `change` is { era, step } while a switch is working or has failed.
-export function drawEras({ game, change }, { close, playEra }) {
+export function drawEras({ game, change, look }, { close, home, playEra }) {
   const isWorking = change?.step === 'working';
   const [back, heading] = backAndHeading('Eras', !isWorking && close);
   // After a failure the keyboard goes back to the button that was pressed. While working, nothing scrolls.
@@ -726,7 +753,8 @@ export function drawEras({ game, change }, { close, playEra }) {
   });
   const list = element('div', 'eras');
   list.append(...cards);
-  return { nodes: besideOverview(game, [back, heading, list]), focus };
+  return { nodes: besideOverview(game, [back, heading, list], !isWorking && home,
+    wideTree(game.save, wornColour(game, look))), focus };
 }
 
 function lock() {
@@ -807,7 +835,7 @@ function answerPanel({ question, result, game: before }, game, onNext) {
 
 // S6, with S7 on top while `resetStep` is asking, working or failed.
 // `focus` is where the keyboard goes next, and `reset` is the button that opens S7.
-export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, actions) {
+export function drawSettings({ game, isUnreachable, resetStep, isSoundOn, look }, actions) {
   const [back, heading] = backAndHeading('Settings', actions.close);
   const canReset = hasSave(game);
   const reset = button('', canReset && actions.askReset);
@@ -822,7 +850,8 @@ export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, acti
   credits.append(element('strong', '', 'Credits and sources'), element('span', '', 'Opens in a new tab'), outside());
   openInNewTab(credits, CREDITS_URL);
   const scene = element('div', 'scene');
-  scene.append(...skyline(), wideTree(game?.save ?? { height: 0 }));
+  const colour = wornColour(game, look);
+  scene.append(...skyline(), wideTree(game?.save ?? { height: 0 }, colour));
   const page = element('div', 'settings');
   page.append(
     back, heading, soundRow(isSoundOn, actions.toggleSound), credits, reset, scene,
@@ -830,7 +859,7 @@ export function drawSettings({ game, isUnreachable, resetStep, isSoundOn }, acti
   );
   const nodes = [...ground(), page];
   if (!resetStep) return { nodes, focus: heading, reset };
-  const confirm = drawConfirmReset(game.save, resetStep, actions);
+  const confirm = drawConfirmReset(game.save, colour, resetStep, actions);
   return { nodes: [covered(nodes), confirm.popup], focus: confirm.focus, popup: [confirm.remove, confirm.cancel] };
 }
 
@@ -841,14 +870,14 @@ function outside() {
   return icon;
 }
 
-function smallTreeScene(save) {
+function smallTreeScene(save, colour) {
   const scene = element('div', 'picture tree-scene');
-  scene.append(picture('./design/art/globe.svg', 'globe'), wideTree(save));
+  scene.append(picture('./design/art/globe.svg', 'globe'), wideTree(save, colour));
   return scene;
 }
 
 // S7
-function drawConfirmReset(save, step, actions) {
+function drawConfirmReset(save, colour, step, actions) {
   const { popup, box } = dialog('Confirm reset', 'confirm');
   const heading = element('h2', '', 'Reset progress?');
   heading.tabIndex = -1;
@@ -859,7 +888,7 @@ function drawConfirmReset(save, step, actions) {
   remove.className = 'delete';
   const cancel = button('Cancel', !isWorking && actions.cancelReset);
   box.append(
-    smallTreeScene(save),
+    smallTreeScene(save, colour),
     heading,
     message,
     ...(step === 'failed' ? [errorMessage(CHANGE_ERROR_TEXT)] : []),
