@@ -2,13 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { run } from '../js/app.js';
-import { announcements, collectionHint, guardianDrawing, guardianSlots, nextEraText } from '../js/view.js';
+import {
+  announcements, collectionHint, guardianDrawing, guardianSlots, nextEraText, storyDrawing,
+} from '../js/view.js';
 import { fakeBackend, makeGame } from './fake-backend.js';
 import { openFakePage } from './fake-page.js';
 
 const ANIMAL = { type: 'animal', id: 'fakeling' };
 const ERA = { type: 'era', number: 2 };
-const UNKNOWN = { type: 'story', number: 1 };
+const UNKNOWN = { type: 'mystery', number: 1 };
 const NEXT_PROMPT = 'Is this the next question?';
 const NEXT_QUESTION = {
   id: 'test-002', type: 'special', label: 'Special test', era: null, prompt: NEXT_PROMPT,
@@ -170,6 +172,15 @@ test('a guardian without a drawing shows its emoji', async () => {
   const image = page.screen.all('img').find(({ src }) => src === guardianDrawing({ id: 'testosaurus' }));
   image.listeners.error();
   assert.ok(page.text().includes('🧪'));
+});
+
+test('every story piece in seed.sql has its part of the picture', () => {
+  const root = new URL('../', import.meta.url);
+  const seed = readFileSync(new URL('supabase/seed.sql', root), 'utf8');
+  const rows = seed.match(/^insert into public\.story_pieces [\s\S]*?^on conflict/m)[0];
+  const numbers = [...rows.matchAll(/^\((\d+), '/gm)].map(([, number]) => Number(number));
+  assert.ok(numbers.length > 0);
+  for (const number of numbers) assert.ok(existsSync(new URL(storyDrawing({ number }), root)), String(number));
 });
 
 test('every animal in seed.sql has its three drawings, and the art of S8 exists', () => {

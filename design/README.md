@@ -11,6 +11,7 @@
 | `screens/` | Each screen as a picture (`.png`) and as a page to open in a browser (`.html`): phone 390 by 844 pixels, and one laptop layout 1280 by 720 |
 | `guardians/` | The 12 animals |
 | `art/` | The tree, fruits, globe, lantern, hills, clouds and landmarks |
+| `story/` | The story puzzle: one picture in four parts, `1.svg` to `4.svg` |
 | `tokens.css` | Colours and sizes |
 
 ## Rules for building it
@@ -50,6 +51,14 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 ## Other drawings
 
 `art/fruit-peach.svg` and `art/fruit-apple.svg` (for the fruit pop-up), `art/clouds.svg`, `art/globe.svg`, `art/lantern.svg` (empty, for the question), `art/hills.svg`, `art/landmarks.svg` (the whole skyline), and the single landmarks `pyramids`, `colosseum`, `ziggurat` and `pagoda` for the era cards. The database has no picture for an era, so the era cards may use the whole skyline, as the new-era pop-up (S8) does.
+
+## The story puzzle
+
+`story/1.svg` to `4.svg` are the four quarters of one picture, 400 by 300: top left, top right, bottom left, bottom right. The file name is the piece's `number` in `supabase/seed.sql`. A gold silk road runs through all four, so they join without a seam. If a drawing is missing, show the piece's title instead. The puzzle has no wireframe, so this is how it was built:
+
+- **S4:** below Share my tree, two by two, with a small gap until the picture is complete. A piece still to find is dark with a lock. The chosen piece has a light gold outline, and its text is in a box below.
+- **S4 on a laptop:** the puzzle has its own dark panel. The page is longer than the window, so the right part scrolls while the tree and the hills stay in view.
+- **S8:** the piece's part of the picture takes the place of the globe.
 
 ## Screens
 
@@ -304,11 +313,11 @@ The file name is the height in metres, from `0.svg` (a seedling) to `29.svg` in 
 - **Answer numbers.** App Flow gives each answer a number, which is also its key. It is where the round dot is, as on the laptop picture.
 - **Drawn by the code:** the lantern (`style.css`) grows with its question, and the hills (`js/screens.js`) stretch across the window. A picture could do neither. They copy the shapes and colours of `lantern.svg` and `hills.svg`.
 - **The question's label.** Every question shows the label that the database sends, so an ordinary one says "Question". The pictures show a label only on the special cards.
-- **P1 and P2 screens:** story puzzle, sound, Classic rules, second device and animal legends.
+- **P1 and P2 screens:** sound, Classic rules, second device and animal legends.
 - **Fonts:** the pictures were made on a computer without Georgia or Segoe UI, so letters look slightly different on tan's laptop.
 
 ## Credits
 
-- Claude by Anthropic drew the screens, the tree, the landmarks and ten guardians.
+- Claude by Anthropic drew the screens, the tree, the landmarks, the story picture and ten guardians.
 - tan made the **Dragon** and the **Dog** with ChatGPT by OpenAI, based on Claude's first drawings. Claude traced them and matched the colours.
 - No downloaded art, font or photo is used.

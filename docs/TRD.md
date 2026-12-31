@@ -65,7 +65,7 @@ design/               approved look: wireframes, SVG drawings, colours
 vendor/supabase.js    the library, never edited (already added)
 supabase/
   schema.sql          tables, rules, functions, access (already written)
-  seed.sql            questions, rules, eras, animals (already written)
+  seed.sql            questions, rules, eras, animals, story (already written)
   tests.sql           backend tests (already written)
   changes/            later changes to a live database
 tests/                frontend tests
@@ -217,7 +217,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F11 | P0 | Hand | A phone and a laptop both reach Era 2 from the public link, without logging in or scrolling sideways |
 | F12 | P1 | Hand | Drafts appear in `drafts/`, each with its source, and `supabase/seed.sql` is unchanged |
 | F13 | P1 | Backend | 20 right in a row opens Era 3 at 20 m and 5 guardians |
-| F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth |
+| F14 | P1 | Backend | Pieces unlock at 5, 10, 15 and 20 m, and there is never a fifth. At 10 m the order is guardian, piece, era. `tests/story.test.js` checks S4 and S8 |
 | F15 | P1 | Hand | An unlock plays sound and animation. After muting and refreshing, it is silent |
 | F16 | P2 | Backend, Hand | A code moves the save to a second browser, and works only once |
 | F17 | P2 | Backend | Classic Era 2 is closed at 49 m and opens at 50 m. The Demo save is unchanged |
@@ -225,7 +225,7 @@ The Supabase address must be the exact `SUPABASE_URL` in `js/config.js`. A test 
 | F19 | P1 | Backend | Fruits unlock at 50 and 100 m, once each, and there is never a third |
 | F20 | P1 | Frontend, Hand | The copied message has the backend's height and guardian count, and the page's own address. If copying fails, the text is shown |
 
-The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F14, F16, F18 and F19 tests are added with their features.
+The backend tests also cover owning all 12 guardians, running out of questions, separate players, locked eras and access rules. F13, F16, F18 and F19 tests are added with their features.
 
 ### Extra checks before submitting
 

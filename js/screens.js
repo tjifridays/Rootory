@@ -4,7 +4,7 @@ import {
   CHANGE_ERROR_TEXT, CLOUD_HEIGHT, FORGETFUL_TEXT, NOT_LOADED_TEXT, SEND_ERROR_TEXT, UNREACHABLE_TEXT, changeTexts,
   collectionHint, currentEra, eraCards, eraTitle, firstGuardian, guardianCountText, guardianDrawing, guardianProgressText,
   guardianSlots, guardianText, guardianTotalText, hasSave, heightText, isAllowedLink, newestGuardians, nextEraText,
-  resetText, rulerMarks, shareText, tallTree, wideTreeDrawing,
+  resetText, rulerMarks, shareText, storyDrawing, storyProgress, tallTree, wideTreeDrawing,
 } from './view.js';
 
 function element(name, className, text) {
@@ -43,6 +43,18 @@ function guardianPicture(animal, look, name) {
   const drawing = picture(guardianDrawing(animal, look), '', name);
   drawing.addEventListener('error', () => { holder.textContent = animal.emoji; });
   if (!name) holder.setAttribute('aria-hidden', 'true');
+  holder.append(drawing);
+  return holder;
+}
+
+// A piece's part of the picture. A piece without one shows its title instead.
+function storyPicture(piece) {
+  const holder = element('span', 'part');
+  const drawing = picture(storyDrawing(piece), '', piece.title);
+  drawing.addEventListener('error', () => {
+    holder.className = 'part no-drawing';
+    holder.textContent = piece.title;
+  });
   holder.append(drawing);
   return holder;
 }
@@ -265,8 +277,9 @@ function dialog(name, className) {
   return { popup, box };
 }
 
-// S8, for one guardian or one era.
-function drawUnlock({ animal, era }, game, onContinue) {
+// S8, for one guardian, one piece of the story or one era.
+function drawUnlock({ animal, piece, era }, game, onContinue) {
+  if (piece) return drawStoryUnlock(piece, onContinue);
   const name = (animal ?? era).name;
   const { popup, box } = dialog(name, animal ? '' : 'new-era');
   const scene = element('div', 'picture');
@@ -288,6 +301,17 @@ function drawUnlock({ animal, era }, game, onContinue) {
     ...details,
     go,
   );
+  return { popup, heading, buttons: [go] };
+}
+
+function drawStoryUnlock(piece, onContinue) {
+  const { popup, box } = dialog(piece.title, 'new-piece');
+  const drawing = picture(storyDrawing(piece), 'part');
+  drawing.addEventListener('error', () => { drawing.hidden = true; }); // The title is below it anyway.
+  const heading = element('h2', '', piece.title);
+  heading.tabIndex = -1;
+  const go = button('Continue', onContinue);
+  box.append(drawing, element('p', 'kind', 'New story piece'), heading, element('p', '', piece.body), go);
   return { popup, heading, buttons: [go] };
 }
 
@@ -366,6 +390,40 @@ function shareMyTree(save, link, copy) {
   return area;
 }
 
+// The story puzzle: one picture in parts. Pressing a part shows its text below the picture.
+function storyPuzzle(game) {
+  const area = element('section', 'story');
+  const { blanks, text } = storyProgress(game);
+  const list = element('ul', blanks ? 'pieces' : 'pieces complete');
+  const story = element('div', 'story-text');
+  story.setAttribute('role', 'status'); // Screen readers read what appears here.
+
+  const parts = game.save.story_pieces.map((piece) => {
+    const part = button('', () => {
+      for (const other of parts) other.setAttribute('aria-pressed', String(other === part));
+      story.className = 'story-text told';
+      story.replaceChildren(element('h4', '', piece.title), element('p', '', piece.body), ...sourceLine(piece.source_url));
+      story.scrollIntoView?.({ block: 'nearest' }); // On a phone it may be below the edge.
+    });
+    part.setAttribute('aria-pressed', 'false');
+    part.append(storyPicture(piece));
+    return part;
+  });
+  const spaces = Array.from({ length: blanks }, () => {
+    const space = element('span', 'blank');
+    space.append(lock());
+    return space;
+  });
+  list.append(...[...parts, ...spaces].map((node) => {
+    const place = element('li', '');
+    place.append(node);
+    return place;
+  }));
+  if (parts.length) story.append(element('p', '', 'Press a piece to read its story.'));
+  area.append(element('h3', '', 'Story puzzle'), element('p', 'progress', text), list, story);
+  return area;
+}
+
 // S4. `link` is the game's address.
 export function drawCollection(game, { close, copy, link }) {
   const [back, heading] = backAndHeading('Collection', close);
@@ -380,6 +438,7 @@ export function drawCollection(game, { close, copy, link }) {
     back, heading, element('p', 'progress', guardianTotalText(game)), slots,
     ...(hint ? [element('p', 'hint', hint)] : []),
     shareMyTree(game.save, link, copy),
+    ...(game.mode.story_piece_count ? [storyPuzzle(game)] : []),
   ];
   return { nodes: besideOverview(game, nodes), focus: heading };
 }
@@ -464,6 +523,16 @@ function openInNewTab(link, address) {
   link.rel = 'noopener noreferrer';
 }
 
+// The line with the link to a source, or nothing if the address is not safe.
+function sourceLine(address) {
+  if (!isAllowedLink(address)) return [];
+  const line = element('p', '');
+  const link = element('a', '', 'Read the source (opens in a new tab)');
+  openInNewTab(link, address);
+  line.append(link);
+  return [line];
+}
+
 // S3
 function answerPanel({ question, result, game: before }, game, onNext) {
   const panel = element('section', result.correct ? 'answer' : 'answer wrong');
@@ -473,14 +542,8 @@ function answerPanel({ question, result, game: before }, game, onNext) {
     heading,
     element('p', '', `The right answer: ${question.options[result.answer]}`),
     element('p', '', result.explanation),
+    ...sourceLine(result.source_url),
   );
-  if (isAllowedLink(result.source_url)) {
-    const source = element('p', '');
-    const link = element('a', '', 'Read the source (opens in a new tab)');
-    openInNewTab(link, result.source_url);
-    source.append(link);
-    panel.append(source);
-  }
   if (result.credit) panel.append(element('p', 'note', result.credit));
   panel.append(
     guardianProgress(game),

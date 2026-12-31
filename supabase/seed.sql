@@ -340,6 +340,24 @@ on conflict (id) do update set type = excluded.type, era = excluded.era,
   source_url = excluded.source_url, second_source_url = excluded.second_source_url,
   credit = excluded.credit, checked_on = excluded.checked_on;
 
+-- F14: "The Silk Road", from east to west. A piece unlocks every modes.metres_per_piece metres.
+-- Its part of the picture is design/story/<number>.svg.
+insert into public.story_pieces (number, title, body, source_url, checked_on) values
+(1, 'An envoy heads west',
+  'In 138 BC, Emperor Wu of Han sent Zhang Qian west from China to find allies. He was captured on the way there and again on the way back, but his news of distant kingdoms helped to open the trade routes we call the Silk Road.',
+  'https://en.wikipedia.org/wiki/Zhang_Qian', '2027-01-01'),
+(2, 'The painted caves',
+  'Dunhuang was an oasis and a crossroads on the Silk Road. From the 4th to the 14th century, people carved and painted the Mogao Caves nearby, which hold some of the finest Buddhist art.',
+  'https://en.wikipedia.org/wiki/Mogao_Caves', '2027-01-01'),
+(3, 'Traders of Samarkand',
+  'The Sogdians, whose cities centred on Samarkand, were essential middlemen on the Silk Road. Their merchants lived in China and travelled as far west as the Byzantine Empire, and many people in Central Asia shared their language.',
+  'https://en.wikipedia.org/wiki/Sogdia', '2027-01-01'),
+(4, 'Silk reaches Rome',
+  'Few people travelled the whole Silk Road, so goods passed from trader to trader. Romans loved Chinese silk, yet the poet Virgil was one of those who believed that it came from trees.',
+  'https://en.wikipedia.org/wiki/Silk_Road', '2027-01-01')
+on conflict (number) do update set title = excluded.title, body = excluded.body,
+  source_url = excluded.source_url, checked_on = excluded.checked_on;
+
 -- Withdrawn questions, for example: array['era1-001']
 update public.questions set is_active = not (id = any (array[]::text[]));
 
@@ -347,4 +365,5 @@ commit;
 
 select (select count(*) from public.questions where is_active) as questions,
        (select count(*) from public.animals) as animals,
-       (select count(*) from public.eras where is_released) as open_eras;
+       (select count(*) from public.eras where is_released) as open_eras,
+       (select count(*) from public.story_pieces) as story_pieces;

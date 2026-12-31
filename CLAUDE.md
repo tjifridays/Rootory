@@ -23,7 +23,7 @@ tan's standing rule: **when one thing changes, update every file it affects in t
 |---|---|
 | A feature, its priority or the scope | PRD, App Flow, Implementation Plan, the matching prompt, README |
 | A game rule or number | `supabase/seed.sql`, `supabase/tests.sql`, PRD "Rules", App Flow examples, plan tests, README |
-| A question, era or animal | `supabase/seed.sql`, and any document that gives the old count or name |
+| A question, era, animal or story piece | `supabase/seed.sql`, and any document that gives the old count or name |
 | A table or backend function | `supabase/schema.sql`, `supabase/tests.sql`, Backend Schema, TRD, `js/backend.js` |
 | A screen, button or message | App Flow, the code and its tests, the prompt that builds it, and `design/README.md` if the layout changes |
 | The look: a colour, size, drawing or layout | `design/`, `style.css`, the prompt that builds that screen, and the README credits if the art changes |
@@ -44,7 +44,7 @@ Two limits: never tick a "You check: approved" line, and never rewrite tan's own
 | How every screen looks: layout, colours, sizes, tree and guardian drawings | `design/README.md` |
 | Files, how the website uses the backend, security and tests | `docs/TRD.md` |
 | Tables, functions, access rules and how to change them | `docs/Backend Schema.md` |
-| The questions, rules, eras and animals themselves | `supabase/seed.sql` |
+| The questions, rules, eras, animals and story themselves | `supabase/seed.sql` |
 
 Before a task, read its phase in the plan and the parts of the other documents that it names.
 
@@ -65,7 +65,7 @@ js/config.js              the database address and public key
 design/                   the approved look: wireframes, drawings, colours and sizes
 vendor/supabase.js        a fixed copy of Supabase's library
 supabase/schema.sql       tables, rules engine and access rules
-supabase/seed.sql         master copy of the questions, rules, eras and animals
+supabase/seed.sql         master copy of the questions, rules, eras, animals and story
 supabase/tests.sql        backend tests
 tests/                    frontend tests
 ```

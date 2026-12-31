@@ -85,7 +85,9 @@ export function announcements(game, unlocks = []) {
   return unlocks.flatMap(({ type, id, number }) => {
     const animal = type === 'animal' && game.animals.find((entry) => entry.id === id);
     const era = type === 'era' && game.eras.find((entry) => entry.number === number);
+    const piece = type === 'story' && game.save.story_pieces.find((entry) => entry.number === number);
     if (animal) return [{ animal }];
+    if (piece) return [{ piece }];
     return era ? [{ era }] : [];
   });
 }
@@ -96,6 +98,19 @@ export const guardianSlots = ({ animals, save }) =>
 // Only for a player who still has just the first guardian.
 export const collectionHint = ({ mode, save }) => (save.animals.length === 1
   ? `Get ${mode.animal_target} right in a row to find your next guardian` : '');
+
+// Each piece of the story has its own part of one picture, found by its number.
+export const storyDrawing = (piece) => `./design/story/${encodeURIComponent(piece.number)}.svg`;
+
+// How far the story is. `blanks` is the number of pieces still to find.
+export function storyProgress({ mode, save }) {
+  const found = save.story_pieces.length;
+  const blanks = Math.max(0, mode.story_piece_count - found);
+  if (!found) return { blanks, text: `First piece at ${mode.metres_per_piece} m` };
+  const next = (save.story_pieces.at(-1).number + 1) * mode.metres_per_piece;
+  const rest = blanks ? `Next piece at ${next} m` : 'The picture is complete.';
+  return { blanks, text: `${found} of ${found + blanks} pieces. ${rest}` };
+}
 
 export const shareText = (save) =>
   `My World Tree is ${heightText(save)} tall with ${guardianCountText(save)}. Can you beat it?`;

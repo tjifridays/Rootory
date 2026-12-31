@@ -178,11 +178,13 @@ Buttons without a label here (P1, P2) are P0.
 
 **Shows:** 12 slots in zodiac order and "3 of 12 guardians". Owned slots show the picture and name. Locked slots show an outline and "Locked".
 
+**The story puzzle (P1)** is below Share my tree, under the heading "Story puzzle". It is one picture in four parts, with "2 of 4 pieces. Next piece at 15 m" above it. Pieces still to find are blank, with a lock. Below the picture it says "Press a piece to read its story." With all four, the parts join and the text says "4 of 4 pieces. The picture is complete." If the database has no story, S4 has no puzzle.
+
 | Button | What it does | Goes to |
 |---|---|---|
 | Back | Closes the collection | S2 or S3, as the player left it |
 | Share my tree (P1) | Copies "My World Tree is 12 m tall with 3 guardians. Can you beat it?" and the game's link. The button says "Copied" for a few seconds, and a box shows "Paste it to a friend:" with the message. Before that, the line below the button says "Copies a short message and the game's link." | Stays on S4 |
-| Unlocked story piece (P1) | Shows that piece's text below the picture | Stays on S4 |
+| Unlocked story piece (P1) | Outlines that piece, and shows its title, text and source link below the picture. The link opens in a new tab. A piece without a drawing shows its title in its place | Stays on S4 |
 | Owned guardian (P2) | Opens its legend | S9 |
 
 Locked slots are not buttons. Before F18 is built, owned guardians are not buttons either.
@@ -223,7 +225,7 @@ While the backend saves the switch, the button says "Working…". Switching eras
 
 ### S8 Unlock
 
-**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era, fruit (P1). A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." An era comes with "Era 2 is open", its name and its regions in Asia and the West. A fruit (F19) comes with "Your tree is 50 m tall", "A fruit has grown!" and "The next one grows at 100 m."
+**Shows:** one unlock at a time, in this order: guardian, story piece (P1), era, fruit (P1). A guardian comes with its drawing, its name and "You now have 3 of 12 guardians." A story piece comes with its part of the picture, "New story piece", its title and its text. An era comes with "Era 2 is open", its name and its regions in Asia and the West. A fruit (F19) comes with "Your tree is 50 m tall", "A fruit has grown!" and "The next one grows at 100 m."
 
 | Button | When it appears | What it does | Goes to |
 |---|---|---|---|

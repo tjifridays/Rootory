@@ -17,6 +17,9 @@ const questions = section('questions');
 const prompts = [...questions.matchAll(/^\('[^']+', '[^']+', (?:\d+|null), '[^']+',\s*'((?:[^']|'')+)'/gm)]
   .map(([, prompt]) => unquote(prompt));
 
+const stories = [...section('story_pieces').matchAll(/^\(\d+, '((?:[^']|'')+)',\s*'((?:[^']|'')+)'/gm)]
+  .map(([, title, body]) => ({ title: unquote(title), body: unquote(body) }));
+
 const files = ['index.html', 'style.css', ...readdirSync(new URL('js/', root), { recursive: true })
   .filter((name) => name.endsWith('.js')).map((name) => `js/${name.replaceAll('\\', '/')}`)];
 
@@ -30,7 +33,8 @@ test('the check reads all the content in seed.sql', () => {
   assert.equal(animals.length, section('animals').match(/\('/g).length);
   assert.equal(eras.length, section('eras').match(/^\s*\(\d/gm).length);
   assert.equal(prompts.length, questions.match(/^\('/gm).length);
-  assert.ok(animals.length && eras.length && prompts.length);
+  assert.equal(stories.length, section('story_pieces').match(/^\(\d/gm).length);
+  assert.ok(animals.length && eras.length && prompts.length && stories.length);
   assert.ok(files.includes('js/app.js'));
 });
 
@@ -49,6 +53,10 @@ for (const file of files) {
       assert.ok(!code.includes(emoji), `Emoji: ${emoji}`);
     }
     for (const name of eras) assert.ok(!hasWholeText(code, name), `Era: ${name}`);
+    for (const { title, body } of stories) {
+      assert.ok(!hasWholeText(code, title), `Story: ${title}`);
+      assert.ok(!plain.includes(body), `Story: ${body}`);
+    }
     for (const prompt of prompts) assert.ok(!plain.includes(prompt), `Question: ${prompt}`);
   });
 }

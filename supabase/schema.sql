@@ -70,7 +70,7 @@ create table public.questions (
   constraint answer_is_an_option check (answer >= 0 and answer < cardinality(options))
 );
 
-create table public.story_pieces (             -- F14, empty until it is built
+create table public.story_pieces (             -- F14, the story puzzle
   number     integer primary key check (number > 0),
   title      text not null,
   body       text not null,

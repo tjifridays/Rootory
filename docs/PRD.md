@@ -46,6 +46,7 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D25 | From 30 m the view climbs with the treetop and the ground is out of sight. A gold fruit grows at 50 m and another at 100 m (F19), built after the must-haves. S2 also gets a laptop layout | tan's choice | tan |
 | D26 | Add a **Share my tree** button (F20) only if there is enough time, after prompts 6A and 6B. It copies a short message and the game's link | tan's choice. It lets players talk about the game with friends, which fits the hackathon's "Communication" tag | tan |
 | D27 | The story puzzle (F14) joins the "only if there is time" list, right after Share my tree (F20) | tan's choice. The first piece appears after 5 right answers, so judges can see it quickly | tan |
+| D28 | The story runs from east to west: Zhang Qian, the Mogao Caves, the Sogdians, and silk in Rome. The heading on S4 is "Story puzzle", and every title and text comes from the database. F14 was built on 1 January 2027, before Phase 6 was approved | The four parts join into one picture of the road from China to Rome. tan chose to start early | tan chose to start; the rest is proposed |
 
 ## 3. Problem and target users
 
@@ -117,7 +118,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 | F11 | Works on phone and laptop | P0 | Playable on both from a public link, without logging in |
 | F12 | Question collector | P1 | A script gathers draft questions and facts from the free sources in section 7 |
 | F13 | Third era | P1 | Era 3 opens at 20 m and 5 animals, with 15 checked questions |
-| F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture and a short text |
+| F14 | Story puzzle, "The Silk Road" | P1 | Four pieces, one every 5 m, each revealing part of a picture, a short text and its source |
 | F15 | Unlock animation and sound | P1 | Plays on unlock, with a mute button |
 | F16 | Second device | P2 | A one-time code moves a player's progress to another device |
 | F17 | Classic mode | P2 | The player can switch to the original rules |
@@ -148,7 +149,7 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 1. **Welcome:** title, one-line pitch, Start button and the first animal reveal.
 2. **Game:** the tree and its height, the question, animal progress, and what the next era needs.
 3. **Answer:** right or wrong, the explanation, the source link and a Next button. This appears on the Game screen.
-4. **Collection:** 12 animal slots, plus the story puzzle if F14 is built.
+4. **Collection:** 12 animal slots, plus Share my tree (F20) and the story puzzle (F14).
 5. **Eras:** each era shown as locked or open, with its requirements.
 
 **Look:** dark background with glowing gold lines, and animals shown as mythic guardians in 剪纸 (Chinese paper-cut) style. [`design/`](../design/README.md) holds the approved wireframes, drawings and colours (D24).

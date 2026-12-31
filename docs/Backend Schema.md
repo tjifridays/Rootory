@@ -7,7 +7,7 @@
 | File | What it holds | When to run it |
 |---|---|---|
 | [`supabase/schema.sql`](../supabase/schema.sql) | Tables, rules, functions and access | Once, in a new project |
-| [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras and animals | After `schema.sql`, and after every change to it |
+| [`supabase/seed.sql`](../supabase/seed.sql) | **Master copy** of the questions, rules, eras, animals and story | After `schema.sql`, and after every change to it |
 | [`supabase/tests.sql`](../supabase/tests.sql) | Backend tests, undone at the end | After either file changes |
 
 **Status on 31 December 2026:** the live project **Rootory** exists in Singapore, with all three files run and every test passed. Anonymous sign-ins (step 5) are on. The limit in step 6 is for tan to confirm, because only the dashboard shows it.
@@ -65,7 +65,7 @@ erDiagram
 | `animals` | Guardian | `position`, `name`, `emoji`, and `legend` for F18 | F01, F05, F18 |
 | `question_types` | Kind of question | `label`, `is_special`, `shuffle_options` | F02, F06, F07 |
 | `questions` | Question | See below | F02, F03, F06, F07, F09 |
-| `story_pieces` | Story piece; empty until F14 | `title`, `body`, `source_url`, `checked_on` | F14 |
+| `story_pieces` | Piece of the story puzzle, "The Silk Road". Its part of the picture is `design/story/<number>.svg` | `title`, `body`, `source_url`, `checked_on` | F14 |
 
 **`questions`**
 

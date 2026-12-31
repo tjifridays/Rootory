@@ -108,6 +108,37 @@ begin
     (pg_temp.play_many(15, true) #>> '{save,highest_era}')::int
       = (select max(number) from public.eras where is_released));
 
+  -- F14: the story puzzle, 20 right in a row
+  perform pg_temp.ok('F14 four pieces, numbered 1 to 4, each with a title and a text',
+    (select array_agg(p.number order by p.number) from public.story_pieces p) = array[1, 2, 3, 4]
+    and not exists (select 1 from public.story_pieces p where p.title = '' or p.body = ''));
+  perform pg_temp.ok('F14 no source was checked in the future',
+    not exists (select 1 from public.story_pieces p where p.checked_on > current_date + 1));
+  perform pg_temp.sign_in('00000000-0000-4000-8000-000000000004');
+  perform public.start_game();
+  for i in 1..20 loop
+    g := pg_temp.play(true);
+    perform pg_temp.ok('F14 one piece at 5, 10, 15 and 20 m, and at no other height',
+      jsonb_path_query_array(g, '$.result.unlocks[*] ? (@.type == "story").number')
+        = case when i % 5 = 0 then jsonb_build_array(i / 5) else '[]' end);
+    perform pg_temp.ok('F14 the save holds every piece so far, in order',
+      jsonb_path_query_array(g, '$.save.story_pieces[*].number')
+        = (select coalesce(jsonb_agg(x order by x), '[]') from generate_series(1, i / 5) x));
+    if i = 10 then
+      perform pg_temp.ok('F14 at 10 m the order is guardian, piece, era',
+        jsonb_path_query_array(g, '$.result.unlocks[*].type') = '["animal", "story", "era"]');
+    end if;
+  end loop;
+  perform pg_temp.ok('F14 a piece comes with its title, text and source',
+    g #>> '{save,story_pieces,0,title}' <> '' and g #>> '{save,story_pieces,0,body}' <> ''
+    and g #>> '{save,story_pieces,0,source_url}' like 'https://%');
+  for i in 21..30 loop
+    g := pg_temp.play(true);
+    perform pg_temp.ok('F14 there is never a fifth piece',
+      jsonb_array_length(g #> '{save,story_pieces}') = 4
+      and not jsonb_path_exists(g, '$.result.unlocks[*] ? (@.type == "story")'));
+  end loop;
+
   -- S5: switching eras
   g := public.play_era(1);
   perform pg_temp.ok('S5 an open era can be played again', (g #>> '{save,current_era}')::int = 1
