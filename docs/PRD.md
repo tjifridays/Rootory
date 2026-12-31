@@ -41,6 +41,7 @@ All decisions were made on 31 December 2026. "tan" means tan chose it. "Proposed
 | D20 | Use Supabase's free plan in Singapore, with an anonymous sign-in and no login screen. The rules run inside the database | No server to run, and F11 and D10 still hold | tan approved the project; the rest is proposed |
 | D21 | The game needs the internet, and shows a clear message if the backend cannot be reached | A built-in copy of the questions would be hardcoding | Proposed |
 | D22 | When one thing changes, every related document, prompt and test is updated without tan asking | tan's standing rule, in `CLAUDE.md` | tan |
+| D23 | Every platform and tool the game uses must be free of charge. Use free plans only, and add no payment card | tan's rule. GitHub, Vercel Hobby and Supabase Free already meet it | tan |
 
 ## 3. Problem and target users
 
@@ -221,6 +222,6 @@ A wrong answer never shrinks the tree. An era opens only when both its height an
 ### Open questions
 
 1. **Does the hackathon require a database?** Answered: tan reports that the rules do not mention one. The game uses one anyway, by tan's choice (D19). The page is still tagged "Databases" and "Communication", without saying what that means.
-2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and screenshots with captions. Still to check: any limit on the video's length.
+2. **What does the submission form ask for?** Answered: tan reports that it needs a video, the live game link, and up to 15 screenshots with captions. Still to check: any limit on the video's length or a screenshot's file size.
 3. **Is tan eligible?** Entrants must be above the legal age of majority where they live.
 4. **What is the final name?** Answered: Rootory (D14). The GitHub repository takes the same name.

@@ -91,3 +91,19 @@ test('no file in the repository contains a secret key', () => {
     if (existsSync(path)) assert.doesNotMatch(readFileSync(path, 'utf8'), secretKey, file);
   }
 });
+
+const scripts = readdirSync(new URL('js/', root), { recursive: true })
+  .filter((name) => name.endsWith('.js'))
+  .map((name) => [name, read(`js/${name.replaceAll('\\', '/')}`)]);
+
+test('no script puts text on the page as HTML, or runs text as code', () => {
+  for (const [name, code] of scripts) {
+    assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b/, name);
+  }
+});
+
+test('only js/app.js imports backend.js, and no script calls fetch', () => {
+  const importers = scripts.filter(([, code]) => /(?:from|import)\s*\(?\s*['"][^'"]*backend\.js['"]/.test(code));
+  assert.deepEqual(importers.map(([name]) => name), ['app.js']);
+  for (const [name, code] of scripts) assert.doesNotMatch(code, /\bfetch\b/, name);
+});

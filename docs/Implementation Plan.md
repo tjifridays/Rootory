@@ -87,11 +87,11 @@ Players must not need to log in (F11). When they press **Start**, the backend gi
 
 ### Tasks
 
-- [ ] **Claude:** build S1 Welcome for new players: **Start**, the guardian reveal, then **Answer your first question** (F01).
-- [ ] **Claude:** build S1 for returning players: tree height, guardian count and **Continue** (F10).
-- [ ] **Claude:** add a simple S2 Game screen that shows the era, the tree height and the guardian. Questions come in Phase 3.
-- [ ] **Claude:** show the loading and "cannot be reached" messages on S1, and the line about the anonymous ID.
-- [ ] **Claude:** write and run automatic tests that use a stand-in for the backend, and one that finds hardcoded game content.
+- [x] **Claude:** build S1 Welcome for new players: **Start**, the guardian reveal, then **Answer your first question** (F01).
+- [x] **Claude:** build S1 for returning players: tree height, guardian count and **Continue** (F10).
+- [x] **Claude:** add a simple S2 Game screen that shows the era, the tree height and the guardian. Questions come in Phase 3.
+- [x] **Claude:** show the loading and "cannot be reached" messages on S1, and the line about the anonymous ID.
+- [x] **Claude:** write and run automatic tests that use a stand-in for the backend, and one that finds hardcoded game content.
 
 ### Tests
 
@@ -247,7 +247,7 @@ To start fresh, close any private windows and open the link in a new one.
 | Item | Who prepares it | Ready by |
 |---|---|---|
 | Live game link: the `.vercel.app` address under **Domains** | Online since Phase 1 | 10:00 AM |
-| Screenshots of the game | Claude | 10:00 AM |
+| Screenshots of the game, 15 at most | Claude | 10:00 AM |
 | A caption for each screenshot | Claude | 10:00 AM |
 | Video | You, with Claude's script | 11:00 AM |
 

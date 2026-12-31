@@ -31,3 +31,89 @@ h1 {
   font-size: 3rem;
   line-height: 1.1;
 }
+
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.playing {
+  padding-top: 1.5rem;
+}
+
+.playing h1 {
+  font-size: 1.5rem;
+}
+
+button {
+  min-height: 3rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--gold);
+  border-radius: 0.5rem;
+  background: var(--gold);
+  color: var(--background);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  background: transparent;
+  color: var(--text);
+  cursor: default;
+}
+
+.tree {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+}
+
+.wood {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.leaves {
+  fill: #24523f;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.guardian {
+  margin: 0;
+  font-size: 4rem;
+  line-height: 1.2;
+}
+
+.progress {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.note {
+  font-size: 1rem;
+}
+
+.error {
+  padding: 0.75rem;
+  border: 2px solid var(--text);
+  border-radius: 0.5rem;
+}

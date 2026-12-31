@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { run } from '../js/app.js';
+import { guardianCountText } from '../js/view.js';
+import { fakeBackend, makeGame } from './fake-backend.js';
+import { openFakePage } from './fake-page.js';
+
+console.error = () => {}; // The failures below are deliberate.
+
+const ANONYMOUS = 'No login. Your progress is saved online with an anonymous ID.';
+const UNREACHABLE = 'Rootory cannot be reached right now. Your progress is safe.';
+
+async function open(replies) {
+  const page = openFakePage();
+  const backend = fakeBackend(replies);
+  await run(page, () => backend);
+  return { page, backend };
+}
+
+test('S1 shows Start and the anonymous ID line to a new player', async () => {
+  const { page, backend } = await open({ load: [() => null] });
+  assert.deepEqual(page.buttons(), ['Start']);
+  assert.ok(page.text().includes(ANONYMOUS));
+  assert.equal(page.pitch.hidden, false);
+  assert.deepEqual(backend.calls, [['load']]);
+});
+
+test('S1 treats a game without a save as a new player', async () => {
+  const { page } = await open({ load: [makeGame(null)] });
+  assert.deepEqual(page.buttons(), ['Start']);
+});
+
+test('S1 shows no button until the backend replies', async () => {
+  let reply;
+  const page = openFakePage();
+  const finished = run(page, () => fakeBackend({ load: [() => new Promise((done) => { reply = done; })] }));
+  assert.deepEqual(page.buttons(), []);
+  reply(null);
+  await finished;
+  assert.deepEqual(page.buttons(), ['Start']);
+});
+
+test('S1 shows a returning player their height, guardian and Continue', async () => {
+  const { page } = await open({ load: [makeGame({ height: 4 })] });
+  assert.deepEqual(page.buttons(), ['Continue']);
+  for (const text of ['4 m', '1 guardian', '🧪', 'The Testosaurus guards your tree.']) {
+    assert.ok(page.text().includes(text), text);
+  }
+  assert.ok(!page.text().includes('1 guardians'));
+  assert.ok(!page.text().includes(ANONYMOUS));
+});
+
+test('S1 says "2 guardians", and keeps showing the first one', async () => {
+  const { page } = await open({ load: [makeGame({ height: 9, animals: ['testosaurus', 'fakeling'] })] });
+  assert.ok(page.text().includes('9 m · 2 guardians'));
+  assert.ok(page.text().includes('The Testosaurus guards your tree.'));
+});
+
+test('the guardian count uses the right word', () => {
+  assert.equal(guardianCountText({ animals: ['a'] }), '1 guardian');
+  assert.equal(guardianCountText({ animals: ['a', 'b'] }), '2 guardians');
+});
+
+test('Start shows "Starting…", then the guardian, then S2', async () => {
+  let reply;
+  const { page, backend } = await open({
+    load: [() => null],
+    start: [() => new Promise((done) => { reply = done; })],
+  });
+  const started = page.press('Start');
+  assert.deepEqual(page.buttons(), ['Starting…']);
+  assert.equal(page.button('Starting…').disabled, true);
+  page.press('Starting…');
+  reply(makeGame());
+  await started;
+  assert.equal(backend.calls.filter(([name]) => name === 'start').length, 1);
+  assert.ok(page.text().includes('🧪'));
+  assert.ok(page.text().includes('The Testosaurus guards your tree.'));
+  assert.deepEqual(page.buttons(), ['Answer your first question']);
+
+  page.press('Answer your first question');
+  assert.ok(page.text().includes('Age of Tests'));
+});
+
+test('Continue opens S2 with the current era, height and guardian, without another call', async () => {
+  const { page, backend } = await open({
+    load: [makeGame({ height: 14, animals: ['fakeling', 'testosaurus'], highest_era: 2, current_era: 2 })],
+  });
+  page.press('Continue');
+  for (const text of ['Age of Stand-ins', '14 m', '🧦', 'The Fakeling guards your tree.']) {
+    assert.ok(page.text().includes(text), text);
+  }
+  assert.ok(!page.text().includes('Age of Tests'));
+  assert.equal(page.pitch.hidden, true);
+  assert.deepEqual(backend.calls, [['load']]);
+});
+
+test('if the backend cannot be reached, S1 offers Try again and never Start', async () => {
+  const { page } = await open({ load: [new Error('offline'), new Error('offline'), makeGame({ height: 3 })] });
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    assert.ok(page.text().includes(UNREACHABLE));
+    assert.deepEqual(page.buttons(), ['Try again']);
+    await page.press('Try again');
+  }
+  assert.deepEqual(page.buttons(), ['Continue']);
+  assert.ok(!page.text().includes(UNREACHABLE));
+});
+
+test('if the library did not load, S1 shows the same message', async () => {
+  const page = openFakePage();
+  await run(page, () => { throw new TypeError('supabase is undefined'); });
+  assert.deepEqual(page.buttons(), ['Try again']);
+});
+
+test('if Start fails, S1 says so and Start works again', async () => {
+  const { page } = await open({ load: [() => null], start: [new Error('offline'), makeGame()] });
+  await page.press('Start');
+  assert.ok(page.text().includes('Your game could not start. Check your connection and try again.'));
+  assert.deepEqual(page.buttons(), ['Start']);
+  await page.press('Start');
+  assert.deepEqual(page.buttons(), ['Answer your first question']);
+});
+
+test('S1 explains when too many new players join from one network', async () => {
+  for (const details of [{ code: 'over_request_rate_limit' }, { status: 429 }]) {
+    const { page } = await open({ load: [() => null], start: [Object.assign(new Error('limit'), details)] });
+    await page.press('Start');
+    assert.ok(page.text().includes(
+      'Many people are joining from your network. Please try again in a few minutes.'));
+    assert.deepEqual(page.buttons(), ['Start']);
+  }
+});
+
+test('the keyboard keeps its place after a press, but is not moved when the page opens', async () => {
+  const { page } = await open({ load: [makeGame()] });
+  assert.equal(document.activeElement, null);
+  page.press('Continue');
+  assert.equal(document.activeElement, page.main);
+});

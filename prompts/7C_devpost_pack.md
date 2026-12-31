@@ -6,7 +6,7 @@
 
 ```text
 Video length limit:
-Screenshot limits (number and size):
+Screenshot limits (number and size): 15 at most, size not known yet
 ```
 
 Do only this prompt, for the browser game Rootory in this folder.
